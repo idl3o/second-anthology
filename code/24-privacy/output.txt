@@ -1,0 +1,65 @@
+==============================================================================
+1. CLUSTERING A SYNTHETIC UTXO ECONOMY (common-input + one-time change heuristics)
+   182 CoinJoin rounds (3% of rounds); multi-address clusters with more than one owner: 10.1%; users caught in a false merge: 90%
+   users who took part in a CoinJoin themselves: 90%; of the 41 who never did, 0 were caught in a false merge
+   395 users, 14,085 addresses (about 36 per user), 6,491 clusters found; clusters containing one owner only: 97.5%
+   share of a user's addresses in that user's largest cluster: median 22%, mean 28%
+   users with at least one address that touched an exchange (identity known to that exchange): 95%
+   share of all user addresses in a cluster that touched an exchange (nameable by propagation): 32%
+==============================================================================
+2. AN ACCOUNT'S TIMESTAMPS REVEAL ITS TIME ZONE
+    10 transactions: time zone within one hour in 92% of accounts (mean error 1.1 h)
+    20 transactions: time zone within one hour in 100% of accounts (mean error 0.2 h)
+    50 transactions: time zone within one hour in 100% of accounts (mean error 0.1 h)
+   100 transactions: time zone within one hour in 100% of accounts (mean error 0.0 h)
+==============================================================================
+3. A FIXED-DENOMINATION MIXER: NOMINAL VS EFFECTIVE ANONYMITY SET UNDER TIMING
+   deposits arrive at rate lam per hour; a user withdraws after an exponential delay of mean w hours; the adversary
+   knows that delay distribution. Effective set = exp(entropy of the adversary's posterior over deposits).
+   lam    1/h, w    1 h: nominal set  3,000; effective     3.7; e*lam*w =     2.7; adversary's mean probability on the true deposit 0.393
+   lam    1/h, w   24 h: nominal set  3,067; effective    65.6; e*lam*w =    65.2; adversary's mean probability on the true deposit 0.022
+   lam    5/h, w   24 h: nominal set 15,146; effective   326.9; e*lam*w =   326.2; adversary's mean probability on the true deposit 0.004
+   lam    1/h, w  168 h: nominal set  3,186; effective   457.3; e*lam*w =   456.7; adversary's mean probability on the true deposit 0.003
+   lam  0.2/h, w   24 h: nominal set    608; effective    14.0; e*lam*w =    13.0; adversary's mean probability on the true deposit 0.101
+   lam    2/h, w    1 h: nominal set  6,027; effective     6.5; e*lam*w =     5.4; adversary's mean probability on the true deposit 0.228
+   lam    2/h, w  168 h: nominal set  6,418; effective   914.7; e*lam*w =   913.3; adversary's mean probability on the true deposit 0.002
+   Behavioural leaks (Wang et al.; Beres et al.): a share x of users who reuse an address or a unique gas price
+   x = 10%: those users are linked outright; removing their deposits leaves everyone else 90% of the set (arithmetic)
+   x = 30%: those users are linked outright; removing their deposits leaves everyone else 70% of the set (arithmetic)
+==============================================================================
+4. ARBITRARY AMOUNTS: LINKING A DEPOSIT TO A WITHDRAWAL BY VALUE
+      100 deposits in the pool, amounts to 2 decimals: 69% have a unique amount (linkable if withdrawn whole)
+      100 deposits in the pool, amounts to 4 decimals: 98% have a unique amount (linkable if withdrawn whole)
+     1000 deposits in the pool, amounts to 2 decimals: 28% have a unique amount (linkable if withdrawn whole)
+     1000 deposits in the pool, amounts to 4 decimals: 97% have a unique amount (linkable if withdrawn whole)
+    10000 deposits in the pool, amounts to 2 decimals: 6% have a unique amount (linkable if withdrawn whole)
+    10000 deposits in the pool, amounts to 4 decimals: 77% have a unique amount (linkable if withdrawn whole)
+==============================================================================
+5. PRIVACY POOLS: ASSOCIATION SETS (Buterin et al. 2023)
+   N deposits; share b illicit; the association-set provider catches illicit deposits with probability d and wrongly
+   excludes honest ones with probability f. An honest withdrawer's set is the approved deposits.
+   b 2%, d 90%, f 1%: honest set  9,722 of 10,000 (97%); illicit share of the set 0.21%; honest users excluded 98
+   b 2%, d 50%, f 1%: honest set  9,802 of 10,000 (98%); illicit share of the set 1.02%; honest users excluded 98
+   b 10%, d 90%, f 5%: honest set  8,650 of 10,000 (86%); illicit share of the set 1.16%; honest users excluded 450
+   b 10%, d 50%, f 5%: honest set  9,050 of 10,000 (90%); illicit share of the set 5.52%; honest users excluded 450
+   b 30%, d 90%, f 5%: honest set  6,950 of 10,000 (70%); illicit share of the set 4.32%; honest users excluded 350
+   Several providers: a user proving membership of the sets of providers 1..j stands in their intersection.
+   1 provider(s), each excluding an independent 3%: set 9,701
+   2 provider(s), each excluding an independent 3%: set 9,425
+   3 provider(s), each excluding an independent 3%: set 9,122
+   4 provider(s), each excluding an independent 3%: set 8,855
+   Revocation: if the provider later flags a share r of approved deposits, the set of anyone withdrawing afterwards
+   shrinks by r, and those flagged must leave publicly ('ragequit'), revealing the deposit they made.
+==============================================================================
+6. THE ANONYMITY SET IS A SHARED GOOD: JOINING DEPENDS ON WHO ELSE JOINS
+   A user joins if benefit v*g(S) exceeds cost c, where S = effective set and g = log2 (bits of privacy).
+   With v uniform on [0, 1] and an effective set of 2,000 when everyone joins (S = 2000 x share joining):
+   cost c = 0.5: start almost empty -> share joining 0.95; start half full -> 0.95
+   cost c = 1.0: start almost empty -> share joining 0.00; start half full -> 0.91
+   cost c = 1.5: start almost empty -> share joining 0.00; start half full -> 0.86
+   cost c = 2.0: start almost empty -> share joining 0.00; start half full -> 0.81
+   cost c = 0.5: critical mass about 1 joiners of 2,000 (below it the share falls to zero)
+   cost c = 1.0: critical mass about 2 joiners of 2,000 (below it the share falls to zero)
+   cost c = 1.5: critical mass about 2 joiners of 2,000 (below it the share falls to zero)
+   cost c = 2.0: critical mass about 4 joiners of 2,000 (below it the share falls to zero)
+   An empty pool is always an equilibrium; with these parameters the critical mass is only a handful of users.

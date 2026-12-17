@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40-series/statuses.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/40-series</a> / statuses.py · <a href="statuses.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Tally claim statuses across the claim-status tables of papers 1-39,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">and count errata bullets per paper. Reads only the series&#39; own files.&quot;&quot;&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re, glob, collections, os</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> os.path.dirname(os.path.abspath(<span class="va">__file__</span>)) <span class="op">+</span> <span class="st">&quot;/../../&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cats <span class="op">=</span> [<span class="st">&quot;established&quot;</span>,<span class="st">&quot;derived&quot;</span>,<span class="st">&quot;measured&quot;</span>,<span class="st">&quot;conjectured&quot;</span>,<span class="st">&quot;judgement&quot;</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classify(st):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> st.lower()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># first category word that appears decides; record mixed if more than one</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    hits <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> cats <span class="cf">if</span> c[:<span class="dv">6</span>] <span class="kw">in</span> s]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    alias <span class="op">=</span> {<span class="st">&quot;conjecture&quot;</span>:<span class="st">&quot;conjectured&quot;</span>,<span class="st">&quot;proposed&quot;</span>:<span class="st">&quot;judgement&quot;</span>,<span class="st">&quot;assumption&quot;</span>:<span class="st">&quot;conjectured&quot;</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>             <span class="st">&quot;illustrat&quot;</span>:<span class="st">&quot;measured&quot;</span>,<span class="st">&quot;simulat&quot;</span>:<span class="st">&quot;measured&quot;</span>,<span class="st">&quot;computed&quot;</span>:<span class="st">&quot;measured&quot;</span>,<span class="st">&quot;model&quot;</span>:<span class="st">&quot;derived&quot;</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>             <span class="st">&quot;reported&quot;</span>:<span class="st">&quot;established&quot;</span>,<span class="st">&quot;coded&quot;</span>:<span class="st">&quot;measured&quot;</span>,<span class="st">&quot;observation&quot;</span>:<span class="st">&quot;derived&quot;</span>,<span class="st">&quot;cited&quot;</span>:<span class="st">&quot;established&quot;</span>,<span class="st">&quot;opinion&quot;</span>:<span class="st">&quot;judgement&quot;</span>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> hits:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k,v <span class="kw">in</span> alias.items():</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> k <span class="kw">in</span> s: hits<span class="op">=</span>[v]<span class="op">;</span> <span class="cf">break</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> hits: <span class="cf">return</span> <span class="st">&quot;other&quot;</span>, <span class="va">False</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> <span class="bu">min</span>(hits, key<span class="op">=</span><span class="kw">lambda</span> c: s.find(c[:<span class="dv">6</span>]) <span class="cf">if</span> c[:<span class="dv">6</span>] <span class="kw">in</span> s <span class="cf">else</span> <span class="dv">999</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> first, <span class="bu">len</span>(<span class="bu">set</span>(hits))<span class="op">&gt;</span><span class="dv">1</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>tot <span class="op">=</span> collections.Counter()<span class="op">;</span> mixed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> rows_all <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> per <span class="op">=</span> {}<span class="op">;</span> others<span class="op">=</span>[]</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="bu">sorted</span>(glob.glob(base<span class="op">+</span><span class="st">&quot;papers/[0-3][0-9]-*.md&quot;</span>)):</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">int</span>(os.path.basename(f)[:<span class="dv">2</span>])</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">=</span> <span class="bu">open</span>(f).read()</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> re.search(<span class="vs">r&quot;## Claim status summary(.*?)\n## &quot;</span>, txt, re.S)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> m: per[n]<span class="op">=</span><span class="va">None</span><span class="op">;</span> <span class="cf">continue</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> collections.Counter()</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> line <span class="kw">in</span> m.group(<span class="dv">1</span>).splitlines():</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> line.startswith(<span class="st">&quot;|&quot;</span>) <span class="kw">or</span> <span class="st">&quot;---&quot;</span> <span class="kw">in</span> line <span class="kw">or</span> line.lower().startswith(<span class="st">&quot;| claim&quot;</span>): <span class="cf">continue</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        cells <span class="op">=</span> [x.strip() <span class="cf">for</span> x <span class="kw">in</span> line.strip().strip(<span class="st">&quot;|&quot;</span>).split(<span class="st">&quot;|&quot;</span>)]</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(cells)<span class="op">&lt;</span><span class="dv">2</span>: <span class="cf">continue</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        k, mx <span class="op">=</span> classify(cells[<span class="op">-</span><span class="dv">1</span>])<span class="op">;</span> c[k]<span class="op">+=</span><span class="dv">1</span><span class="op">;</span> mixed <span class="op">+=</span> mx<span class="op">;</span> rows_all <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k<span class="op">==</span><span class="st">&quot;other&quot;</span>: others.append((n,cells[<span class="op">-</span><span class="dv">1</span>][:<span class="dv">60</span>]))</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    per[n]<span class="op">=</span>c<span class="op">;</span> tot.update(c)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Claim rows parsed:&quot;</span>, rows_all, <span class="st">&quot; papers with tables:&quot;</span>, <span class="bu">sum</span>(<span class="dv">1</span> <span class="cf">for</span> v <span class="kw">in</span> per.values() <span class="cf">if</span> v))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> cats<span class="op">+</span>[<span class="st">&quot;other&quot;</span>]:</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>k<span class="sc">:12s}</span><span class="ss"> </span><span class="sc">{</span>tot[k]<span class="sc">:4d}</span><span class="ss">  </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>tot[k]<span class="op">/</span>rows_all<span class="sc">:5.1f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  rows naming more than one status (classified by first):&quot;</span>, mixed)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Unclassified examples:&quot;</span>, others[:<span class="dv">8</span>])</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co"># per part</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>parts <span class="op">=</span> {<span class="st">&quot;I&quot;</span>:<span class="bu">range</span>(<span class="dv">1</span>,<span class="dv">5</span>),<span class="st">&quot;II&quot;</span>:<span class="bu">range</span>(<span class="dv">5</span>,<span class="dv">10</span>),<span class="st">&quot;III&quot;</span>:<span class="bu">range</span>(<span class="dv">10</span>,<span class="dv">15</span>),<span class="st">&quot;IV&quot;</span>:<span class="bu">range</span>(<span class="dv">15</span>,<span class="dv">21</span>),<span class="st">&quot;V&quot;</span>:<span class="bu">range</span>(<span class="dv">21</span>,<span class="dv">30</span>),<span class="st">&quot;VI&quot;</span>:<span class="bu">range</span>(<span class="dv">30</span>,<span class="dv">40</span>)}</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">By part (share of rows):&quot;</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p,r <span class="kw">in</span> parts.items():</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> collections.Counter()</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> r:</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> per.get(n): c.update(per[n])</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> <span class="bu">sum</span>(c.values())</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  Part </span><span class="sc">{</span>p<span class="sc">:3s}</span><span class="ss"> rows </span><span class="sc">{</span>t<span class="sc">:3d}</span><span class="ss">  &quot;</span> <span class="op">+</span> <span class="st">&quot;  &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>k[:<span class="dv">4</span>]<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>c[k]<span class="op">/</span>t<span class="sc">:4.0f}</span><span class="ss">%&quot;</span> <span class="cf">for</span> k <span class="kw">in</span> cats))</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="co"># errata entries: two formats (dated bullets &quot;Paper N v0.2&quot;, and &quot;## Paper N&quot; sections)</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>er <span class="op">=</span> <span class="bu">open</span>(base<span class="op">+</span><span class="st">&quot;errata.md&quot;</span>).read()</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>ent <span class="op">=</span> {}</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> re.finditer(<span class="vs">r&quot;\*\*\d+ Dec 2026, Paper (\d+) v0\.2\.\*\*(.*?)(?=\n- \*\*|\n## |\Z)&quot;</span>, er, re.S):</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    ent[<span class="bu">int</span>(m.group(<span class="dv">1</span>))] <span class="op">=</span> ent.get(<span class="bu">int</span>(m.group(<span class="dv">1</span>)),<span class="st">&quot;&quot;</span>) <span class="op">+</span> m.group(<span class="dv">2</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> re.finditer(<span class="vs">r&quot;\n## Paper (\d+),(.*?)(?=\n## |\Z)&quot;</span>, er, re.S):</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    ent[<span class="bu">int</span>(m.group(<span class="dv">1</span>))] <span class="op">=</span> ent.get(<span class="bu">int</span>(m.group(<span class="dv">1</span>)),<span class="st">&quot;&quot;</span>) <span class="op">+</span> m.group(<span class="dv">2</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">Errata: papers with an entry&quot;</span>, <span class="bu">len</span>(ent), <span class="st">&quot;of 39; missing:&quot;</span>, [n <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>,<span class="dv">40</span>) <span class="cf">if</span> n <span class="kw">not</span> <span class="kw">in</span> ent])</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>kw <span class="op">=</span> {<span class="st">&quot;stale or superseded fact&quot;</span>:<span class="vs">r&quot;stale|superseded|updated|went live|had been paused|missed|since \d|now &quot;</span>,</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;measure mixed (gross/net, cumulative/annual, nominal)&quot;</span>:<span class="vs">r&quot;gross|net of|cumulative|annual|nominal|budget&quot;</span>,</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;attribution or quotation&quot;</span>:<span class="vs">r&quot;attribut|quot|paraphras|said&quot;</span>,</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;overstated or unscoped claim&quot;</span>:<span class="vs">r&quot;overstat|scope|scoped|narrowed|softened|conditional|limited to|restated|only when&quot;</span>,</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;model or formula corrected&quot;</span>:<span class="vs">r&quot;proposition \d|threshold|formula|bound|simulat|calibrat&quot;</span>}</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Share of papers whose errata entry contains each family (keyword match, rough):&quot;</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k,r <span class="kw">in</span> kw.items():</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    hit<span class="op">=</span>[n <span class="cf">for</span> n,t <span class="kw">in</span> ent.items() <span class="cf">if</span> re.search(r,t,re.I)]</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>k<span class="sc">:52s}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(hit)<span class="sc">:2d}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(ent)<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

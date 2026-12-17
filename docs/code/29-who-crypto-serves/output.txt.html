@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29-who-crypto-serves/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/29-who-crypto-serves</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>==============================================================================
+1. THE REMITTANCE COST STACK (published figures)
+   World Bank global average cost 6.36%; sub-Saharan Africa 8.46% (RPW, Q3 2025); SDG target 3.0%
+   Banca d&#39;Italia USDC test: on-chain leg about 0.4%; end-to-end 0.3% to 9% (ramps, FX spreads, card fees)
+   crypto route beats an incumbent at 6.36% only if on-ramp + off-ramp + FX &lt; 5.96%
+   crypto route beats an incumbent at 8.46% only if on-ramp + off-ramp + FX &lt; 8.06%
+   Brazil-&gt;Italy: USDC 2.21% vs comparator 4.68% -&gt; saving 2.47 points
+   South Africa corridor: USDC 5.44% vs comparator 15.23% -&gt; saving 9.79 points
+   share of a 6.36% average cost that the on-chain leg could remove at most: 6% is the chain&#39;s own cost; the rest (94%) is outside the chain
+==============================================================================
+2. THE PARALLEL-RATE GAIN (Argentina, 29 September 2023)
+   official AR$350/US$, parallel AR$800/US$: gap 128.6%
+   a US$200 remittance: AR$70,000 through official channels, AR$160,000 via stablecoin sold at the parallel rate (gain AR$90,000, 129%)
+   a US$500 remittance: AR$175,000 through official channels, AR$400,000 via stablecoin sold at the parallel rate (gain AR$225,000, 129%)
+   A 6.36% fee is small beside a 128.6% gap: where controls bind, the exchange rate, not the fee, decides the channel.
+==============================================================================
+3. SAVING IN A HIGH-INFLATION ECONOMY: local cash, a dollar stablecoin, bitcoin (one year)
+   Argentina 2024: inflation 117.8%; local cash loses 54% of its real value
+   Nigeria 2024: inflation 34.8%; local cash loses 26% of its real value
+   Argentina 2024, dollar holding: peso fell 28% against the dollar while prices rose 117.8%; a dollar kept 59% of its local purchasing power (lost 41%), versus 46% for peso cash
+   A dollar stablecoin keeps its dollar value (less US inflation, about 3%), so its local real return depends on
+   whether the currency depreciates faster or slower than prices rise; it removes the cash loss only if the peso tracks inflation.
+   Bitcoin held one year, lognormal, zero drift, volatility sigma (an assumption, not a forecast):
+   sigma 0.5: probability of losing more than 20% in dollar terms in a year 42%
+   sigma 0.5: probability of losing more than 50% in dollar terms in a year 13%
+   sigma 0.7: probability of losing more than 20% in dollar terms in a year 51%
+   sigma 0.7: probability of losing more than 50% in dollar terms in a year 26%
+   With Nigeria&#39;s 34.8% inflation, cash loses 26% for certain; bitcoin at sigma 0.7 loses &gt;20% with the probability above,
+   so bitcoin is a hedge against inflation only on average and only for savers who can wait out its variance.
+==============================================================================
+4. THE US HARM LEDGER (FBI IC3, 2025)
+   all crypto-related   $ 11.37bn over 181,565 complaints: mean $   62,600
+   investment fraud     $  7.20bn over  61,559 complaints: mean $  116,961
+   victims aged 60+     $  4.40bn over  44,555 complaints: mean $   98,754
+   crypto ATM / kiosk   $  0.39bn over  13,460 complaints: mean $   28,900
+   US adults about 260m (approximate), 19% have ever used crypto (Pew 2026): about 49m people
+   reported crypto losses per ever-user: $230 a year; complaints per 1,000 ever-users: 3.7
+   share of crypto losses borne by those 60+: 39%; Pew: only 10% of those 50+ have used crypto
+   ratio of crypto losses to all IC3 losses ($20.9bn): 54%
+==============================================================================
+5. GLOBAL SCALE: REMITTANCE SAVINGS AGAINST SCAM LOSSES
+   remittances to low- and middle-income countries 2024: $685bn
+   if every dollar moved from 6.36% to the 3.0% target: saving $23.0bn a year (a rough ceiling: 6.36% is a simple average for $200)
+   at the 2025 volume of $728.6bn (IFAD): $24.5bn
+   crypto carries 5% of remittances at 2.0 points cheaper: $0.7bn a year
+   crypto carries 20% of remittances at 2.0 points cheaper: $2.7bn a year
+   crypto carries 50% of remittances at 3.36 points cheaper: $11.5bn a year
+   Chainalysis estimated crypto scam revenue 2025: $17bn; break-even share at 2 points saving: 124% (above 100%: not reachable)
+   The two sums fall on different people: savings to remittance families in poorer countries, scam losses mostly
+   elsewhere; they cannot be netted against each other as welfare, only compared in scale.
+==============================================================================
+6. WHY MOST RETAIL INVESTORS LOSE: ENTRY THAT FOLLOWS PRICE
+   drift 0.00/yr, entry sensitivity k 0.0: share of entrants under water at end: uniform entry 75%, price-following entry 75%
+   drift 0.00/yr, entry sensitivity k 2.0: share of entrants under water at end: uniform entry 74%, price-following entry 77%
+   drift 0.00/yr, entry sensitivity k 4.0: share of entrants under water at end: uniform entry 75%, price-following entry 80%
+   drift 0.30/yr, entry sensitivity k 0.0: share of entrants under water at end: uniform entry 51%, price-following entry 51%
+   drift 0.30/yr, entry sensitivity k 2.0: share of entrants under water at end: uniform entry 53%, price-following entry 57%
+   drift 0.30/yr, entry sensitivity k 4.0: share of entrants under water at end: uniform entry 50%, price-following entry 57%
+   drift 0.82/yr, entry sensitivity k 0.0: share of entrants under water at end: uniform entry 15%, price-following entry 15%
+   drift 0.82/yr, entry sensitivity k 2.0: share of entrants under water at end: uniform entry 15%, price-following entry 17%
+   drift 0.82/yr, entry sensitivity k 4.0: share of entrants under water at end: uniform entry 15%, price-following entry 19%
+   Returns here are i.i.d., so future returns do not depend on entry; yet price-following entry still raises the
+   loser share, because buying after rallies concentrates purchases at the path&#39;s local highs, measured against a
+   common end date.
+   Closed form for uniform entry, holding time T: P(loss) = Phi((sigma^2/2 - mu) sqrt(T) / sigma); averaged over T:
+   drift 0.00, sigma 0.8: 75%
+   drift 0.30, sigma 0.8: 52%
+   drift 0.82, sigma 0.8: 15%
+   A majority of losers needs no bad timing at all when volatility drag (sigma^2/2 = 0.32) exceeds the drift.
+   mu = 0.82 corresponds to a median growth of about 0.5 a year in log terms, roughly bitcoin&#39;s 2015-22 record.
+   Pooled over paths (all losers / all entrants) instead of averaging each path&#39;s share:
+   drift 0.0, k 0.0: pooled share under water 78%
+   drift 0.0, k 4.0: pooled share under water 76%
+   Price-following raises the loser share within a realised history measured at a common date; pooled across
+   histories (where heavy entry after rallies is followed by further gains as often as by losses) it does not.
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

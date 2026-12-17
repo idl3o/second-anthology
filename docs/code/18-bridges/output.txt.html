@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18-bridges/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/18-bridges</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. Bridge losses by trust model and failure layer
+========================================================================
+12 incidents: gross $3,005m, recovered $1,192m, net $1,812m
+name               date       gross     net trust layer  note
+Poly Network       2021-08    611.0     0.0 EXT   VER    keeper set replaced via crafted call
+Qubit              2022-01     80.0    80.0 APP   LOGIC  legacy deposit accepted zero address
+Wormhole           2022-02    326.0   326.0 EXT   VER    signature check bypassed; backer replenished
+Ronin              2022-03    624.0   594.0 EXT   KEY    5 of 9 keys; 4 + 1 delegated at one firm
+Harmony Horizon    2022-06    100.0   100.0 EXT   KEY    2 of 5 multisig keys
+Nomad              2022-08    190.0   151.2 OPT   INIT   upgrade made zero root valid
+BNB Token Hub      2022-10    560.0   127.0 LC    VER    proof forged; ~$127m left chain, rest stayed
+Multichain         2023-07    126.0   126.0 EXT   KEY    MPC keys held by CEO and family
+Orbit              2023-12     81.5    81.5 EXT   KEY    multisig keys compromised
+Hyperbridge        2026-04      2.5     2.5 LC    VER    forged message accepted
+Kelp rsETH (LZ)    2026-04    292.0   221.0 CFG   OBS    1-of-1 DVN fed by poisoned RPCs
+Verus              2026-05     11.6     3.1 EXT   LOGIC  payout amount unchecked; notaries signed; 4,052 ETH returned
+
+By trust model:
+           n    gross  share      net  share
+  APP      1     80.0   2.7%     80.0   4.4%
+  CFG      1    292.0   9.7%    221.0  12.2%
+  EXT      7   1880.1  62.6%   1230.6  67.9%
+  LC       2    562.5  18.7%    129.5   7.1%
+  OPT      1    190.0   6.3%    151.2   8.3%
+
+By failure layer:
+           n    gross  share      net  share
+  INIT     1    190.0   6.3%    151.2   8.3%
+  KEY      4    931.5  31.0%    901.5  49.7%
+  LOGIC    2     91.6   3.0%     83.1   4.6%
+  OBS      1    292.0   9.7%    221.0  12.2%
+  VER      4   1499.5  49.9%    455.5  25.1%
+
+Sensitivity: treat Wormhole as recovered (backer replenished):
+  net $1,486m; KEY share of net 60.7%
+  single-party trust (KEY + OBS) share of net: 61.9% (base), 75.5% (sensitivity)
+  code (VER + INIT + LOGIC) share of net: 38.1% (base)
+
+========================================================================
+2. Effective threshold under correlated custody and common-mode failure
+========================================================================
+P(breach per year) = s + (1-s) * P[&gt;= k of n independent custodians compromised]
+q = annual compromise probability per independent custodian; s = common-mode term
+configuration                        q=0.02     q=0.05      q=0.1
+1-of-1 (Kelp DVN, Multichain)      2.00e-02   5.00e-02   1.00e-01
+2-of-5 (Harmony)                   3.84e-03   2.26e-02   8.15e-02
+5-of-9 nominal (Ronin)             3.77e-07   3.32e-05   8.91e-04
+Ronin effective: 1 firm            2.00e-02   5.00e-02   1.00e-01
+13-of-19 (Wormhole guardians)      1.99e-18   2.49e-13   1.51e-09
+7-of-10                            1.46e-10   8.20e-08   9.12e-06
+
+With a common-mode term s (shared RPC, client, signing software, operator):
+  s=0.000: 5.00e-02  2.26e-02  3.32e-05  5.00e-02  2.49e-13  8.20e-08
+  s=0.005: 5.48e-02  2.75e-02  5.03e-03  5.48e-02  5.00e-03  5.00e-03
+  s=0.020: 6.90e-02  4.21e-02  2.00e-02  6.90e-02  2.00e-02  2.00e-02
+  (columns in the order of the configurations above, q = 0.05)
+
+Effective threshold: custodians controlling m keys each count once.
+  Ronin: 9 keys, 5 needed; Sky Mavis held 4 and could sign for Axie DAO (1):
+  compromising one organisation gave 5 signatures -&gt; k_eff = 1.
+
+Expected annual loss per $1bn locked, q=0.05:
+  1-of-1 (Kelp DVN, Multichain)    s=0.00: $   50.00m
+  1-of-1 (Kelp DVN, Multichain)    s=0.02: $   69.00m
+  2-of-5 (Harmony)                 s=0.00: $   22.59m
+  2-of-5 (Harmony)                 s=0.02: $   42.14m
+  5-of-9 nominal (Ronin)           s=0.00: $    0.03m
+  5-of-9 nominal (Ronin)           s=0.02: $   20.03m
+  Ronin effective: 1 firm          s=0.00: $   50.00m
+  Ronin effective: 1 firm          s=0.02: $   69.00m
+  13-of-19 (Wormhole guardians)    s=0.00: $    0.00m
+  13-of-19 (Wormhole guardians)    s=0.02: $   20.00m
+  7-of-10                          s=0.00: $    0.00m
+  7-of-10                          s=0.02: $   20.00m
+
+========================================================================
+3. Honeypot: stock vs flow x settlement time (Little&#39;s law)
+========================================================================
+  Across      flow $  23.6m/day, settlement   0.5 h -&gt; in flight $   0.49m
+  Across      flow $  23.6m/day, settlement   2.0 h -&gt; in flight $   1.97m
+  Across      flow $  23.6m/day, settlement  24.0 h -&gt; in flight $  23.59m
+  deBridge    flow $  31.2m/day, settlement   0.5 h -&gt; in flight $   0.65m
+  deBridge    flow $  31.2m/day, settlement   2.0 h -&gt; in flight $   2.60m
+  deBridge    flow $  31.2m/day, settlement  24.0 h -&gt; in flight $  31.24m
+  Mayan Swift flow $   5.6m/day, settlement   0.5 h -&gt; in flight $   0.12m
+  Mayan Swift flow $   5.6m/day, settlement   2.0 h -&gt; in flight $   0.46m
+  Mayan Swift flow $   5.6m/day, settlement  24.0 h -&gt; in flight $   5.57m
+  Compare a lock-and-mint vault: the whole stock is at risk (Kelp adapter: $292m in one message).
+  Ratio for Across at 2 h vs a $292m vault: 149x smaller exposure
+
+========================================================================
+4. Optimistic bridges: what a challenge window costs and buys
+========================================================================
+Cost of delay to a user = value x r x w; a liquidity provider who fronts the funds charges ~ this.
+  r=0.04, window  0.5 d:    0.5 bp of value
+  r=0.04, window  7.0 d:    7.7 bp of value
+  r=0.10, window  0.5 d:    1.4 bp of value
+  r=0.10, window  7.0 d:   19.2 bp of value
+Security: one honest watcher who sees the fraud and gets a challenge included within w.
+Probability no watcher acts, N independent watchers each failing with prob f:
+  N= 1: f=0.1: 1.0e-01  f=0.5: 5.0e-01
+  N= 3: f=0.1: 1.0e-03  f=0.5: 1.2e-01
+  N=10: f=0.1: 1.0e-10  f=0.5: 9.8e-04
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

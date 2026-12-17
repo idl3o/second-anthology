@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Money Is, for Builders · The Second Anthology</title>
+<meta name="description" content="Five theories of money, and which one each crypto design silently relies on">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#what-money-is-for-builders" id="toc-what-money-is-for-builders">What Money Is, for Builders</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art-five-theories" id="toc-state-of-the-art-five-theories">3. State of the art: five theories</a></li>
+<li><a href="#investigation-twelve-tokens" id="toc-investigation-twelve-tokens">4. Investigation: twelve tokens</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#appendix-a.-coding-rules" id="toc-appendix-a.-coding-rules">Appendix A. Coding rules</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Paper 5 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="https://github.com/idl3o/second-anthology/blob/main/papers/05-what-money-is-for-builders.md">Markdown source</a></p>
+<article>
+<h1 id="what-money-is-for-builders">What Money Is, for Builders</h1>
+<p><em>Five theories of money, and which one each crypto design silently relies on</em></p>
+<p>The Second Anthology · Paper 5 · v0.2 draft · 8 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Every token designed to be money carries a theory of why people will accept it, usually unstated. This paper sets out the five main theories in the economics and history of money: money as a commodity valued for its own scarce qualities (Menger), as transferable credit (Innes, Minsky, Mehrling), as a creature of the state that defines the unit and accepts it in taxes (Knapp, Lerner), as a self-fulfilling convention (Kiyotaki and Wright), and as a substitute for a public memory of who owes what (Kocherlakota). It then classifies twelve tokens by what their designs actually depend on: Bitcoin, Ether, Monero, Tether’s USDT, Circle’s USDC, JPMorgan’s deposit token, Sky’s DAI and USDS, Liquity’s LUSD, Ethena’s USDe, Paxos Gold, China’s e-CNY and TerraUSD. The classification finds that the most common rhetoric, digital scarcity, describes the native coins’ supply rules but not why they are accepted, which is convention resting on a public memory. Stablecoins are credit money at the bottom of a hierarchy, and their record of de-pegs is the record credit theory predicts: USDC fell to about 86 cents in March 2023 during the weekend when its redemptions were paused, and recovered when the US authorities backstopped the failed bank’s deposits. Attempts to get credit money’s stability without either a creditor or a redeemable claim on collateral, TerraUSD most clearly, failed as convention without a claim. And every token surveyed still prices itself in state money: 99.4 per cent of fiat-backed stablecoin value is pegged to the US dollar. Builders can choose which theory their token relies on, but they then inherit that theory’s failure mode, and should design for it.</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>Why do people accept money? Economists have five answers: because it is a scarce useful thing, because it is a reliable IOU, because the government demands it in taxes, because everyone else accepts it, or because it keeps a record of who has contributed what. Crypto projects usually talk as if the first answer applied to them. This paper looks at twelve real tokens and finds that the first answer rarely explains them. Bitcoin and its relatives are accepted because others accept them, and because their ledgers keep a public record. Stablecoins are IOUs, and they wobble exactly when IOUs wobble: when holders cannot cash them in. And nearly everything is still measured in dollars. Each answer has its own way of failing, and a builder who knows which answer their token depends on knows what to guard against.</p>
+<hr />
+<h2 id="the-question">1. The question</h2>
+<p>What makes people accept a token as money, and which answer does each crypto design rely on?</p>
+<p>Builders of tokens make monetary claims constantly: that a coin is “sound money” because its supply is fixed, that a stablecoin is “as good as a dollar” because it is backed, that a protocol’s token will become a medium of exchange because it is useful. Each claim takes a side in a debate about the nature of money that is centuries old and unresolved. The aim of this paper is not to resolve it but to make the sides visible, so that a builder can see which theory a design depends on, and therefore how it can fail.</p>
+<h2 id="background">2. Background</h2>
+<h3 id="the-functions-of-money">2.1 The functions of money</h3>
+<p>The standard textbook list gives money three functions, a simplification of the four Jevons named in 1875 (he separated a “common measure of value” from a “standard of value” for deferred payments) [12]:</p>
+<ul>
+<li>a <strong>medium of exchange</strong>: accepted in payment for goods and services;</li>
+<li>a <strong>unit of account</strong>: the measure in which prices and debts are stated;</li>
+<li>a <strong>store of value</strong>: a way to carry purchasing power through time.</li>
+</ul>
+<p>The functions can come apart. A currency in high inflation may still be the unit of account while people store value in dollars. A token may be a store of value for speculators while almost no prices are stated in it.</p>
+<h3 id="terms-used-below">2.2 Terms used below</h3>
+<ul>
+<li><strong>Par</strong>: a token trades at par when it is worth exactly its face value in the unit it claims to represent, for example one dollar.</li>
+<li><strong>Redemption</strong>: the right to exchange a token with its issuer for the asset it represents.</li>
+<li><strong>Singleness of money</strong>: the property that all forms of a currency (cash, deposits at different banks) are accepted at par with each other “without hesitation” [1].</li>
+<li><strong>Hierarchy of money</strong>: the observation that monies are promises to pay higher monies: bank deposits are promises to pay central-bank money, and central-bank money is the final means of settlement [19].</li>
+<li><strong>Native token</strong>: the coin a blockchain’s own protocol issues, such as bitcoin or ether.</li>
+<li><strong>Stablecoin</strong>: a token designed to hold a constant value in an outside unit, usually the dollar.</li>
+<li><strong>Seigniorage</strong>: the profit from issuing money, the difference between the value of money issued and the cost of issuing it.</li>
+<li><strong>Numéraire</strong>: the asset in which other assets’ prices are stated.</li>
+<li><strong>Perpetual futures and funding rates</strong>: derivative contracts with no expiry date, kept close to the spot price by periodic “funding” payments between long and short holders.</li>
+<li><strong>TVL (total value locked)</strong>: the value of assets deposited in a protocol.</li>
+<li><strong>Peg stability module (PSM)</strong>: a contract that swaps one stablecoin for another at a fixed rate.</li>
+</ul>
+<h2 id="state-of-the-art-five-theories">3. State of the art: five theories</h2>
+<h3 id="commodity-theory">3.1 Commodity theory</h3>
+<p>Menger argued in 1892 that money emerges without design, as traders converge on the most “saleable” commodity, the one most widely wanted and easiest to carry, divide and keep [21]. On this view a money’s acceptability rests on qualities of the thing itself: scarcity, durability, portability, divisibility. Gold is the canonical case. Much of the early writing on Bitcoin draws on this theory, most explicitly Szabo’s account of collectibles as proto-money, whose value came from being costly to produce and hard to fake [26].</p>
+<p><strong>What it predicts for builders.</strong> A token is money if it is scarce, durable and portable, and acceptance follows from those qualities. <strong>Its failure mode.</strong> Demand for the commodity collapses, or a cheaper substitute with the same qualities appears.</p>
+<h3 id="credit-theory">3.2 Credit theory</h3>
+<p>Innes argued in 1913 that money is not a commodity but a transferable record of debt. “A sale,” on his account, “is not the exchange of a commodity for some intermediate commodity called the ‘medium of exchange,’ but the exchange of a commodity for a credit” [11]. Graeber’s history of debt extends the argument across five thousand years [9]. Minsky put the modern form in one line: “everyone can create money; the problem is to get it accepted” [22, p. 228]. Mehrling describes the result as a hierarchy: each money is a promise to pay a higher one, and its acceptance depends on the market’s confidence that the promise will be kept, which is greatest at the top [19]. The Bank of England’s account of money creation is credit theory in practice: commercial banks create deposits when they lend [17].</p>
+<p><strong>What it predicts for builders.</strong> A token is money if it is a claim on a solvent issuer that the holder can enforce or easily sell. <strong>Its failure mode.</strong> A run: holders doubt the issuer can pay, and try to redeem at once [4].</p>
+<h3 id="state-theory">3.3 State theory</h3>
+<p>Knapp argued in 1905 that money is “a creature of law”: the state defines the unit of account and declares what it will accept in payment of taxes [15]. Lerner put the mechanism precisely in 1947: a modern state “can make anything it chooses generally acceptable as money” by being willing to accept it in payment of taxes [16]. On this view the unit of account is primary, and it belongs to the state.</p>
+<p><strong>What it predicts for builders.</strong> A private token can become a medium of exchange or a store of value, but the unit of account will remain the state’s unless the state adopts the token. <strong>Its failure mode.</strong> Regulation, prohibition, or the state’s refusal to accept it.</p>
+<h3 id="convention-theory">3.4 Convention theory</h3>
+<p>Kiyotaki and Wright modelled money as an equilibrium of a search game: an object becomes a medium of exchange when each trader expects others to accept it, and the expectation is self-fulfilling [13]. Intrinsically worthless fiat money can be valued in such an equilibrium, but an equilibrium in which it is not valued also exists. Samuelson’s overlapping-generations model makes the same point about a store of value: a token is valuable today because people expect it to be valuable tomorrow [24].</p>
+<p><strong>What it predicts for builders.</strong> Any token can be money if enough people expect it to be. <strong>Its failure mode.</strong> Coordination failure: if confidence in future acceptance falls, acceptance falls with it, and there is no floor.</p>
+<h3 id="memory-theory">3.5 Memory theory</h3>
+<p>Kocherlakota proved in 1998 that, in a broad class of economies, “from a technological point of view, money is equivalent to a primitive form of memory”: anything money can achieve, a complete public record of every agent’s past trades can also achieve, and money is valuable precisely because such a record does not exist [14]. Money lets strangers trade without knowing each other’s history, because the coin itself is a record that its holder has given something to someone.</p>
+<p><strong>What it predicts for builders.</strong> A public ledger is memory. A token on a public ledger is both a money and the record that money substitutes for. <strong>Its failure mode.</strong> Loss of the record’s integrity: if the memory can be rewritten, the money fails.</p>
+<h3 id="recent-work-on-crypto-money">3.6 Recent work on crypto money</h3>
+<p>Eichengreen reads cryptocurrencies against the history of commodity and fiat monies, argues that cryptocurrencies do not yet work as money because their value is too volatile to serve as a unit of account, and doubts that stablecoins can be made both stable and cheap without the backing of an institution [6]. Gorton and Zhang compare stablecoins with the private banknotes of the American “free banking” era, which traded at varying discounts depending on the issuing bank, and argue that stablecoins share their weaknesses [8]. Garratt and Shin argue that stablecoins “may entail departures in their relative exchange values away from par”, breaking singleness, while tokenised bank deposits that settle in central-bank money preserve it [7]. The Bank for International Settlements argued in 2025 that stablecoins fail three tests of money (singleness, elasticity and integrity) and “cannot be the mainstay of the future monetary system” [1], and in 2026 that they “settle neither directly nor indirectly on central bank balance sheets”, so cannot guarantee par in all conditions [2]. Liu, Makarov and Schoar dissect the collapse of TerraUSD in May 2022 as a run [18].</p>
+<h2 id="investigation-twelve-tokens">4. Investigation: twelve tokens</h2>
+<h3 id="method">4.1 Method</h3>
+<p>Each token was coded on five questions, answered from its issuer’s or protocol’s own documentation and the sources cited:</p>
+<ol type="1">
+<li><strong>Issuer liability.</strong> Is the token anyone’s debt? (None; a private firm; a bank; a central bank; a protocol’s collateral.)</li>
+<li><strong>Redemption.</strong> Can a holder exchange it with an issuer for something else at a fixed rate, and who may do so?</li>
+<li><strong>Unit of account.</strong> In what unit is its value stated: its own, or an outside currency?</li>
+<li><strong>Supply rule.</strong> How is the amount in circulation determined?</li>
+<li><strong>What the design depends on for acceptance.</strong> The theory under which the token’s acceptance is explained by its design. A token can depend on more than one.</li>
+</ol>
+<p>The coding rules are in Appendix A.</p>
+<h3 id="the-classification">4.2 The classification</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Token</th>
+<th>Issuer liability</th>
+<th>Redemption</th>
+<th>Unit of account</th>
+<th>Supply rule</th>
+<th>Depends on (primary; secondary)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Bitcoin (BTC)</td>
+<td>none</td>
+<td>none</td>
+<td>own, but priced in USD</td>
+<td>fixed schedule, capped</td>
+<td>convention; memory (rhetoric: commodity)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Ether (ETH)</td>
+<td>none</td>
+<td>none</td>
+<td>own, but priced in USD</td>
+<td>issuance to stakers minus burn</td>
+<td>convention; memory; demand for blockspace</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Monero (XMR)</td>
+<td>none</td>
+<td>none</td>
+<td>own, but priced in USD</td>
+<td>fixed tail emission</td>
+<td>convention; private memory</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Tether (USDT)</td>
+<td>private firm</td>
+<td>at par, for verified customers, subject to a minimum and a fee</td>
+<td>USD</td>
+<td>issued against reserves on demand</td>
+<td>credit</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>USD Coin (USDC)</td>
+<td>private firm</td>
+<td>at par, for verified customers, in banking hours</td>
+<td>USD</td>
+<td>issued against reserves on demand</td>
+<td>credit; state (regulated reserves)</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>JPMorgan deposit token (JPMD)</td>
+<td>commercial bank</td>
+<td>at par, institutional clients</td>
+<td>USD</td>
+<td>bank deposits represented on a public chain</td>
+<td>credit (higher in the hierarchy)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>DAI / USDS (Sky)</td>
+<td>none in law; enforced by protocol against collateral</td>
+<td>via a peg stability module into USDC, and by liquidation</td>
+<td>USD</td>
+<td>minted against over-collateralised loans</td>
+<td>claim on collateral; borrows USDC’s credit</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Liquity LUSD</td>
+<td>none in law; enforced by protocol against ETH collateral</td>
+<td>any holder can redeem for $1 of ETH from the riskiest loans</td>
+<td>USD</td>
+<td>minted against loans over-collateralised in ETH only</td>
+<td>claim on collateral</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Ethena USDe</td>
+<td>issuing firm, to approved minters</td>
+<td>for approved minters only</td>
+<td>USD</td>
+<td>minted against spot crypto plus short perpetuals</td>
+<td>synthetic credit, resting on exchange counterparties and funding rates</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Paxos Gold (PAXG)</td>
+<td>custodian holds allocated gold for the holder</td>
+<td>for physical gold, above a minimum</td>
+<td>gold (troy ounce), priced in USD</td>
+<td>one token per ounce held</td>
+<td>commodity, held through a custodian</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>e-CNY</td>
+<td>central bank until 2025; from 1 January 2026, wallet balances are commercial-bank liabilities [3]</td>
+<td>convertible at par</td>
+<td>CNY</td>
+<td>issued through banks</td>
+<td>state; credit since 2026</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>TerraUSD (UST), 2020–2022</td>
+<td>none in substance</td>
+<td>swap for newly minted LUNA</td>
+<td>USD</td>
+<td>algorithmic, via LUNA</td>
+<td>convention, presented as credit</td>
+</tr>
+</tbody>
+</table>
+<p><em>Status: coded from issuers’ documentation and the sources cited; the “depends on” column is this paper’s classification and involves judgement, explained in §4.3.</em></p>
+<h3 id="reading-the-table">4.3 Reading the table</h3>
+<p><strong>Native coins (1–3).</strong> Bitcoin’s design fixes supply and makes new coins costly to produce, which matches the commodity theory’s list of qualities. But nothing in the design gives a bitcoin a use other than being a bitcoin: unlike gold, it has no demand outside its role as a money or asset. Its acceptance is therefore best explained by convention, each holder accepting it because they expect others to [13, 24], and by memory: the ledger is a public, tamper-evident record of every transfer, which is exactly the record Kocherlakota shows money substitutes for [14]. A restricted supply is necessary for this, since a convention about a token anyone can create without limit cannot hold value, but it is not sufficient. Both coins also have a small non-monetary demand: they must be spent as fees to use their own ledgers. On Ethereum that demand is larger, because ether pays for computation by applications; the commodity theory would recognise it, though it is small relative to ether’s market value. Monero, which pays a small fixed reward to miners for every block indefinitely (a “tail emission”), keeps a ledger that hides amounts and parties, so its memory is private: it records that transfers were valid without recording who made them.</p>
+<p><strong>Stablecoins backed by reserves (4–6).</strong> USDT and USDC are claims on private firms that hold reserves, mainly Treasury bills and bank deposits (Tether also holds some bitcoin, gold and secured loans). JPMorgan’s deposit token, JPM Coin (JPMD), launched for institutional clients in November 2025 on Base, a network built on Ethereum, represents deposits at a bank [10]. All three are credit money. Their position in the hierarchy differs: a deposit token is a bank’s own liability, backed by the bank’s access to central-bank money; a stablecoin is a claim on a firm that holds bank deposits and Treasury bills. The credit theory predicts that each holds par exactly as well as its holders can redeem it, and USDC’s record in March 2023 shows the prediction at work. When Circle disclosed that $3.3 billion of its reserves, about 8 per cent, were held at the failed Silicon Valley Bank, USDC fell to about 86 cents. Redemptions were constrained by the working hours of US banks, so over the weekend holders could not redeem, and the market price fell. It recovered sharply after the US authorities announced on Sunday that the failed bank’s depositors would be made whole, and fully when redemptions resumed on Monday [5]. The rescue of the bank behind the stablecoin was itself an act of the state, which is a point for the state theory as well as the credit theory.</p>
+<p><strong>Collateralised and synthetic dollars (7–9).</strong> DAI and its successor USDS are minted against loans over-collateralised with crypto assets, and part of their backing is USDC. In March 2023 DAI lost its peg alongside USDC: its peg stability module, which let traders swap USDC for DAI one-for-one, became, in the Federal Reserve’s words, “an escape valve for USDC holders” and filled with USDC up to its daily limit [5]. A collateralised stablecoin borrows the credit of its collateral. Liquity’s LUSD takes a stricter path: it accepts only ether as collateral, and any holder can redeem one LUSD for a dollar’s worth of ether taken from the riskiest loans [20]. No firm owes the holder anything, but the protocol gives every holder an enforceable claim on collateral, and that redemption right is what holds the peg. USDe is backed by spot crypto assets hedged with short positions in perpetual futures, and its yield comes from the funding rates on those positions [25]. Only approved minters can mint and redeem it with the issuing firm. Its par depends on the exchanges that hold the hedges and on funding rates staying favourable. When funding rates fell in late 2025, the value locked in it halved, from $14.8 billion to $7.6 billion, as leveraged positions built on its yield unwound once the yield fell below the cost of borrowing USDC to buy it [25].</p>
+<p><strong>The commodity token (10).</strong> Paxos Gold is the one token in the sample whose value rests on a commodity in the commodity theory’s sense. Paxos describes the holder as owning allocated gold held in custody, so the holder’s exposure is to the gold and to the custodian’s honesty, not to a debt.</p>
+<p><strong>State money (11).</strong> China’s e-CNY was issued as the central bank’s own liability. From 1 January 2026, balances in real-name wallets became liabilities of the commercial banks that hold them, and began to earn interest [3]. Its acceptance rests on the state’s currency, as Knapp and Lerner describe; the 2026 change moved it down the hierarchy into bank money without changing the unit or why it is accepted.</p>
+<p><strong>The failure (12).</strong> TerraUSD presented itself as a dollar, but no one owed its holders a dollar. A holder could swap one UST for a dollar’s worth of newly minted LUNA, a token whose value depended on confidence in UST. When large holders began to exit on 7 May 2022 [18], the swap issued LUNA faster than demand could absorb it, and about $50 billion of value disappeared in three days. Liu, Makarov and Schoar show that wealthier, more sophisticated holders ran first and lost less, and that the public ledger let investors watch each other run [18]. UST was a convention dressed as a credit, and it failed in the way convention theory predicts: with no floor.</p>
+<h3 id="findings">4.4 Findings</h3>
+<p><strong>F1. The unit of account remains the state’s.</strong> Every token in the table is quoted in dollars or another state currency, including the three that have their own unit. The BIS reported in 2026 that 99.4 per cent of fiat-backed stablecoin value was pegged to the US dollar, in a market worth about $320 billion at the end of May 2026 [2]. Crypto has produced new media of exchange and new stores of value, but no unit of account in wide use. This is what state theory predicts [15, 16]. History offers commodity monies, weighed out with no issuer, that served as units of account; but none of them was a token whose only demand was monetary. <em>Status: established for the facts; the reading is derived.</em></p>
+<p>The first anthology of this project reached a related result from a different direction. Its money track modelled exchange rates among many tokens as a network and showed that a single unit of account exists exactly when the rates are consistent around every loop of the network, so that every round trip of conversions returns exactly what it started with [27]. Where conversion is costly, it found, a cost “bounds prices and never sets one” [28]. Read together with the table above, that suggests why the dollar persists as the crypto unit of account: it is the one asset at the centre of almost every trading pair, so it is the one numéraire the network of prices is consistent around.</p>
+<p><strong>F2. Scarcity is the rhetoric; convention and memory are the mechanism.</strong> For native coins, the design property most often cited, a fixed or predictable supply, is necessary for the coin to hold value but does not explain why it is accepted. Apart from paying fees on its own ledger, a bitcoin has no use outside its monetary role, so commodity theory’s account of acceptance does not apply to most of its value. What the design supplies is a public memory, in Kocherlakota’s exact sense, and a focal point for a convention. <em>Status: derived from the theories in §3 and the coding.</em></p>
+<p>This has a practical consequence. A convention has no floor: if expectations of future acceptance fall, nothing in the design stops the fall. A commodity’s value is supported by its non-monetary uses; a credit’s by its issuer’s assets. A pure convention’s value is supported only by the convention.</p>
+<p><strong>F3. Stablecoins are credit money, and fail as credit fails.</strong> Every stablecoin in the table that held its peg did so because holders could, or believed they could, redeem it with a solvent party. The de-pegs on record happened when redemption was constrained: USDC over a weekend when banks were closed, DAI when its route into USDC drained [5]. This is the run dynamic of Diamond and Dybvig [4], and the same breach of singleness the BIS describes [1, 7]. <em>Status: established for the cases cited; general claim derived.</em></p>
+<p>The first anthology’s money track recorded the same pattern across a larger set: the three largest de-pegs of redeemable tokens it examined each happened while redemption was barred [29].</p>
+<p><strong>F4. Getting credit money’s stability without a claim has failed; with a claim on collateral it can work, at small scale.</strong> UST attempted it with an algorithm and collapsed. USDe attempts it with a hedge, which moves the credit risk to exchanges and the funding market rather than removing it, and its size halved when the hedge’s yield fell. Over-collateralised designs come closest. DAI’s par failed when USDC’s did, because it had borrowed USDC’s credit. LUSD, with only ether as collateral and a redemption right for every holder, has held close to par, but it is small, and what holds its peg is a claim on collateral that the protocol enforces, which is credit theory’s mechanism without a legal creditor. In the sample, nothing has produced a stable dollar without either someone owing a dollar or a holder’s enforceable claim to a dollar’s worth of collateral. <em>Status: established for the cases [5, 18, 20, 25]; the general claim is a judgement on a small sample.</em></p>
+<p><strong>F5. New rails do not change old monies.</strong> The deposit token and the e-CNY put existing bank and state money on new ledgers. The technology changes how quickly and to whom they can be transferred, and what can be programmed around them. It does not change why they are accepted. <em>Status: derived.</em></p>
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>The technical properties that matter for money differ by theory. For convention and memory money, the critical property is ledger integrity, which papers 1 to 3 of this series examine. For credit money, it is redemption: who may redeem, when, and through which systems. USDC’s 2023 weekend shows that a stablecoin running on a chain open all hours is still bound to the opening hours of the banks behind it [5]. For synthetic designs, it is the reliability of the hedging venues and the oracles that report prices.</p>
+<h3 id="economic">5.2 Economic</h3>
+<p>Each theory implies a different economics of issuance. Commodity and convention monies capture seigniorage for early holders through price appreciation. Credit monies capture it for the issuer through the yield on reserves: a stablecoin issuer holding Treasury bills earns their interest and pays holders nothing. State money captures it for the state. A builder choosing a design is also choosing who gets the seigniorage, and holders are entitled to ask.</p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>The institutional lens favours the state theory. El Salvador made bitcoin legal tender in 2021 and required businesses to accept it. In January 2025, as part of an agreement with the IMF, its legislature made acceptance voluntary and stopped accepting bitcoin for taxes [23]. Lerner’s mechanism, acceptance in taxes, was tried and withdrawn. Meanwhile the laws that regulate stablecoins, including the US GENIUS Act of 2025 and the EU’s MiCA, treat them as claims on issuers that must hold reserves, which is credit theory written into statute. Paper 6 of this series examines those laws.</p>
+<h3 id="human">5.4 Human</h3>
+<p>The theories also predict who bears losses. In a run on credit money, the first to redeem are paid in full, and the last bear the loss; in TerraUSD’s collapse, wealthier and more sophisticated holders ran first and lost least [18]. In a convention money’s collapse, there is no queue and no recovery. For people in countries with high inflation, a dollar stablecoin offers access to the state money of another country, which is the state theory at work across borders, and is examined with data in paper 29.</p>
+<h2 id="synthesis">6. Synthesis</h2>
+<p>A builder choosing a design for money is choosing a theory of why it will be accepted, and with it a way of failing. Five theories are available: commodity, credit, state, convention and memory. Twelve tokens examined here use them as follows. Native coins rely on convention and memory, whatever their rhetoric of scarcity. Stablecoins rely on credit, and hold par exactly as well as holders can redeem. Synthetic dollars move credit risk rather than removing it. Central-bank and bank tokens bring state and bank money onto new ledgers without changing why they are accepted. And the unit of account remains the state’s.</p>
+<p>The practical advice follows directly. A convention money must protect its convention: its ledger’s integrity and its users’ expectations, with nothing beneath them. A credit money must protect redemption: reserves, access and opening hours. A synthetic money must say who ultimately owes the dollar. And any token that hopes to become a unit of account should explain why it would succeed where every private money in the historical record has not.</p>
+<p>Confidence in the theories as accounts in the literature is high. Confidence in the classification is moderate: it applies judgement to designs that often mix theories. Confidence in F1 and F3 is high, because the record is clear. F4 rests on a small sample.</p>
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>The argument.</strong> The commodity theory is not mere rhetoric for Bitcoin. Bitcoin’s scarcity is enforced by a costly process, mining, exactly as gold’s is by the cost of extraction, and its “use” is as a neutral, unseizable store of value, which is a genuine non-monetary demand in a world of capital controls and confiscation. Gold also has little industrial demand relative to its value; it too is mostly held as a store of value by convention, and nobody calls gold a mere convention. The distinction between commodity and convention is therefore not as sharp as F2 claims. Moreover, the unit-of-account finding is a snapshot. Every new money begins as a store of value and only later becomes a unit of account; that Bitcoin has not done so in seventeen years says little about the next fifty.</p>
+<p><strong>The answer.</strong> The first point is partly conceded. Gold’s value is also mainly monetary, and the line between a commodity held as a store of value and a convention is a matter of degree. F2 should be read as saying that Bitcoin sits further towards convention than gold, because gold has some non-monetary demand and a history of thousands of years as a focal point, and Bitcoin has neither. The claim that unseizability is a non-monetary use is interesting, but it is a property of the ledger, the memory, rather than of the coin as a commodity, which is F2’s point. The second point is fair. F1 is a statement about December 2026, not a prediction. But the burden lies with the prediction: in the historical record, units of account have been either state monies or commodities with non-monetary demand, and a volatile token is poorly suited to the role [6].</p>
+<p><strong>What is conceded.</strong> The boundary between commodity and convention is fuzzy, and a reasonable reader could code Bitcoin’s primary dependence as commodity-and-convention rather than convention-and-memory. The table’s secondary column is meant to allow for this.</p>
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>Widespread pricing in a native coin</strong>: wages, rents or contracts commonly stated in bitcoin or ether, outside a country that has adopted it as official currency. That would refute F1.</li>
+<li><strong>A stablecoin that holds par through a period when no holder can redeem it</strong>, by market confidence alone. That would weaken F3.</li>
+<li><strong>A synthetic or algorithmic dollar that survives a severe market stress at par</strong>, with neither a creditor nor a redemption claim on collateral. That would refute F4. LUSD does not meet this test, because its holders have such a claim.</li>
+<li><strong>A state that accepts a native coin in taxes and sustains it</strong>, which would put a native coin under the state theory.</li>
+</ul>
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li><strong>That any theory of money is correct and the others wrong.</strong> The theories answer different questions, and real monies mix them.</li>
+<li><strong>That convention money is worthless.</strong> Conventions can be durable; the claim is only that they have no floor.</li>
+<li><strong>That the classification is objective.</strong> It involves judgement, and Appendix A states the rules.</li>
+<li><strong>Any prediction of prices.</strong></li>
+<li><strong>That the twelve tokens are representative.</strong> They were chosen to cover the designs, not the market.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p>Paper 1 (<em>What a Blockchain Is For</em>) explains why a public ledger is worth its cost. Paper 6 (<em>Stablecoins After the Rules</em>) develops F3 with a run model and the new regulation. Paper 7 (<em>The Unit of Account and Its Failure</em>) develops F1 mathematically. Paper 8 (<em>Monetary Policy by Code</em>) examines supply rules. Paper 9 (<em>Public Money on Public Ledgers</em>) examines central-bank and bank tokens. Paper 30 (<em>The Ledger Before the Blockchain</em>) extends the history.</p>
+<h2 id="appendix-a.-coding-rules">Appendix A. Coding rules</h2>
+<ul>
+<li><strong>Issuer liability</strong>: “none” if no party has a legal or contractual duty to pay holders anything; otherwise the type of party that does.</li>
+<li><strong>Redemption</strong>: as stated in the issuer’s terms or the protocol’s rules; “for verified customers” where only onboarded clients may redeem directly and others must sell.</li>
+<li><strong>Unit of account</strong>: “own, but priced in USD” where the token has its own unit but is predominantly quoted in dollars on markets.</li>
+<li><strong>Depends on</strong>: the theory under which the design’s features explain acceptance. Commodity if the token’s value rests on a scarce thing with demand outside its monetary role. Credit if it rests on a party’s obligation to pay. State if it rests on a state’s acceptance or definition. Convention if it rests on expectations of acceptance alone. Memory if the design’s distinctive contribution is a public record of transfers. Rhetoric is noted where a token’s promoters cite a theory that the design does not support.</li>
+</ul>
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The five theories (§3)</td>
+<td>established in the literature [11, 13, 14, 15, 16, 19, 21, 22, 24]</td>
+</tr>
+<tr class="even">
+<td>The classification (§4.2)</td>
+<td>coded from sources; dependence column is judgement under stated rules</td>
+</tr>
+<tr class="odd">
+<td>F1: the unit of account remains the state’s</td>
+<td>established facts [2]; derived reading</td>
+</tr>
+<tr class="even">
+<td>F2: convention and memory, not commodity, explain native coins</td>
+<td>derived; contested in §7</td>
+</tr>
+<tr class="odd">
+<td>F3: stablecoins fail as credit fails</td>
+<td>established for cases [5]; derived in general</td>
+</tr>
+<tr class="even">
+<td>F4: no stable dollar without a creditor or a claim on collateral</td>
+<td>established for cases [5, 18, 20, 25]; general claim a judgement</td>
+</tr>
+<tr class="odd">
+<td>F5: new rails do not change old monies</td>
+<td>derived</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References</h2>
+<p>[1] Bank for International Settlements (2025). III. The next-generation monetary and financial system. <em>Annual Economic Report 2025</em>, June 2025. https://www.bis.org/publ/arpdf/ar2025e3.htm</p>
+<p>[2] Bank for International Settlements (2026). III. Anchoring trust in money: innovation beyond stablecoins. <em>Annual Economic Report 2026</em>, 23 June 2026. https://www.bis.org/publications/aer-2026/anchoring-trust-money</p>
+<p>[3] Caixin (2026). Caixin explains why China’s digital yuan is getting a major makeover, 9 January 2026 (from 1 January 2026, e-CNY in real-name wallets is a commercial-bank liability and earns interest). https://www.caixinglobal.com/2026-01-09/caixin-explains-why-chinas-digital-yuan-is-getting-a-major-makeover-102401854.html</p>
+<p>[4] Diamond, D. W. and Dybvig, P. H. (1983). Bank runs, deposit insurance, and liquidity. <em>Journal of Political Economy</em> 91(3), 401–419.</p>
+<p>[5] Du, C., Sonawane, R. and Watsky, C. (2025). In the shadow of bank runs: lessons from the Silicon Valley Bank failure and its impact on stablecoins. <em>FEDS Notes</em>, Board of Governors of the Federal Reserve System, 17 December 2025. https://www.federalreserve.gov/econres/notes/feds-notes/in-the-shadow-of-bank-run-lessons-from-the-silicon-valley-bank-failure-and-its-impact-on-stablecoins-20251217.html</p>
+<p>[6] Eichengreen, B. (2019). <em>From Commodity to Fiat and Now to Crypto: What Does History Tell Us?</em> NBER Working Paper 25426.</p>
+<p>[7] Garratt, R. and Shin, H. S. (2023). Stablecoins versus tokenised deposits: implications for the singleness of money. <em>BIS Bulletin</em> 73, 11 April 2023. https://www.bis.org/publ/bisbull73.htm</p>
+<p>[8] Gorton, G. B. and Zhang, J. Y. (2023). Taming wildcat stablecoins. <em>University of Chicago Law Review</em> 90(3), 909–971.</p>
+<p>[9] Graeber, D. (2011). <em>Debt: The First 5,000 Years.</em> Melville House.</p>
+<p>[10] The Block (2025). JPMorgan officially rolls out “JPM Coin” deposit token on Base, 12 November 2025. https://www.theblock.co/news/business/2025-11-12-jpmorgan-deposit-token-jpm-coin-378493</p>
+<p>[11] Innes, A. M. (1913). What is money? <em>Banking Law Journal</em> 30(5), 377–408.</p>
+<p>[12] Jevons, W. S. (1875). <em>Money and the Mechanism of Exchange</em>, ch. III. Henry S. King.</p>
+<p>[13] Kiyotaki, N. and Wright, R. (1989). On money as a medium of exchange. <em>Journal of Political Economy</em> 97(4), 927–954.</p>
+<p>[14] Kocherlakota, N. R. (1998). Money is memory. <em>Journal of Economic Theory</em> 81(2), 232–251.</p>
+<p>[15] Knapp, G. F. (1905). <em>Staatliche Theorie des Geldes.</em> Duncker &amp; Humblot. Abridged English translation by H. M. Lucas and J. Bonar: <em>The State Theory of Money</em> (1924), Macmillan.</p>
+<p>[16] Lerner, A. P. (1947). Money as a creature of the state. <em>American Economic Review</em> 37(2), 312–317.</p>
+<p>[17] McLeay, M., Radia, A. and Thomas, R. (2014). Money creation in the modern economy. <em>Bank of England Quarterly Bulletin</em> 2014 Q1, 14–27.</p>
+<p>[18] Liu, J., Makarov, I. and Schoar, A. (2023). <em>Anatomy of a Run: The Terra Luna Crash.</em> NBER Working Paper 31160. https://www.nber.org/papers/w31160</p>
+<p>[19] Mehrling, P. (2013). The inherent hierarchy of money. In L. Taylor, A. Rezai and T. Michl (eds.), <em>Social Fairness and Economics: Economic Essays in the Spirit of Duncan Foley</em>, Routledge, 394–404.</p>
+<p>[20] Liquity. <em>Liquity v1 documentation</em>: redemptions and the 110% minimum collateral ratio. https://docs.liquity.org/</p>
+<p>[21] Menger, C. (1892). On the origin of money. <em>Economic Journal</em> 2(6), 239–255.</p>
+<p>[22] Minsky, H. P. (1986). <em>Stabilizing an Unstable Economy.</em> Yale University Press.</p>
+<p>[23] Reason (2025). El Salvador walks back its bitcoin law, 3 February 2025 (amendments passed 29 January 2025). https://reason.com/2025/02/03/el-salvador-walks-back-its-bitcoin-law/</p>
+<p>[24] Samuelson, P. A. (1958). An exact consumption-loan model of interest with or without the social contrivance of money. <em>Journal of Political Economy</em> 66(6), 467–482.</p>
+<p>[25] The Block (2025). Yield compression triggers 50% TVL drop in USDe despite rising onchain usage, 25 November 2025. https://www.theblock.co/post/380210/yield-compression-triggers-50-tvl-drop-in-usde-despite-rising-onchain-usage</p>
+<p>[26] Szabo, N. (2002). <em>Shelling Out: The Origins of Money.</em> https://nakamotoinstitute.org/shelling-out/</p>
+<p>[27] <em>Tensor Money</em> (2026). Tensor-money track of the first anthology of this project (held in the project’s files, not published). <code>anthology-2/tm-papers/tensor-money.md</code>, §4, as corrected in <em>Earmark and Tier</em>, Proposition 1 (<code>anthology-2/tm-papers/earmark-and-tier.md</code>).</p>
+<p>[28] <em>Earmark and Tier</em> (2026). Tensor-money track of the first anthology, §4. <code>anthology-2/tm-papers/earmark-and-tier.md</code>.</p>
+<p>[29] <em>Money as Found</em> (2026). Tensor-money track of the first anthology, §5.3. <code>anthology-2/tm-papers/money-as-found.md</code>.</p>
+<hr />
+<p><em>What Money Is, for Builders, v0.2 draft, 8 December 2026. v0.2 applies the cold read and reference audit: e-CNY recoded for its 2026 move to commercial-bank liability; Liquity’s LUSD added and F4 narrowed accordingly; the tokenised fund row removed to keep twelve tokens; the Innes and Kocherlakota quotations corrected to the originals; Jevons’s four functions noted; the summary of Eichengreen corrected; the 99.4 per cent figure attributed to fiat-backed stablecoins; the US backstop of March 2023 added. Corrections will be made in place and logged in the series errata.</em></p>
+</article>
+<nav class="pager"><a class="prev" href="04-one-person-one-key.html">← 4. One Person, One Key?</a><a class="next" href="06-stablecoins-after-the-rules.html">6. Stablecoins After the Rules →</a></nav>
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

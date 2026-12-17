@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan of the series · The Second Anthology</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="index.html">The Second Anthology</a>
+<span class="navlinks"><a href="index.html#papers">Papers</a><a href="plan.html">Plan</a><a href="errata.html">Errata</a><a href="code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#the-second-anthology-plan" id="toc-the-second-anthology-plan">The Second Anthology: Plan</a>
+<ul>
+<li><a href="#what-this-plan-is" id="toc-what-this-plan-is">0. What this plan is</a></li>
+<li><a href="#lessons-from-the-first-anthology" id="toc-lessons-from-the-first-anthology">1. Lessons from the first anthology</a></li>
+<li><a href="#first-principles" id="toc-first-principles">2. First principles</a></li>
+<li><a href="#the-standard-for-a-self-contained-paper" id="toc-the-standard-for-a-self-contained-paper">3. The standard for a self-contained paper</a></li>
+<li><a href="#proposed-papers" id="toc-proposed-papers">4. Proposed papers</a></li>
+<li><a href="#order-and-workflow" id="toc-order-and-workflow">5. Order and workflow</a></li>
+<li><a href="#questions-for-sam" id="toc-questions-for-sam">6. Questions for Sam</a></li>
+<li><a href="#references-used-in-this-plan" id="toc-references-used-in-this-plan">References used in this plan</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="index.html">The Second Anthology</a> / Plan of the series</p>
+
+<article>
+<h1 id="the-second-anthology-plan">The Second Anthology: Plan</h1>
+<p><strong>A series of self-contained investigations into the web3 space, written from first principles and from a holistic standpoint</strong></p>
+<p>Plan v1.1 · 8 December 2026 · scope agreed with Sam: a full series, now 40 papers and open to more. v1.1 adds §5.4 (data access) and §5.5 (status), and adjusts four investigations that needed live chain data.</p>
+<hr />
+<h2 id="what-this-plan-is">0. What this plan is</h2>
+<p>The first anthology took one rule, <em>derive the staked quantity, do not borrow it</em>, and attacked it from every angle while building internally. It is summarised in <code>anthology-2/synthesis/the-loop-and-the-key.md</code>. The second anthology does something different: a broad series of papers, each of which a stranger can pick up, read alone, and trust, because every claim in it is either cited to outside literature, derived in the paper, or measured with a method the paper states.</p>
+<p>This document sets out:</p>
+<ol type="1">
+<li>what the first anthology teaches, including what its internal building cost (§1),</li>
+<li>the first principles the new series grounds in (§2),</li>
+<li>the standard every paper must meet to stand alone (§3),</li>
+<li>the proposed papers, grouped in six parts, with a scope for each (§4),</li>
+<li>the order of writing and the workflow per paper (§5),</li>
+<li>the questions for Sam (§6).</li>
+</ol>
+<hr />
+<h2 id="lessons-from-the-first-anthology">1. Lessons from the first anthology</h2>
+<h3 id="what-worked-and-carries-over">1.1 What worked, and carries over</h3>
+<ul>
+<li><strong>A sharp question beats a broad theme.</strong> “Is this quantity derived or borrowed?” produced real results: the trace-gap bound, the exclusion principle, the reduction of anchors to keys. Each new paper should open with one question that has a checkable answer.</li>
+<li><strong>Correction in place.</strong> Errata files, struck text and dated versions made the corpus honest. <code>errata.md</code> and <em>Where We Stand</em> §4 (“What has been deflated”) are models to keep.</li>
+<li><strong>“What is declined.”</strong> Ending each paper with the claims it does <em>not</em> make stopped overreach. Keep it in every paper.</li>
+<li><strong>Claim statuses.</strong> The synthesis’s labels (correction, identification, conjecture) let a reader see what weight a sentence bears. The new series extends them (§3.3).</li>
+<li><strong>Instruments and machine checks.</strong> The strongest results were proofs (one Lean-checked) or measurements reproduced to the third decimal (<em>No Route Beats the Quote</em>). The weakest were reported numbers with no instrument (<em>The Census of Errors</em>, “standing as reported and not as reproduced”).</li>
+<li><strong>The money track’s citation habit.</strong> The seven tensor-money papers cite outside work heavily (roughly 19 dated external references per paper, by a rough count of the files) and are the easiest papers in the corpus to read cold.</li>
+</ul>
+<h3 id="what-internal-building-cost">1.2 What internal building cost</h3>
+<ul>
+<li><strong>The corpus cited itself, not the world.</strong> By the same rough count, the Derivation of Value papers average about one dated external reference each, against about twenty references to other papers in the series. A reader cannot check a claim without reading its ancestors, and the ancestors lean on theirs.</li>
+<li><strong>Private vocabulary.</strong> τ, ι, “anchors,” “readings,” “the cover,” “residue,” “the wall” are well defined inside the series and opaque outside it. Several are standard ideas under new names (the cover is the comparison graph, the obstruction is H¹ of a cochain, the safety/liveness split is Alpern and Schneider’s).</li>
+<li><strong>Order dependence.</strong> Papers were numbered “orders” and only made sense in sequence. <em>Where We Stand</em> had to exist because no single paper could be read alone.</li>
+<li><strong>One lens confirms itself.</strong> Conjecture R (“a change of formalism relocates the difficulty”) gathered eleven confirmations and no new kind of test. A single operator applied to everything finds itself everywhere.</li>
+<li><strong>Two tracks built the same object without noticing.</strong> The value track and the money track both built a 1-cochain on a comparison complex and read its class oppositely. They noticed only in the master synthesis, because neither track was reading outside literature (HodgeRank, which both cite, was the bridge).</li>
+<li><strong>The corpus became its own subject.</strong> Late open problems were about the corpus (compute the nerve <em>of the papers</em>; is the cover of papers good?).</li>
+<li><strong>The first anthology’s own result explains this.</strong> <em>A Consistent Fiction</em> found that a coherence mechanism is operationally closed, and that closing its “fiction space” costs outside contact which internal use does not buy. The anthology was such a mechanism. The second anthology buys outside contact on purpose: literature, data and opposing views in every paper.</li>
+</ul>
+<h3 id="what-the-new-series-changes-in-one-line-each">1.3 What the new series changes, in one line each</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>First anthology</th>
+<th>Second anthology</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one rule applied to everything</td>
+<td>many questions, each from the subject itself</td>
+</tr>
+<tr class="even">
+<td>papers lean on earlier papers</td>
+<td>every paper stands alone; no load-bearing internal citations</td>
+</tr>
+<tr class="odd">
+<td>private notation</td>
+<td>the field’s standard notation, every term defined</td>
+</tr>
+<tr class="even">
+<td>results earned in sequence</td>
+<td>papers written in any order</td>
+</tr>
+<tr class="odd">
+<td>technical lens</td>
+<td>four lenses: technical, economic, institutional, human and ecological</td>
+</tr>
+<tr class="even">
+<td>measurement sometimes not reproducible</td>
+<td>every number cited or reproducible from the paper</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="first-principles">2. First principles</h2>
+<p>These are the ground every paper stands on. They are stated as questions, because a principle used as a rule becomes a lens that finds itself (§1.2). Each is anchored in outside literature, so no paper needs the first anthology to justify it.</p>
+<p><strong>P1. A ledger is an agreement among parties who do not trust each other.</strong> Everything else is the cost of keeping that agreement. <em>Question: who must agree, on what, and what does disagreement cost?</em> (Lamport, Shostak and Pease 1982; Fischer, Lynch and Paterson 1985; Nakamoto 2008; Garay, Kiayias and Leonardos 2015.)</p>
+<p><strong>P2. Every guarantee is paid for by someone.</strong> The payment may be computational hardness, staked capital, burned energy, legal recourse, reputation, or a trusted party. <em>Question: what secures this, who pays, and what happens when the payer stops?</em> This is the first anthology’s operator, kept as one question among seven and checked against outside work (Budish 2018; Catalini and Gans 2016).</p>
+<p><strong>P3. A finite record can witness a violation, never an absence.</strong> A theft, a de-peg, a failed check show in the record. Security, solvency and “no attack exists” can only be proved or asserted. <em>Question: which claims here are observable, and which are declared?</em> (Alpern and Schneider 1985.)</p>
+<p><strong>P4. Behaviour follows incentives at equilibrium, not designers’ intentions.</strong> <em>Question: who can deviate profitably, and what stops them?</em> (Myerson 1981; Roughgarden 2021; Chung and Shi 2023.)</p>
+<p><strong>P5. Identity is cheap and uniqueness is expensive.</strong> <em>Question: what does this assume about one person, one key, one vote?</em> (Douceur 2002.)</p>
+<p><strong>P6. Information arrives in order, and order is power.</strong> Whoever sees or sequences first can extract value. <em>Question: who sees what, when, and who decides the order?</em> (Daian et al. 2020.)</p>
+<p><strong>P7. Every system sits inside law, energy, institutions and people.</strong> <em>Question: who outside the protocol is affected, and what outside the protocol does the protocol depend on?</em> (Ostrom 1990; Lessig 1999; De Filippi and Wright 2018.)</p>
+<p><strong>The holistic standpoint.</strong> Each paper reads its subject through four lenses and gives each at least a section:</p>
+<ol type="1">
+<li><strong>Technical</strong>: how it works and what it guarantees.</li>
+<li><strong>Economic</strong>: who pays, who gains, and what equilibria follow.</li>
+<li><strong>Institutional</strong>: law, regulation, governance, power.</li>
+<li><strong>Human and ecological</strong>: who is served or harmed, energy and material footprint, culture.</li>
+</ol>
+<p>A paper may find one lens dominant. It must say so after looking, not before.</p>
+<hr />
+<h2 id="the-standard-for-a-self-contained-paper">3. The standard for a self-contained paper</h2>
+<h3 id="standing-alone">3.1 Standing alone</h3>
+<ul>
+<li>A reader who has read nothing else in either anthology can follow every step.</li>
+<li>No claim depends on another paper of either anthology. The first anthology is named wherever it is natural to: where it reached the same question, a related result, or a finding the paper tests. Each such mention says in a sentence what the earlier work found, so the reader does not need to open it, and the argument must stand if the mention is removed. Papers in this series may point to each other in the same way.</li>
+<li>Every symbol and term is defined in the paper. Use the field’s standard notation. Repeating a definition another paper also gives is expected, not a fault.</li>
+<li>A short “Background” section brings a newcomer to the level the investigation needs.</li>
+</ul>
+<h3 id="contact-with-the-world">3.2 Contact with the world</h3>
+<ul>
+<li><strong>A literature review</strong> of the question’s state of the art, with at least 15 references, most of them primary: peer-reviewed papers, protocol specifications, statutes and regulatory texts, official data sets. Secondary press only for events, and dated.</li>
+<li><strong>Every reference verified</strong>: it exists, says what the paper says it says, and has a link or DOI.</li>
+<li><strong>“As of” dates</strong> on every fast-moving fact (prices, TVL, regulation, upgrade status).</li>
+<li><strong>The strongest case against</strong>: a section that states the best opposing view in its proponents’ terms and answers it or concedes it.</li>
+</ul>
+<h3 id="claim-statuses">3.3 Claim statuses</h3>
+<p>Each substantive claim carries one of five statuses, shown in the text or in a closing table:</p>
+<ul>
+<li><strong>Established</strong>: cited to outside work.</li>
+<li><strong>Derived</strong>: proved or argued in this paper.</li>
+<li><strong>Measured</strong>: computed here from stated data by a stated method, reproducible from the paper (script or exact procedure in an appendix).</li>
+<li><strong>Conjectured</strong>: would follow if a stated hypothesis held.</li>
+<li><strong>Judgement</strong>: the author’s assessment, labelled as such.</li>
+</ul>
+<h3 id="shape">3.4 Shape</h3>
+<ol type="1">
+<li>Title, one-paragraph abstract, plain-language summary (under 150 words).</li>
+<li>The question.</li>
+<li>Background.</li>
+<li>State of the art (literature review).</li>
+<li>Investigation: the paper’s own work. This may be original (a model, a proof, a data analysis, a case study, a comparison) or a synthesis of the literature that organises it in a way no single source does. A synthesis paper says which it is in its abstract.</li>
+<li>The four lenses.</li>
+<li>Synthesis: what the paper concludes and how confident it is.</li>
+<li>The strongest case against.</li>
+<li>What would change the conclusion: the tests or events that would overturn it.</li>
+<li>What is declined.</li>
+<li>References.</li>
+</ol>
+<p>Length: 6,000 to 12,000 words. Each paper has a version number and a change log, and is corrected in place.</p>
+<h3 id="checks-before-a-paper-is-final">3.5 Checks before a paper is final</h3>
+<ul>
+<li><strong>Cold read</strong>: a reviewer with no other context reads the paper alone and lists every point where they had to guess. Each is fixed.</li>
+<li><strong>Reference audit</strong>: each citation checked against the source.</li>
+<li><strong>Number audit</strong>: each figure traced to a citation or a reproducible computation.</li>
+<li><strong>Opposing read</strong>: a reviewer argues against the conclusion; the paper answers in §8.</li>
+</ul>
+<hr />
+<h2 id="proposed-papers">4. Proposed papers</h2>
+<p>Forty papers in seven parts, and the list stays open: Sam asked for the scope to be as wide as possible, so new topics can be added as the series goes. Titles are working titles. Each line gives the question, the scope and the investigation the paper would carry out. Starred papers (★) are where a first-anthology finding gets tested against outside work; the paper must re-derive or re-cite it from scratch and must not lean on the first anthology.</p>
+<h3 id="part-i.-foundations-what-a-ledger-is">Part I. Foundations: what a ledger is</h3>
+<ol type="1">
+<li><strong>What a Blockchain Is For.</strong> When does a shared append-only record among strangers beat a database, a court or a trusted clerk? From double-entry bookkeeping and Haber–Stornetta timestamping to Nakamoto. <em>Investigation:</em> apply the published decision frameworks (Wüst and Gervais 2018 and successors) to ten deployed systems and score where a blockchain was necessary.</li>
+<li><strong>Agreement and Its Price.</strong> Consensus families (proof of work, BFT, proof of stake, DAG) compared on safety, liveness, finality, and cost. FLP, CAP and the “trilemma” examined as claims. <em>Investigation:</em> a comparison table built from the specifications, with the cost of one more unit of security for each.</li>
+<li><strong>Who Pays for Security</strong> ★. Every guarantee is bought: hardness, stake, energy, law. Budish’s economic limit, the shrinking Bitcoin subsidy, slashing as a bond. <em>Investigation:</em> a security-budget accounting across major chains, with attack cost against value secured.</li>
+<li><strong>One Person, One Key?</strong> Sybil resistance and proof of personhood: Douceur, social graphs, biometrics (World), passports and attestations (Gitcoin Passport, zk-passport). <em>Investigation:</em> a taxonomy of what each scheme assumes about uniqueness, and what each leaks.</li>
+</ol>
+<h3 id="part-ii.-money-and-value">Part II. Money and value</h3>
+<ol start="5" type="1">
+<li><strong>What Money Is, for Builders.</strong> Commodity, credit, state and network theories of money (Menger, Innes, Knapp, Kiyotaki–Wright, Graeber). Which theory each crypto design silently assumes. <em>Investigation:</em> place twelve tokens in the theories by what their designs depend on.</li>
+<li><strong>Stablecoins After the Rules.</strong> Reserve design, redemption, run dynamics, and the 2024–2026 regulation (MiCA; the US GENIUS Act of July 2025). <em>Investigation:</em> a Diamond–Dybvig style run model applied to the major de-pegs (Terra, USDC in March 2023), with redemption gates as the key variable.</li>
+<li><strong>The Unit of Account and Its Failure</strong> ★. When is a set of exchange rates consistent with one price level? Triangular and cyclic arbitrage, Hodge decomposition of rates (Jiang, Lim, Yao and Ye 2011), AMMs as pricing machines (Angeris and Chitra 2020), loss-versus-rebalancing (Milionis et al. 2022). <em>Investigation:</em> compute the cyclic inconsistency of a real DEX rate graph at one block.</li>
+<li><strong>Monetary Policy by Code.</strong> Fixed supply, issuance schedules, the EIP-1559 burn, staking yield, and what happens to security when issuance ends. <em>Investigation:</em> model fee revenue against security need under stated scenarios.</li>
+<li><strong>Public Money on Public Ledgers.</strong> CBDCs, tokenised deposits and stablecoins compared on privacy, disintermediation and control (Brunnermeier, James and Landau 2019; BIS work). <em>Investigation:</em> a design-space map of live pilots.</li>
+</ol>
+<h3 id="part-iii.-markets-and-mechanisms">Part III. Markets and mechanisms</h3>
+<ol start="10" type="1">
+<li><strong>The Order of Things.</strong> MEV: what it is, how much, who gets it. Proposer–builder separation, enshrined PBS, encrypted mempools, fair-ordering protocols (Daian et al. 2020). <em>Investigation:</em> MEV share by builder from published datasets and studies over a stated window, with a script others can rerun on live data (see §5.4).</li>
+<li><strong>Pricing Blockspace.</strong> Transaction fee mechanism design: first price, EIP-1559, multidimensional and blob fees (Roughgarden 2021; Chung and Shi 2023). <em>Investigation:</em> the blob market since PeerDAS, compared with predictions.</li>
+<li><strong>Contagion in Composable Finance.</strong> Lending, liquidations, oracle dependence and systemic risk; case studies from 2020 to 2026. <em>Investigation:</em> a dependency graph of major DeFi protocols and the paths a failure travels.</li>
+<li><strong>The Problem of Outside Truth</strong> ★. Oracles: how a ledger learns about the world, and why attestation is the hard wall. Push oracles, optimistic oracles, committees, TEEs. <em>Investigation:</em> a catalogue of oracle failures, sorted by which assumption broke.</li>
+<li><strong>Markets That Predict.</strong> Prediction markets: information aggregation (Wolfers and Zitzewitz 2004), market scoring rules (Hanson 2003), and their regulated growth. <em>Investigation:</em> calibration of on-chain markets against outcomes, from published resolution datasets and studies (see §5.4).</li>
+</ol>
+<h3 id="part-iv.-scale-security-and-durability">Part IV. Scale, security and durability</h3>
+<ol start="15" type="1">
+<li><strong>Rollups and the Data Question.</strong> Optimistic and validity rollups, fraud proofs, data availability sampling (Al-Bassam, Sonnino and Buterin 2018), PeerDAS, sequencer centralisation. <em>Investigation:</em> trust assumptions of the top rollups, scored on published criteria.</li>
+<li><strong>Proofs Without Disclosure.</strong> Zero-knowledge proofs in practice: SNARKs, STARKs, zkVMs, trusted setups, proving cost. <em>Investigation:</em> cost trends of proving over time, from published benchmarks.</li>
+<li><strong>Borrowed Security.</strong> Restaking and shared security: slashing, correlated failures, cascades (Durvasula and Roughgarden 2024). <em>Investigation:</em> stress a stated restaking graph for cascading loss.</li>
+<li><strong>Crossing Between Chains.</strong> Bridges and interoperability: trust models, light clients, and the largest bridge hacks. <em>Investigation:</em> sort bridge losses by trust model.</li>
+<li><strong>The Quantum Migration</strong> ★. Shor and Grover against today’s signatures; NIST’s post-quantum standards (FIPS 203–205, 2024); Bitcoin’s BIP-360 and the freeze-or-steal question for exposed coins; Ethereum’s plans. <em>Investigation:</em> count exposed value by script type and the migration cost per byte.</li>
+<li><strong>When Code Is the Contract.</strong> Smart contract failures, audits, formal verification, bug bounties as markets. <em>Investigation:</em> a taxonomy of exploited bugs and which method would have caught each.</li>
+</ol>
+<h3 id="part-v.-governance-institutions-and-people">Part V. Governance, institutions and people</h3>
+<ol start="21" type="1">
+<li><strong>Ruling a Protocol.</strong> DAOs and on-chain governance: token voting, delegation, quadratic voting, plutocracy, and Ostrom’s design principles for commons. <em>Investigation:</em> voting concentration in major DAOs, from published governance studies and datasets, with a rerunnable script (see §5.4).</li>
+<li><strong>Code, Law and Jurisdiction.</strong> “Code is law” against law: the Tornado Cash cases, MiCA, US agency shifts since 2025, legal wrappers for DAOs. <em>Investigation:</em> map where liability lands for developers, validators and users.</li>
+<li><strong>Funding What Nobody Owns.</strong> Public goods: quadratic funding (Buterin, Hitzig and Weyl 2019), retroactive funding, Gitcoin and Optimism rounds, collusion. <em>Investigation:</em> outcome data from funded rounds.</li>
+<li><strong>Privacy on a Public Ledger.</strong> Chain analysis, mixers, privacy pools (Buterin et al. 2023), the travel rule. <em>Investigation:</em> what a public address reveals, demonstrated on synthetic data.</li>
+<li><strong>The Physical Footprint</strong> ★. Energy and material: Bitcoin’s electricity (Cambridge index), the Ethereum merge, grid flexibility claims, hardware waste, and the thermodynamic floor. <em>Investigation:</em> energy per unit of security, not per transaction, across chains.</li>
+<li><strong>Tokens for Things.</strong> Real-world assets: tokenised treasuries and funds, settlement speed, and the gap between legal title and a token. <em>Investigation:</em> the legal path from token to claim in three jurisdictions.</li>
+<li><strong>Physical Networks on Ledgers</strong> ★. DePIN (Helium, Filecoin, Render): proving physical work to a ledger, and the oracle problem in hardware. <em>Investigation:</em> token incentives against measured service delivered.</li>
+<li><strong>Machines That Pay.</strong> AI agents with wallets, machine-to-machine payments (for example HTTP 402 schemes), agent identity and liability. <em>Investigation:</em> a threat model for an autonomous agent holding funds.</li>
+<li><strong>Who Crypto Serves.</strong> Remittances, inflation hedging, unbanked access, and harm: scams and fraud. <em>Investigation:</em> adoption and loss data by country, read together.</li>
+</ol>
+<h3 id="part-vi.-the-wider-field">Part VI. The wider field</h3>
+<ol start="30" type="1">
+<li><strong>The Ledger Before the Blockchain.</strong> A history of shared records: clay tallies, double-entry bookkeeping, land registries, notaries, clearing houses. What each trusted, and what blockchains inherit or discard. <em>Synthesis:</em> economic and accounting history.</li>
+<li><strong>What Trust Is.</strong> Philosophy and sociology of trust (Luhmann, Hardin, Baier, Giddens, Ostrom) set against “trustless” systems. <em>Synthesis:</em> where “trustless” is accurate and where it moves trust elsewhere.</li>
+<li><strong>Owning the Digital.</strong> NFTs, digital scarcity, provenance and art: what a token confers in law and in practice, and the 2021–2026 market record. <em>Investigation:</em> sales and royalty data against the claims made.</li>
+<li><strong>Social Networks Without Owners.</strong> Decentralised social protocols (Nostr, the AT Protocol, Farcaster, ActivityPub): identity, moderation, portability. <em>Investigation:</em> compare their trust and moderation models.</li>
+<li><strong>Credentials You Carry.</strong> Self-sovereign identity, verifiable credentials and the EU digital identity wallet, with zero-knowledge selective disclosure. <em>Synthesis:</em> standards, deployments and the privacy trade.</li>
+<li><strong>Play, Ownership and Virtual Economies.</strong> Game economies before and after tokens (EVE Online, Axie Infinity and its collapse), inflation and sinks. <em>Investigation:</em> the token economy of one game against its design document.</li>
+<li><strong>Paying Creators by the Minute.</strong> Streaming payments, micropayments and creator economies: why micropayments failed (Szabo, Odlyzko), and what changes with cheap settlement. <em>Investigation:</em> fee floors at which per-second payment works.</li>
+<li><strong>Science and Commons on Chain.</strong> Decentralised science, open-source funding, and climate and carbon markets (ReFi, tokenised carbon credits and their audit record). <em>Synthesis:</em> where on-chain provenance helped and where it laundered.</li>
+<li><strong>Keeping Records for a Century.</strong> Long-term preservation: what survives fifty to a hundred years (Arweave’s endowment model, Filecoin, archives, time capsules) and what a chain’s death means for its record. <em>Investigation:</em> the economics of a prepaid permanent-storage endowment.</li>
+<li><strong>The Ideas Behind Web3.</strong> Cypherpunks, crypto-anarchy, cooperative economics, techno-libertarian and commons traditions, and their critics. <em>Synthesis:</em> which ideas the systems carried out and which they dropped.</li>
+</ol>
+<h3 id="part-vii.-synthesis">Part VII. Synthesis</h3>
+<ol start="40" type="1">
+<li><strong>The Series Read Together.</strong> Written last. The only paper allowed to cite the series, and still written so that every claim it makes is restated with its evidence. It names what the series found across papers, and where papers disagree.</li>
+</ol>
+<hr />
+<h2 id="order-and-workflow">5. Order and workflow</h2>
+<h3 id="writing-order">5.1 Writing order</h3>
+<p>Papers can be written in any order. A suggested order that front-loads the papers other readers will want first:</p>
+<ul>
+<li><strong>Wave 1 (foundations):</strong> 1, 2, 3, 5. They set the vocabulary every later paper will define for itself.</li>
+<li><strong>Wave 2 (the starred papers):</strong> 7, 13, 19, 25, 27. These test first-anthology findings against the world, which is the most direct way to learn from it.</li>
+<li><strong>Wave 3 (markets and scale):</strong> 6, 10, 11, 12, 15, 17.</li>
+<li><strong>Wave 4 (institutions and people):</strong> 21, 22, 23, 24, 29.</li>
+<li><strong>Wave 5 (the rest, including Part VI, then 40).</strong></li>
+</ul>
+<h3 id="per-paper-workflow">5.2 Per-paper workflow</h3>
+<ol type="1">
+<li><strong>Brief</strong>: the question, the four lenses, and the planned investigation, half a page.</li>
+<li><strong>Research</strong>: literature search, with current status checked on the web as of the writing date.</li>
+<li><strong>Investigation</strong>: the model, proof, data or case study, with scripts kept beside the paper.</li>
+<li><strong>Draft</strong> to the shape in §3.4.</li>
+<li><strong>Checks</strong> from §3.5: cold read, reference audit, number audit, opposing read.</li>
+<li><strong>Publish</strong> as v1.0 in <code>second-anthology/papers/</code>, with any scripts in <code>second-anthology/code/&lt;paper&gt;/</code>.</li>
+</ol>
+<h3 id="folder-layout">5.3 Folder layout</h3>
+<pre><code>second-anthology/
+  PLAN.md            this document
+  papers/            one file per paper
+  code/              one folder per paper that computes anything
+  errata.md          corrections across the series, dated</code></pre>
+<h3 id="data-access">5.4 Data access</h3>
+<p>The environment these papers are written in cannot reach blockchain nodes or market-data services: public RPC endpoints and price APIs are blocked. Papers 1–13 showed the workable pattern. An investigation that needs live chain data is done from published datasets, studies and project disclosures, plus a simulation or model where one helps, and ships a script that anyone with node access can run to repeat it on live data (as paper 7 does). The paper says so in its <em>What is declined</em> section. Investigations affected: 7 (done this way), 10, 11, 14, 21, 23, 27, 32.</p>
+<h3 id="status">5.5 Status</h3>
+<ul>
+<li><strong>Done (v0.2, cold-read and audited):</strong> 1, 2, 3, 5 (wave 1); 7, 13, 19, 25, 27 (wave 2).</li>
+<li><strong>Wave 3 (complete):</strong> 6, 10, 11, 12, 15, 17 done.</li>
+<li><strong>Wave 4 (complete):</strong> 21, 22, 23, 24, 29 done.</li>
+<li><strong>Wave 5 (complete):</strong> 4, 8, 9, 14, 16, 18, 20, 26, 28, 30–39 and 40 done (9 Dec 2026). All 40 papers at v0.2.</li>
+<li>Lessons so far, applied to every paper: re-check the live status of any protocol cited; count incident losses net of returns and label each amount’s measure; when two sources disagree, check whether they measure the same thing under the same conventions before reconciling; never mix dates in a ratio without saying so; renumber references only after all review edits.</li>
+</ul>
+<hr />
+<h2 id="questions-for-sam">6. Questions for Sam</h2>
+<ol type="1">
+<li><del><strong>Scope.</strong> Thirty papers, or a tighter first volume of about twelve?</del> Decided 8 December 2026: the full series of 30.</li>
+<li><del><strong>The first anthology’s place.</strong></del> Decided 8 December 2026: name it wherever it is natural, never as load-bearing support (§3.1).</li>
+<li><del><strong>Investigation depth.</strong></del> Decided 8 December 2026: widen the scope as far as possible. Papers may be original investigations or syntheses of the literature (§3.4), and Part VI widens the topics.</li>
+<li><strong>Topics.</strong> Anything to add or drop: for example the older misc-paper subjects (streaming payments, the time capsule, games) could each become a paper if they meet the standard.</li>
+</ol>
+<hr />
+<h2 id="references-used-in-this-plan">References used in this plan</h2>
+<p>Al-Bassam, Sonnino and Buterin (2018), <em>Fraud and Data Availability Proofs</em>. Alpern and Schneider (1985), <em>Defining Liveness</em>. Angeris and Chitra (2020), <em>Improved Price Oracles: Constant Function Market Makers</em>. Brunnermeier, James and Landau (2019), <em>The Digitalization of Money</em>. Budish (2018), <em>The Economic Limits of Bitcoin and the Blockchain</em>. Buterin, Hitzig and Weyl (2019), <em>A Flexible Design for Funding Public Goods</em>. Buterin, Illum, Nadler, Schär and Soleimani (2023), <em>Blockchain Privacy and Regulatory Compliance: Towards a Practical Equilibrium</em>. Catalini and Gans (2016), <em>Some Simple Economics of the Blockchain</em>. Chung and Shi (2023), <em>Foundations of Transaction Fee Mechanism Design</em>. Daian et al. (2020), <em>Flash Boys 2.0</em>. De Filippi and Wright (2018), <em>Blockchain and the Law</em>. Douceur (2002), <em>The Sybil Attack</em>. Durvasula and Roughgarden (2024), <em>Robust Restaking Networks</em>. Fischer, Lynch and Paterson (1985), <em>Impossibility of Distributed Consensus with One Faulty Process</em>. Garay, Kiayias and Leonardos (2015), <em>The Bitcoin Backbone Protocol</em>. Hanson (2003), <em>Combinatorial Information Market Design</em>. Jiang, Lim, Yao and Ye (2011), <em>Statistical Ranking and Combinatorial Hodge Theory</em>. Lamport, Shostak and Pease (1982), <em>The Byzantine Generals Problem</em>. Lessig (1999), <em>Code and Other Laws of Cyberspace</em>. Milionis, Moallemi, Roughgarden and Zhang (2022), <em>Automated Market Making and Loss-Versus-Rebalancing</em>. Myerson (1981), <em>Optimal Auction Design</em>. Nakamoto (2008), <em>Bitcoin: A Peer-to-Peer Electronic Cash System</em>. Ostrom (1990), <em>Governing the Commons</em>. Roughgarden (2021), <em>Transaction Fee Mechanism Design</em>. Wolfers and Zitzewitz (2004), <em>Prediction Markets</em>. Wüst and Gervais (2018), <em>Do You Need a Blockchain?</em></p>
+<p>Current-status checks made for this plan (8 December 2026): Bitcoin post-quantum proposals BIP-360 and BIP-361 (<a href="https://cointelegraph.com/features/bitcoin-s-quantum-upgrade-path-what-bip-360-changes-and-what-it-does-not">Cointelegraph</a>, <a href="https://www.theblock.co/news/ecosystems/2026-04-15-bitcoin-researchers-propose-phased-sunset-of-legacy-signatures-to-address-quantum-risks-397556">The Block</a>); Ethereum’s Fusaka (PeerDAS) live since December 2025 and Glamsterdam (ePBS) next (<a href="https://www.theblock.co/news/ecosystems/2025-12-03-fusaka-rollout-ethereum-twice-year-hard-fork-schedule-381285">The Block</a>, <a href="https://blog.ethereum.org/2026/01/20/checkpoint-8">ethereum.org</a>). Each paper re-checks the status of its own subject when it is written.</p>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

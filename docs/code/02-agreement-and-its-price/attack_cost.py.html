@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02-agreement-and-its-price/attack_cost.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/02-agreement-and-its-price</a> / attack_cost.py · <a href="attack_cost.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Price of a safety attack on three chains, from cited inputs (as of 7 Dec 2026).</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">Every input is listed with its source in the paper&#39;s reference list. Run: python3 attack_cost.py&quot;&quot;&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># --- inputs (cited in the paper) ---</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>BTC_USD <span class="op">=</span> <span class="dv">48_284</span>          <span class="co"># CoinGecko via Cryptoticker, 7 Dec 2026 06:51 UTC</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ETH_USD <span class="op">=</span> <span class="dv">1_466</span>           <span class="co"># same source, 03:48 UTC</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>SOL_USD <span class="op">=</span> <span class="fl">61.41</span>           <span class="co"># same source, 03:48 UTC</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>BTC_SUBSIDY <span class="op">=</span> <span class="fl">3.125</span>       <span class="co"># BTC per block since April 2024 halving</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>BTC_FEES_PER_BLOCK <span class="op">=</span> <span class="fl">0.0229</span>   <span class="co"># Luxor average, 16 Nov 2026 (via CryptoSlate)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>BTC_DIFFICULTY <span class="op">=</span> <span class="fl">134.82e12</span>    <span class="co"># after 14 Nov 2026 adjustment (via CryptoSlate)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>BTC_SUPPLY <span class="op">=</span> <span class="fl">20.12e6</span>      <span class="co"># derived: ~19.69M at the April 2024 halving + 450 BTC/day x ~961 days</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ETH_STAKED <span class="op">=</span> <span class="dv">44_190_774</span>   <span class="co"># 9 Nov 2026 (TokenPost)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>SOL_STAKED <span class="op">=</span> <span class="fl">434.15e6</span>     <span class="co"># 8 Nov 2026 (Bitcoinist / Cryptoticker)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>ETH_SLASH_MULT <span class="op">=</span> <span class="dv">3</span>        <span class="co"># PROPORTIONAL_SLASHING_MULTIPLIER (consensus specs)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>ETH_STAKED_SHARE <span class="op">=</span> <span class="fl">0.3538</span> <span class="co"># staked share of supply (TokenPost)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>SOL_THRESHOLD <span class="op">=</span> <span class="fl">0.20</span>      <span class="co"># Alpenglow: tolerates 20% adversarial stake (live 21 Oct 2026)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Bitcoin: a flow cost ---</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>blocks_per_hour <span class="op">=</span> <span class="dv">6</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>rev_hour_btc <span class="op">=</span> blocks_per_hour <span class="op">*</span> (BTC_SUBSIDY <span class="op">+</span> BTC_FEES_PER_BLOCK)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>rev_hour_usd <span class="op">=</span> rev_hour_btc <span class="op">*</span> BTC_USD</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>rev_year_usd <span class="op">=</span> rev_hour_usd <span class="op">*</span> <span class="dv">24</span> <span class="op">*</span> <span class="dv">365</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>hashrate <span class="op">=</span> BTC_DIFFICULTY <span class="op">*</span> <span class="dv">2</span><span class="op">**</span><span class="dv">32</span> <span class="op">/</span> <span class="dv">600</span>          <span class="co"># H/s implied by difficulty</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>fee_share <span class="op">=</span> BTC_FEES_PER_BLOCK <span class="op">/</span> (BTC_SUBSIDY <span class="op">+</span> BTC_FEES_PER_BLOCK)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>btc_mcap <span class="op">=</span> BTC_SUPPLY <span class="op">*</span> BTC_USD</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Ethereum: a stock, destroyed on a safety violation ---</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>eth_staked_usd <span class="op">=</span> ETH_STAKED <span class="op">*</span> ETH_USD</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>eth_third_usd <span class="op">=</span> eth_staked_usd <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>eth_burn_fraction <span class="op">=</span> <span class="bu">min</span>(ETH_SLASH_MULT <span class="op">*</span> (<span class="dv">1</span><span class="op">/</span><span class="dv">3</span>), <span class="fl">1.0</span>)   <span class="co"># correlation penalty at 1/3 slashed</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>eth_destroyed_usd <span class="op">=</span> eth_third_usd <span class="op">*</span> eth_burn_fraction</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Solana: a stock, not destroyed by protocol rule ---</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>sol_staked_usd <span class="op">=</span> SOL_STAKED <span class="op">*</span> SOL_USD</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>sol_third_usd <span class="op">=</span> sol_staked_usd <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>sol_alpen_usd <span class="op">=</span> sol_staked_usd <span class="op">*</span> SOL_THRESHOLD</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>eth_mcap <span class="op">=</span> ETH_STAKED <span class="op">/</span> ETH_STAKED_SHARE <span class="op">*</span> ETH_USD</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>hashrate_proj <span class="op">=</span> <span class="fl">146.24e12</span> <span class="op">*</span> <span class="dv">2</span><span class="op">**</span><span class="dv">32</span> <span class="op">/</span> <span class="dv">600</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> b(x): <span class="cf">return</span> <span class="ss">f&quot;$</span><span class="sc">{</span>x<span class="op">/</span><span class="fl">1e9</span><span class="sc">:,.2f}</span><span class="ss">bn&quot;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> m(x): <span class="cf">return</span> <span class="ss">f&quot;$</span><span class="sc">{</span>x<span class="op">/</span><span class="fl">1e6</span><span class="sc">:,.2f}</span><span class="ss">m&quot;</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bitcoin implied hashrate: </span><span class="sc">{</span>hashrate<span class="op">/</span><span class="fl">1e18</span><span class="sc">:,.0f}</span><span class="ss"> EH/s&quot;</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bitcoin miner revenue: </span><span class="sc">{</span>rev_hour_btc<span class="sc">:.3f}</span><span class="ss"> BTC/h = </span><span class="sc">{</span>m(rev_hour_usd)<span class="sc">}</span><span class="ss">/h; </span><span class="sc">{</span>b(rev_year_usd)<span class="sc">}</span><span class="ss">/yr; fee share </span><span class="sc">{</span>fee_share<span class="sc">:.2%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bitcoin market value ~</span><span class="sc">{</span>b(btc_mcap)<span class="sc">}</span><span class="ss">; annual security spend / market value = </span><span class="sc">{</span>rev_year_usd<span class="op">/</span>btc_mcap<span class="sc">:.2%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bitcoin: one hour of majority hash at revenue-equivalent cost ~</span><span class="sc">{</span>m(rev_hour_usd)<span class="sc">}</span><span class="ss">; six-block attack (1h) / market value = </span><span class="sc">{</span>rev_hour_usd<span class="op">/</span>btc_mcap<span class="sc">:.6%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Ethereum staked value </span><span class="sc">{</span>b(eth_staked_usd)<span class="sc">}</span><span class="ss">; one third </span><span class="sc">{</span>b(eth_third_usd)<span class="sc">}</span><span class="ss">; burn fraction at 1/3 = </span><span class="sc">{</span>eth_burn_fraction<span class="sc">:.0%}</span><span class="ss">; destroyed on safety attack </span><span class="sc">{</span>b(eth_destroyed_usd)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Ethereum market value ~</span><span class="sc">{</span>b(eth_mcap)<span class="sc">}</span><span class="ss">; destroyed stake / market value = </span><span class="sc">{</span>eth_destroyed_usd<span class="op">/</span>eth_mcap<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Solana staked value </span><span class="sc">{</span>b(sol_staked_usd)<span class="sc">}</span><span class="ss">; Alpenglow 20% = </span><span class="sc">{</span>b(sol_alpen_usd)<span class="sc">}</span><span class="ss"> (one third would be </span><span class="sc">{</span>b(sol_third_usd)<span class="sc">}</span><span class="ss">); destroyed by protocol rule: $0 (no live slashing found)&quot;</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bitcoin hashrate at projected late-Nov difficulty 146.24T: </span><span class="sc">{</span>hashrate_proj<span class="op">/</span><span class="fl">1e18</span><span class="sc">:,.0f}</span><span class="ss"> EH/s&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Six-block reorg in one hour needs attacker share q with 7/q = 6/(1-q): q = </span><span class="sc">{</span><span class="dv">7</span><span class="op">/</span><span class="dv">13</span><span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

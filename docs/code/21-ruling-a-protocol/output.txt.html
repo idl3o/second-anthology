@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21-ruling-a-protocol/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/21-ruling-a-protocol</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>==============================================================================
+1. PUBLISHED CONCENTRATION FIGURES (as reported; samples, dates and definitions differ)
+   Fritsch, Mueller, Wattenhofer 2022     Compound / Uniswap / ENS, to 1 Mar 2022     
+      delegate Nakamoto 8 / 11 / 18; delegate Gini 0.987 / 0.995 / 0.908
+   Feichtinger et al. 2023                21 Ethereum DAOs, to 31 Jan 2023            
+      &lt;10 participants hold a majority in 17 of 21; half have delegate Nakamoto &lt;= 3
+   Sun, Stasinakis, Sermpinis 2022        MakerDAO polls, Aug 2019 - Oct 2021         
+      largest voter&#39;s share per poll: mean 52.7%, median 48.4%
+   Falk, Pathan, Rigas, Tsoukalas 2024    Aave, Compound, Lido, Uniswap               
+      top 3-4 holders could decide almost every vote; turnout 3.2-7.7% of supply
+   Born et al. (ECB WP 3208) 2026         Aave, Maker, Ampleforth, Uniswap; 2022-23   
+      top 100 holders 82-94% of tokens; top 5 36-59%
+   Madhwal et al. 2026                    54 Tally DAOs, snapshot 5 Oct 2026          
+      median largest delegate 41.6%; median Nakamoto 2; largest alone meets quorum in 24 of 38; turnout 4.3%
+==============================================================================
+2. MEASUREMENT: Gini is driven by dust wallets; the Nakamoto coefficient is not
+   200 holders with Pareto(1.2) balances (x1000), then wallets holding 0.001-0.01 tokens each added
+         0 dust wallets added: Gini 0.528, Nakamoto 24, holders 200
+      1000 dust wallets added: Gini 0.921, Nakamoto 24, holders 1200
+     10000 dust wallets added: Gini 0.991, Nakamoto 24, holders 10200
+    100000 dust wallets added: Gini 0.999, Nakamoto 24, holders 100200
+==============================================================================
+3. THE PRICE OF A MAJORITY. Tokens are not slashed after a vote: an attacker who buys V votes and resells
+   loses only the round-trip price impact (iota) and the fall the attack causes (delta). A raid on an
+   extractable treasury X, by an attacker starting with no tokens, beats V_opp opposing votes when X &gt; V_opp * P * (iota + delta).
+   With borrowed tokens and a snapshot after the borrow, the cost is the borrow fee alone.
+   Compound Proposal 289 (July 2024): for 682,191, against 633,636; implied COMP price $48.10
+   value of the opposition&#39;s votes: $30.5m; the proposal moved $24m
+   if buying and the attack together cost 7% of the tokens&#39; value: attacker&#39;s cost $  2.1m against a $24m prize -&gt; ratio 11.3
+   if buying and the attack together cost 15% of the tokens&#39; value: attacker&#39;s cost $  4.6m against a $24m prize -&gt; ratio  5.3
+   if buying and the attack together cost 30% of the tokens&#39; value: attacker&#39;s cost $  9.1m against a $24m prize -&gt; ratio  2.6
+   turnout on 289: 13.2% of the 10m COMP supply, against Falk et al.&#39;s average of 7.7% for Compound
+   Threshold on the treasury-to-market-cap ratio X/M for a profitable raid, against turnout t opposing (cost t*(iota+delta)):
+   opposing turnout  2.0% of supply: X/M &gt;  0.20% (iota+delta 10%)   0.40% (iota+delta 20%)   0.80% (iota+delta 40%)
+   opposing turnout  4.3% of supply: X/M &gt;  0.43% (iota+delta 10%)   0.86% (iota+delta 20%)   1.72% (iota+delta 40%)
+   opposing turnout  8.0% of supply: X/M &gt;  0.80% (iota+delta 10%)   1.60% (iota+delta 20%)   3.20% (iota+delta 40%)
+   opposing turnout 15.0% of supply: X/M &gt;  1.50% (iota+delta 10%)   3.00% (iota+delta 20%)   6.00% (iota+delta 40%)
+==============================================================================
+4. MOBILISATION: opposition turnout needed to defeat an attacker holding a share a of supply
+   Defenders must cast more than a; with typical turnout t0 the defence needs a mobilisation multiple a/t0.
+   attacker  2.0% of supply: multiple over 4.3% turnout  0.5x; over 7.7%  0.3x
+   attacker  5.0% of supply: multiple over 4.3% turnout  1.2x; over 7.7%  0.6x
+   attacker 10.0% of supply: multiple over 4.3% turnout  2.3x; over 7.7%  1.3x
+==============================================================================
+5. QUADRATIC VOTING AND SYBILS. With QV a holder of x credits casts sqrt(x) votes. Splitting into k identities
+   gives k*sqrt(x/k) = sqrt(k*x) votes; with free identities and unit granularity (k = x) this is x: linear voting.
+   500 Pareto(1.2) holders: linear Nakamoto 6, Gini 0.749
+   QV, one identity each: Nakamoto 137, Gini 0.301
+   QV with identity cost 10000.0 per identity: Nakamoto 131, Gini 0.318, identities used by largest holder 4
+   QV with identity cost 1000.0 per identity: Nakamoto  84, Gini 0.429, identities used by largest holder 42
+   QV with identity cost  100.0 per identity: Nakamoto  11, Gini 0.661, identities used by largest holder 416
+   QV with identity cost   10.0 per identity: Nakamoto   7, Gini 0.739, identities used by largest holder 4156
+   QV with identity cost    1.0 per identity: Nakamoto   6, Gini 0.748, identities used by largest holder 41562
+   QV with identity cost    0.0 per identity: Nakamoto   6, Gini 0.749, identities used by largest holder 83123
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

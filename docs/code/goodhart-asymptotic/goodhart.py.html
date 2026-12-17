@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>goodhart-asymptotic/goodhart.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/goodhart-asymptotic</a> / goodhart.py · <a href="goodhart.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Three checks on the Goodhart-asymptotic principle (anthology-2 review, 14 Dec 2026).</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">E1  When does a K-way conjunction multiply an attacker&#39;s cost, and when does it only add?</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">E2  What does a K-way conjunction do to the honest participant&#39;s pass rate (completeness)?</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">E3  Weak vs strong Goodhart under selection pressure: light- vs heavy-tailed proxy error</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">    (replicates the qualitative claim of El-Mhamdi &amp; Hoang 2024).</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">Seeded, numpy only, runs in a few seconds.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">20261214</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;E1  attacker cost of passing K checks, each passed by a random attempt with prob p&quot;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>p, trials <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">4000</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>):</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># decomposable: the attacker searches for each check&#39;s witness separately, then combines</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    dec <span class="op">=</span> rng.geometric(p, size<span class="op">=</span>(trials, K)).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>).mean()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># joint: one committed attempt must pass all K at once (independent events)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    joint <span class="op">=</span> rng.geometric(p <span class="op">**</span> K, size<span class="op">=</span>trials).mean()</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># joint but correlated: checks share a latent (rho = 0.7 latent weight)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    rho, n <span class="op">=</span> <span class="fl">0.7</span>, <span class="dv">200000</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> rng.standard_normal(n)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    thr <span class="op">=</span> <span class="fl">1.2815515655446004</span>  <span class="co"># P(N(0,1) &gt; thr) = 0.1</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    passes <span class="op">=</span> np.ones(n, <span class="bu">bool</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(K):</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        passes <span class="op">&amp;=</span> (np.sqrt(rho) <span class="op">*</span> z <span class="op">+</span> np.sqrt(<span class="dv">1</span> <span class="op">-</span> rho) <span class="op">*</span> rng.standard_normal(n)) <span class="op">&gt;</span> thr</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    pc <span class="op">=</span> passes.mean()</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  K=</span><span class="sc">{</span>K<span class="sc">}</span><span class="ss">: decomposable </span><span class="sc">{</span>dec<span class="sc">:8.1f}</span><span class="ss"> (theory K/p=</span><span class="sc">{</span>K<span class="op">/</span>p<span class="sc">:.0f}</span><span class="ss">)   joint-independent </span><span class="sc">{</span>joint<span class="sc">:9.1f}</span><span class="ss"> &quot;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;(theory p^-K=</span><span class="sc">{</span>p<span class="op">**-</span>K<span class="sc">:.0f}</span><span class="ss">)   joint-correlated(rho=.7) </span><span class="sc">{</span><span class="dv">1</span><span class="op">/</span>pc<span class="sc">:8.1f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E2  honest pass rate under a K-way gate, per-check completeness c&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> (<span class="fl">0.99</span>, <span class="fl">0.95</span>, <span class="fl">0.9</span>):</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&quot;  c=</span><span class="sc">%.2f</span><span class="st">: &quot;</span> <span class="op">%</span> c <span class="op">+</span> <span class="st">&quot;  &quot;</span>.join(<span class="ss">f&quot;K=</span><span class="sc">{</span>K<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>c<span class="op">**</span>K<span class="sc">:.3f}</span><span class="ss">&quot;</span> <span class="cf">for</span> K <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>)))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E3  E[true goal of the winner] when selecting the best of n on proxy = goal + error&quot;</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    goal ~ N(0,1); error light (N(0,1)) or heavy (Student t, df=1.5)&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>reps <span class="op">=</span> <span class="dv">400</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> (<span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>):</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> []</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> kind <span class="kw">in</span> (<span class="st">&quot;light&quot;</span>, <span class="st">&quot;heavy&quot;</span>):</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        vals <span class="op">=</span> []</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(reps):</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>            q <span class="op">=</span> rng.standard_normal(n)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>            e <span class="op">=</span> rng.standard_normal(n) <span class="cf">if</span> kind <span class="op">==</span> <span class="st">&quot;light&quot;</span> <span class="cf">else</span> rng.standard_t(<span class="fl">1.5</span>, n)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>            vals.append(q[np.argmax(q <span class="op">+</span> e)])</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        out.append(np.mean(vals))</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  n=</span><span class="sc">{</span>n<span class="sc">:6d}</span><span class="ss">: light-tailed error -&gt; </span><span class="sc">{</span>out[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">   heavy-tailed error -&gt; </span><span class="sc">{</span>out[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">&quot;</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;   (oracle best-of-n goal ~ </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(<span class="dv">2</span><span class="op">*</span>np.log(n))<span class="sc">:.2f}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------------------</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="co"># Added for the paper (v0.1, 14 Dec 2026). E4 and E5 use no randomness; E6 and E3b use a</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="co"># second RNG stream (rng2), so E1-E3 above are unchanged.</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> comb, log, sqrt</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>rng2 <span class="op">=</span> np.random.default_rng(<span class="dv">141226</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> binom_tail(n, k, p):</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;P(Binomial(n, p) &gt;= k).&quot;&quot;&quot;</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(comb(n, j) <span class="op">*</span> p<span class="op">**</span>j <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)<span class="op">**</span>(n <span class="op">-</span> j) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(k, n <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E4  all-of-K gate vs k-of-K threshold gate (exact binomial, no simulation)&quot;</span>)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    honest passes each check w.p. c; attacker w.p. p (independent, jointly committed)&quot;</span>)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, p, K <span class="kw">in</span> ((<span class="fl">0.95</span>, <span class="fl">0.5</span>, <span class="dv">16</span>), (<span class="fl">0.95</span>, <span class="fl">0.5</span>, <span class="dv">32</span>), (<span class="fl">0.9</span>, <span class="fl">0.6</span>, <span class="dv">32</span>), (<span class="fl">0.99</span>, <span class="fl">0.3</span>, <span class="dv">8</span>)):</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    allh, alla <span class="op">=</span> c<span class="op">**</span>K, p<span class="op">**</span>K</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    <span class="co"># threshold set halfway between the attacker&#39;s and the honest per-check pass rates</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(np.ceil(K <span class="op">*</span> (c <span class="op">+</span> p) <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  c=</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">, p=</span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">, K=</span><span class="sc">{</span>K<span class="sc">}</span><span class="ss">: all-of-K honest </span><span class="sc">{</span>allh<span class="sc">:.3f}</span><span class="ss"> attacker </span><span class="sc">{</span>alla<span class="sc">:.2e}</span><span class="ss"> gap </span><span class="sc">{</span>allh<span class="op">-</span>alla<span class="sc">:.3f}</span><span class="ss"> | &quot;</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">-of-</span><span class="sc">{</span>K<span class="sc">}</span><span class="ss"> honest </span><span class="sc">{</span>binom_tail(K, k, c)<span class="sc">:.4f}</span><span class="ss"> attacker </span><span class="sc">{</span>binom_tail(K, k, p)<span class="sc">:.2e}</span><span class="ss"> &quot;</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;gap </span><span class="sc">{</span>binom_tail(K, k, c)<span class="op">-</span>binom_tail(K, k, p)<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E5  coverage (deterministic arithmetic, an illustration of Prop. 4): goal U = sum_j sqrt(x_j) over D attributes, budget B = D;&quot;</span>)</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    a proxy measuring K of them is maximised (x = B/K on measured, 0 elsewhere)&quot;</span>)</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">10</span>):</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    U_proxy <span class="op">=</span> K <span class="op">*</span> sqrt(D <span class="op">/</span> K)</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    U_goal <span class="op">=</span> D <span class="op">*</span> <span class="fl">1.0</span>  <span class="co"># balanced allocation x_j = 1</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  K=</span><span class="sc">{</span>K<span class="sc">:2d}</span><span class="ss"> of D=</span><span class="sc">{</span>D<span class="sc">}</span><span class="ss">: goal achieved </span><span class="sc">{</span>U_proxy<span class="sc">:5.2f}</span><span class="ss"> of </span><span class="sc">{</span>U_goal<span class="sc">:.0f}</span><span class="ss"> = </span><span class="sc">{</span>U_proxy<span class="op">/</span>U_goal<span class="sc">:.2f}</span><span class="ss"> (theory sqrt(K/D) = </span><span class="sc">{</span>sqrt(K<span class="op">/</span>D)<span class="sc">:.2f}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    if the goal is the minimum over attributes instead of the sum, any K &lt; D gives 0.&quot;</span>)</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E6  weight copying (agreement-scored validators), with and without commitment&quot;</span>)</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    true miner quality drifts as a random walk with step s per epoch; honest validators&quot;</span>)</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    observe it with noise sd 1; a copier submits the consensus (mean of honest weights)&quot;</span>)</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;    without commitment it copies this epoch&#39;s consensus, with commit-reveal last epoch&#39;s.&quot;</span>)</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>n_miners, n_val, epochs <span class="op">=</span> <span class="dv">64</span>, <span class="dv">16</span>, <span class="dv">300</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>):</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> rng2.standard_normal(n_miners)</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>    prev_cons <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>    err_h, err_now, err_cr <span class="op">=</span> [], [], []</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> q <span class="op">+</span> s <span class="op">*</span> rng2.standard_normal(n_miners)</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>        W <span class="op">=</span> q <span class="op">+</span> rng2.standard_normal((n_val, n_miners))</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>        cons <span class="op">=</span> W.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>        <span class="co"># agreement score = mean squared distance to consensus (lower is better)</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>        err_h.append(((W[<span class="dv">0</span>] <span class="op">-</span> cons) <span class="op">**</span> <span class="dv">2</span>).mean())</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>        err_now.append(((cons <span class="op">-</span> cons) <span class="op">**</span> <span class="dv">2</span>).mean())</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> prev_cons <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>            err_cr.append(((prev_cons <span class="op">-</span> cons) <span class="op">**</span> <span class="dv">2</span>).mean())</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>        prev_cons <span class="op">=</span> cons</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  drift s=</span><span class="sc">{</span>s<span class="sc">:4.2f}</span><span class="ss">: honest distance </span><span class="sc">{</span>np<span class="sc">.</span>mean(err_h)<span class="sc">:.3f}</span><span class="ss">   copier (no commit) </span><span class="sc">{</span>np<span class="sc">.</span>mean(err_now)<span class="sc">:.3f}</span><span class="ss">&quot;</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;   copier (commit-reveal) </span><span class="sc">{</span>np<span class="sc">.</span>mean(err_cr)<span class="sc">:.3f}</span><span class="ss">   -&gt; copier </span><span class="sc">{</span><span class="st">&#39;beats&#39;</span> <span class="cf">if</span> np<span class="sc">.</span>mean(err_cr) <span class="op">&lt;</span> np<span class="sc">.</span>mean(err_h) <span class="cf">else</span> <span class="st">&#39;loses to&#39;</span><span class="sc">}</span><span class="ss"> honest under commitment&quot;</span>)</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">E3b check: Gaussian error, E[goal of winner] = E[max of n N(0,1+s^2)]/(1+s^2), s=1&quot;</span>)</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> (<span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>):</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> np.mean(np.<span class="bu">max</span>(rng2.standard_normal((<span class="dv">2000</span> <span class="cf">if</span> n <span class="op">&lt;</span> <span class="dv">10000</span> <span class="cf">else</span> <span class="dv">300</span>, n)), axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  n=</span><span class="sc">{</span>n<span class="sc">:6d}</span><span class="ss">: predicted </span><span class="sc">{</span>m<span class="op">*</span>sqrt(<span class="dv">2</span>)<span class="op">/</span><span class="dv">2</span><span class="sc">:.3f}</span><span class="ss">   exact oracle E[M_n] </span><span class="sc">{</span>m<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

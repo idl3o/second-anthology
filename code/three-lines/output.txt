@@ -1,0 +1,128 @@
+==============================================================================
+C1. Excess value per opportunity against TV distance (Prop. 1: dv <= TV)
+    value = r * E[exp(-latency/12)]; human r 0.3, median 6 s, sigma 0.5
+
+  human value per opportunity: 0.1770
+
+   bot r  median s   value       dv      TV  dv/TV      BC
+     0.3       0.3  0.2917  +0.1146  0.2992  0.383  0.7034
+     0.3       1.0  0.2733  +0.0963  0.2780  0.346  0.7603
+     0.3       3.0  0.2284  +0.0513  0.1535  0.334  0.9359
+     0.3       4.5  0.2007  +0.0236  0.0679  0.348  0.9878
+     0.3       6.0  0.1770  +0.0000  0.0000    nan  1.0000
+     0.3       9.0  0.1393  -0.0377  0.0945  0.400  0.9763
+     0.4       0.3  0.3889  +0.2118  0.3991  0.531  0.6520
+     0.4       1.0  0.3644  +0.1874  0.3747  0.500  0.7177
+     0.4       3.0  0.3045  +0.1275  0.2324  0.549  0.9205
+     0.4       4.5  0.2676  +0.0905  0.1386  0.653  0.9804
+     0.4       6.0  0.2360  +0.0590  0.1000  0.590  0.9945
+     0.4       9.0  0.1857  +0.0087  0.1666  0.052  0.9671
+     0.6       0.3  0.5833  +0.4063  0.5988  0.678  0.5339
+     0.6       1.0  0.5466  +0.3696  0.5694  0.649  0.6144
+     0.6       3.0  0.4568  +0.2797  0.4031  0.694  0.8628
+     0.6       4.5  0.4013  +0.2243  0.3132  0.716  0.9362
+     0.6       6.0  0.3541  +0.1770  0.3000  0.590  0.9534
+     0.6       9.0  0.2786  +0.1015  0.3357  0.302  0.9199
+     1.0       0.3  0.9722  +0.7951  0.9985  0.796  0.0062
+     1.0       1.0  0.9110  +0.7340  0.9615  0.763  0.1100
+     1.0       3.0  0.7613  +0.5842  0.7699  0.759  0.4308
+     1.0       4.5  0.6689  +0.4918  0.7020  0.701  0.5255
+     1.0       6.0  0.5901  +0.4131  0.7000  0.590  0.5477
+     1.0       9.0  0.4643  +0.2872  0.7127  0.403  0.5045
+
+  largest dv/TV over the grid: 0.796 (bound says <= 1)
+  exact mimic (r 0.3, 6 s): dv = +0.00e+00, TV = 0.00e+00
+==============================================================================
+C2. Observation as a security parameter (Prop. 2)
+    one-sided exact binomial test on value per opportunity, knowing only the
+    human rate v_h; size 1%, power 90%. Value per opportunity is 0/1.
+
+  v_h = 0.177
+   excess dv   n needed   n*dv^2  excess before  Hoeffding n
+                                 detection n*dv      (bound)
+       0.400         18     2.88            7.2           58
+       0.200         65     2.60           13.0          230
+       0.100        224     2.24           22.4          921
+       0.050        847     2.12           42.4         3684
+       0.020       4998     2.00          100.0        23026
+       0.010      19391     1.94          193.9        92103
+       0.005      76439     1.91          382.2       368414
+
+  n*dv^2 is roughly constant (n ~ 1/dv^2), so the excess a bot extracts
+  before a 90%-power detection, n*dv, grows like 1/dv.
+==============================================================================
+C3. The heterogeneity floor (Prop. 4)
+    honest accounts differ in skill: per-account rate v_i ~ Beta with mean 0.177
+    and sd s_skill. Threshold = 99th percentile of honest account means after n
+    opportunities (1% of honest accounts flagged). Entry: bot excess dv caught
+    with 90% probability (smallest dv on a 0.001 grid), by n. 20,000 honest
+    accounts simulated per cell, seed 7.
+
+   s_skill      n=50     n=200    n=1000    n=5000   n=20000  n=100000  n->inf: z99*s
+     0.000     0.222     0.107     0.046     0.021     0.010     0.005          0.000
+     0.010     0.243     0.117     0.056     0.035     0.030     0.026          0.023
+     0.030     0.263     0.148     0.099     0.085     0.081     0.078          0.070
+     0.060     0.324     0.220     0.184     0.173     0.163     0.162          0.140
+
+  with s_skill = 0 the detectable excess keeps falling like 1/sqrt(n);
+  with any spread it stalls near the 99th percentile of honest skill:
+  a bot that earns no more than the best 1% of humans is never flagged.
+==============================================================================
+C4. Worst-case undetected excess per identity, by lifetime (Prop. 2(b))
+    attacker picks dv to maximise excess extracted before a 90%-power flag,
+    capped by lifetime: E(dv) = dv * min(T, n*(dv)); homogeneous humans, v_h 0.177.
+
+   lifetime T  worst dv   excess  C=n*dv^2  sqrt(C*T)
+          100    0.1561     15.6      2.46       15.7
+         1000    0.0444     44.4      2.07       45.5
+        10000    0.0138    138.0      1.96      140.1
+       100000    0.0043    430.0      1.91      436.9
+      1000000    0.0013   1300.0      1.90     1378.4
+
+  the worst case grows like sqrt(T): re-scoring windows of length W turn a
+  lifetime T into T/W windows, but the excess before each flag is only lost if
+  a flag ends the identity. Without a burn, windows do not help.
+==============================================================================
+C5. Planted interventions against a copier in a slow world (Prop. 5)
+    16 honest validators see truth + N(0,1) noise; truth drifts by s per epoch;
+    commit-reveal with lag 1; the copier submits last epoch's consensus.
+    In a random 10% of epochs (30 of 300) the designer adds a fresh shock
+    delta ~ N(0, d^2) to the truth (an intervention it knows, which persists).
+    Agreement = mean squared distance to consensus on ordinary epochs.
+    Canary score = mean squared error against the designer's truth on shocked
+    epochs. AUC = P(copier canary error > honest). 64 runs, seed 11.
+
+      s    d   agreement h / c   canary err h / c    AUC  AUC, shocks visible
+   0.10  1.0   0.948 / 0.133       1.04 / 1.11      0.58                 0.43
+   0.25  1.0   0.946 / 0.185       0.99 / 1.11      0.64                 0.54
+   0.50  1.0   0.933 / 0.387       0.95 / 1.27      0.77                 0.55
+   0.10  2.0   0.951 / 0.135       1.01 / 3.93      1.00                 0.49
+   0.25  2.0   0.940 / 0.190       0.96 / 4.25      1.00                 0.50
+   0.50  2.0   0.943 / 0.376       0.99 / 4.27      1.00                 0.49
+
+  agreement scoring prefers the copier in all these slow worlds (G1 Prop. 7);
+  scoring on the designer's interventions separates them, unless the copier
+  can tell which epochs were intervened on (then AUC ~0.5).
+==============================================================================
+C6. Identity price against the bot's chosen edge (Prop. 3)
+    sequential test on value per opportunity, checkpoints n_j = 16*2^j, size
+    alpha_j = 1%/2^(j+1) (total size <= 1%), exact binomial thresholds for v_h 0.177.
+    A flagged identity is lost; a new one costs c opportunity-values. The bot picks
+    its edge dv to maximise profit per opportunity: (dv*E[N] - c)/E[N], N = opportunities
+    until flagged (lifetime cap 2^24). 2,000 identities per dv, seed 13.
+
+  honest identities ever flagged (lifetime cap): 0.0060
+
+  identity c  best dv       E[N]  excess/id  profit/opp  c*profit
+           1   0.6000         16        9.6     0.53775      0.54
+           3   0.6000         16        9.6     0.41325      1.24
+          10   0.1112        222       24.7     0.06627      0.66
+          30   0.0511       1240       63.4     0.02691      0.81
+         100   0.0181      12455      225.6     0.01009      1.01
+         300   0.0073      88657      648.2     0.00393      1.18
+        1000   0.0026     835902     2166.6     0.00140      1.40
+
+  for a fixed edge, a high enough identity price makes rotation unprofitable;
+  but the bot chooses its edge, lowers it, and keeps a positive profit rate that
+  falls roughly as 1/c (c*profit roughly constant): identity price buys a rate,
+  not a wall.

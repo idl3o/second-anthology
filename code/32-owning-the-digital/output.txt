@@ -1,0 +1,76 @@
+========================================================================
+1. Market record (CryptoSlam, all chains, USD bn)
+========================================================================
+  2021: $15.70bn
+  2022: $23.70bn
+  2023: $ 8.70bn
+  2024: $ 8.83bn
+  2025: $ 5.60bn
+  Week to 28 Nov 2026: $30.4m, 141,014 buyers, average sale $51.94
+  Annualised run rate: $1.58bn = 6.7% of 2022, 28% of 2025
+  Implied sales per week ~ 585,291
+  2025: $5.6bn at average $96 -> ~58m sales; tokens in existence 1.34bn -> 4.4% traded once a year (upper bound on turnover share)
+
+========================================================================
+2. Wash trading (CoinGecko research, Footprint data, top six marketplaces)
+========================================================================
+  Jan 2022: wash $11.56bn = 67.1% of $17.23bn reported; organic $5.67bn
+  Feb 2023: wash $0.58bn = 23.4% of $2.48bn reported; organic $1.90bn
+  Reported volume fell 7.0x; organic volume fell 3.0x
+  -> wash trading exaggerated both the peak and the fall from it
+
+========================================================================
+3. Prop 1: royalty ceiling  R <= r * V_secondary
+========================================================================
+  r =  2.5%: max weekly royalties at Nov 2026 volume $ 0.76m =  1.0% of Apr 2022 peak ($76m)
+  r =  5.0%: max weekly royalties at Nov 2026 volume $ 1.52m =  2.0% of Apr 2022 peak ($76m)
+  r =  7.5%: max weekly royalties at Nov 2026 volume $ 2.28m =  3.0% of Apr 2022 peak ($76m)
+  r = 10.0%: max weekly royalties at Nov 2026 volume $ 3.04m =  4.0% of Apr 2022 peak ($76m)
+  Peak royalties imply secondary volume ~$1.52bn/week at realised rate 5.0%
+  Peak royalties imply secondary volume ~$1.01bn/week at realised rate 7.5%
+  2022 average week (CryptoSlam): $0.46bn/week -> 15x Nov 2026 weekly volume
+  April 2022 organic week (DappRadar $3.8bn/month): $0.89bn/week -> 29x Nov 2026 weekly volume
+  peak-week implied at r=5%: $1.52bn/week -> 50x Nov 2026 weekly volume
+  peak-week implied at r=7.5%: $1.01bn/week -> 33x Nov 2026 weekly volume
+  June 2022 royalties ~$3.8m/week vs today's 5% ceiling $1.52m: 2.5x
+  Optional-royalty venues: realised rate = sum(share * listed rate * share of trades paying)
+    listed 5%, paying fraction 100%: realised 5.00%; weekly ceiling $1.52m
+    listed 5%, paying fraction 50%: realised 2.50%; weekly ceiling $0.76m
+    listed 5%, paying fraction 20%: realised 1.00%; weekly ceiling $0.30m
+    listed 5%, paying fraction 10%: realised 0.50%; weekly ceiling $0.15m
+
+========================================================================
+4. Prop 2: concentration of royalties (Galaxy: top 10 = 27%, top 482 = 80% of $1.8bn)
+========================================================================
+  Zipf fit: N = 1,416 royalty-earning collections, exponent s = 0.878 (top-10 error -0.0011)
+    top     1: 8.2% of royalties = $147m
+    top    10: 26.9% of royalties = $484m
+    top   100: 55.2% of royalties = $994m
+    top   482: 80.0% of royalties = $1,440m
+    top  1000: 93.3% of royalties = $1,679m
+    median collection earned ~$462,369 in total royalties
+  Sensitivity: N from s range
+    s=0.9, N=  2000: top10 26.9%, top482 76.3%
+    s=0.9, N= 10000: top10 20.5%, top482 58.1%
+    s=0.9, N= 50000: top10 16.0%, top482 45.4%
+    s=1.0, N=  2000: top10 35.8%, top482 82.6%
+    s=1.0, N= 10000: top10 29.9%, top482 69.0%
+    s=1.0, N= 50000: top10 25.7%, top482 59.3%
+    s=1.1, N=  2000: top10 45.4%, top482 87.9%
+    s=1.1, N= 10000: top10 40.6%, top482 78.7%
+    s=1.1, N= 50000: top10 37.2%, top482 72.2%
+    s=1.2, N=  2000: top10 54.9%, top482 92.0%
+    s=1.2, N= 10000: top10 51.4%, top482 86.2%
+    s=1.2, N= 50000: top10 49.2%, top482 82.5%
+
+========================================================================
+5. Prop 3: layers of what a buyer holds (illustrative)
+========================================================================
+  Metadata storage, top-selling OpenSea NFTs: {'on-chain': '25.6%', 'IPFS': '38.8%', 'centralised': '31.7%', 'uncertain': '3.9%'}
+  After 10 years: 61%-86% of these NFTs still resolve to their image (hazards IPFS 1-5%/yr, central 3-10%/yr)
+  After 25 years: 39%-72% of these NFTs still resolve to their image (hazards IPFS 1-5%/yr, central 3-10%/yr)
+  Licence layer: absent by default; a buyer holds no copyright without an assignment or licence (a16z 2022).
+  Hazard sensitivity at 25 years (all hazards scaled):
+    x0.5: 56%-84%
+    x1.0: 39%-72%
+    x2.0: 29%-56%

@@ -1,0 +1,12 @@
+all          n=14: mean realisation 0.50
+code         n= 7: mean realisation 0.71
+institution  n= 7: mean realisation 0.29
+counts: {'code': {'C': 4, 'P': 2, 'D': 1}, 'institution': {'C': 0, 'P': 4, 'D': 3}}
+negative gaps: 1112; zero gaps: 2798; distinct outcomes 23328, share with gap > 0: 0.961
+borderline ideas: 11; recodings tested: 177147
+gap (code minus institution): base 0.43; min -0.29; 5th pct 0.07; median 0.36; share of recodings with gap > 0: 0.978
+adversarial recoding gap: -0.29  (code 0.50, institution 0.79)
+borderline-only code: n=4 mean 0.50
+borderline-only institution: n=7 mean 0.29
+alternative kind (users as outsiders): code 0.90, institution 0.28, gap 0.62
+I13, I14 coded partly: code 0.71, institution 0.43, gap 0.29

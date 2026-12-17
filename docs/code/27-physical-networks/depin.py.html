@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27-physical-networks/depin.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/27-physical-networks</a> / depin.py · <a href="depin.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 27, Physical Networks on Ledgers: token incentives against measured paid service,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">the self-dealing bound, and the verification bound. Inputs are cited in the paper.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">Run: python3 depin.py &gt; output.txt&quot;&quot;&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>HNT_PRICE <span class="op">=</span> (<span class="fl">0.167</span>, <span class="fl">0.19</span>, <span class="fl">0.25</span>)   <span class="co"># ATL 14 Aug 2026; ~early Dec 2026 (CMC); an upper Q3 bracket (assumption)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>FIL_PRICE <span class="op">=</span> <span class="fl">0.87</span>                  <span class="co"># CoinGecko, early Dec 2026 (page undated)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Helium (Blockworks Advisory, Q3 2026 tokenholder report)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> {</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Q2 2026&quot;</span>: <span class="bu">dict</span>(hnt_burn<span class="op">=</span><span class="fl">4.38e6</span>, dc_total<span class="op">=</span><span class="fl">3.35e6</span>, dc_iot<span class="op">=</span><span class="fl">23.1e3</span>, issue_total<span class="op">=</span><span class="fl">2.02e6</span>, issue_part<span class="op">=</span><span class="fl">2.02e6</span>, rgb_tb<span class="op">=</span><span class="dv">8_780</span>, r_per_gb<span class="op">=</span><span class="fl">0.143</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Q3 2026&quot;</span>: <span class="bu">dict</span>(hnt_burn<span class="op">=</span><span class="fl">2.98e6</span>, dc_total<span class="op">=</span><span class="fl">718e3</span>, dc_iot<span class="op">=</span><span class="fl">17.7e3</span>, issue_total<span class="op">=</span><span class="fl">13.58e6</span>, issue_part<span class="op">=</span><span class="fl">2.60e6</span>, rgb_tb<span class="op">=</span><span class="dv">6_977</span>, r_per_gb<span class="op">=</span><span class="fl">0.255</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Filecoin (Blockworks Intel, Oct 2026; KuCoin/FilecoinTLDR, Sep 2026)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>FIL_BLOCK_REWARD_YR <span class="op">=</span> <span class="fl">21e6</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>FIL_VESTING_YR <span class="op">=</span> <span class="fl">66.7e6</span>           <span class="co"># ended 15 Oct 2026</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>FIL_PAY_ARR <span class="op">=</span> <span class="fl">138e3</span>               <span class="co"># Filecoin Pay annualised run rate, 17 Oct 2026</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>FIL_PAY_ARR_AUG <span class="op">=</span> <span class="dv">59_327</span>          <span class="co"># end Aug 2026</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>FIL_GAS_BURN_YR <span class="op">=</span> <span class="fl">1.9e6</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>FIL_RAW_EIB <span class="op">=</span> <span class="fl">1.3</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>FIL_SERVICE_SHARE0 <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>WARM_TIB_MONTH, FILONE_TB_MONTH <span class="op">=</span> <span class="fl">2.50</span>, <span class="fl">5.99</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>S3_GB_MONTH, DEEP_ARCHIVE_GB_MONTH <span class="op">=</span> <span class="fl">0.023</span>, <span class="fl">0.00099</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Others</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>RENDER_REV_YR <span class="op">=</span> <span class="fl">2.65e6</span>            <span class="co"># DefiLlama BME, trailing year</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>GEOD_REV_Q3 <span class="op">=</span> <span class="fl">2.8e6</span>               <span class="co"># Crypto Briefing, Q3 2026</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>DEPIN_REV_2025, DEPIN_MCAP <span class="op">=</span> <span class="fl">72e6</span>, <span class="fl">10e9</span>   <span class="co"># Messari via Decrypt</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1. HELIUM: ISSUANCE AGAINST PAID SERVICE (per quarter)&quot;</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q, d <span class="kw">in</span> H.items():</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    dc_mob <span class="op">=</span> d[<span class="st">&quot;dc_total&quot;</span>] <span class="op">-</span> d[<span class="st">&quot;dc_iot&quot;</span>]</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    price_gb <span class="op">=</span> dc_mob <span class="op">/</span> (d[<span class="st">&quot;rgb_tb&quot;</span>] <span class="op">*</span> <span class="fl">1e3</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">: data credits $</span><span class="sc">{</span>d[<span class="st">&#39;dc_total&#39;</span>]<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.3f}</span><span class="ss">m (mobile $</span><span class="sc">{</span>dc_mob<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.3f}</span><span class="ss">m); rewarded data </span><span class="sc">{</span>d[<span class="st">&#39;rgb_tb&#39;</span>]<span class="sc">:,}</span><span class="ss"> TB&quot;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot; -&gt; paid $</span><span class="sc">{</span>price_gb<span class="sc">:.3f}</span><span class="ss"> per rewarded GB&quot;</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    implied <span class="op">=</span> d[<span class="st">&quot;dc_total&quot;</span>] <span class="op">/</span> d[<span class="st">&quot;hnt_burn&quot;</span>]</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;    implied average HNT price (DC settled / HNT burned): $</span><span class="sc">{</span>implied<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> p <span class="kw">in</span> <span class="bu">sorted</span>(<span class="bu">set</span>(HNT_PRICE <span class="op">+</span> (<span class="bu">round</span>(implied, <span class="dv">3</span>),))):</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        part <span class="op">=</span> d[<span class="st">&quot;issue_part&quot;</span>] <span class="op">*</span> p<span class="op">;</span> tot <span class="op">=</span> d[<span class="st">&quot;issue_total&quot;</span>] <span class="op">*</span> p</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        rgb <span class="op">=</span> d[<span class="st">&quot;r_per_gb&quot;</span>] <span class="op">*</span> p</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;    HNT $</span><span class="sc">{</span>p<span class="sc">:.3f}</span><span class="ss">: participant issuance $</span><span class="sc">{</span>part<span class="op">/</span><span class="fl">1e6</span><span class="sc">:5.2f}</span><span class="ss">m (</span><span class="sc">{</span>part<span class="op">/</span>d[<span class="st">&#39;dc_total&#39;</span>]<span class="sc">:4.2f}</span><span class="ss">x DC); total issuance&quot;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot; $</span><span class="sc">{</span>tot<span class="op">/</span><span class="fl">1e6</span><span class="sc">:5.2f}</span><span class="ss">m (</span><span class="sc">{</span>tot<span class="op">/</span>d[<span class="st">&#39;dc_total&#39;</span>]<span class="sc">:4.2f}</span><span class="ss">x DC); deployer reward $</span><span class="sc">{</span>rgb<span class="sc">:.3f}</span><span class="ss">/GB = </span><span class="sc">{</span>rgb<span class="op">/</span>price_gb<span class="sc">:4.2f}</span><span class="ss"> of paid price&quot;</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;    self-dealing threshold price p* = paid price / reward per GB = $</span><span class="sc">{</span>price_gb<span class="op">/</span>d[<span class="st">&#39;r_per_gb&#39;</span>]<span class="sc">:.2f}</span><span class="ss"> per HNT&quot;</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  change Q2-&gt;Q3: DC </span><span class="sc">{</span>H[<span class="st">&#39;Q3 2026&#39;</span>][<span class="st">&#39;dc_total&#39;</span>]<span class="op">/</span>H[<span class="st">&#39;Q2 2026&#39;</span>][<span class="st">&#39;dc_total&#39;</span>]<span class="op">-</span><span class="dv">1</span><span class="sc">:+.0%}</span><span class="ss">; rewarded data &quot;</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;</span><span class="sc">{</span>H[<span class="st">&#39;Q3 2026&#39;</span>][<span class="st">&#39;rgb_tb&#39;</span>]<span class="op">/</span>H[<span class="st">&#39;Q2 2026&#39;</span>][<span class="st">&#39;rgb_tb&#39;</span>]<span class="op">-</span><span class="dv">1</span><span class="sc">:+.0%}</span><span class="ss">; reward per GB (HNT) </span><span class="sc">{</span>H[<span class="st">&#39;Q3 2026&#39;</span>][<span class="st">&#39;r_per_gb&#39;</span>]<span class="op">/</span>H[<span class="st">&#39;Q2 2026&#39;</span>][<span class="st">&#39;r_per_gb&#39;</span>]<span class="op">-</span><span class="dv">1</span><span class="sc">:+.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;2. FILECOIN: ISSUANCE AGAINST PAID SERVICE (per year)&quot;</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>br <span class="op">=</span> FIL_BLOCK_REWARD_YR <span class="op">*</span> FIL_PRICE</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>vest <span class="op">=</span> FIL_VESTING_YR <span class="op">*</span> FIL_PRICE</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  block rewards </span><span class="sc">{</span>FIL_BLOCK_REWARD_YR<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.0f}</span><span class="ss">m FIL = $</span><span class="sc">{</span>br<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m/yr at $</span><span class="sc">{</span>FIL_PRICE<span class="sc">}</span><span class="ss">; vesting (to 15 Oct) $</span><span class="sc">{</span>vest<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m/yr&quot;</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  Filecoin Pay run rate $</span><span class="sc">{</span>FIL_PAY_ARR<span class="op">/</span><span class="fl">1e3</span><span class="sc">:.0f}</span><span class="ss">k/yr (Aug: $</span><span class="sc">{</span>FIL_PAY_ARR_AUG<span class="op">/</span><span class="fl">1e3</span><span class="sc">:.1f}</span><span class="ss">k)&quot;</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  block rewards / on-chain paid service: </span><span class="sc">{</span>br<span class="op">/</span>FIL_PAY_ARR<span class="sc">:,.0f}</span><span class="ss">x;  incl. vesting: </span><span class="sc">{</span>(br<span class="op">+</span>vest)<span class="op">/</span>FIL_PAY_ARR<span class="sc">:,.0f}</span><span class="ss">x&quot;</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  gas burn </span><span class="sc">{</span>FIL_GAS_BURN_YR<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m FIL = $</span><span class="sc">{</span>FIL_GAS_BURN_YR<span class="op">*</span>FIL_PRICE<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m/yr&quot;</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>tib <span class="op">=</span> FIL_RAW_EIB <span class="op">*</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  raw capacity </span><span class="sc">{</span>FIL_RAW_EIB<span class="sc">}</span><span class="ss"> EiB = </span><span class="sc">{</span>tib<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m TiB; block reward per TiB-month $</span><span class="sc">{</span>br<span class="op">/</span>tib<span class="op">/</span><span class="dv">12</span><span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  prices per TiB-month: Filecoin Warm $</span><span class="sc">{</span>WARM_TIB_MONTH<span class="sc">:.2f}</span><span class="ss">; Fil One $</span><span class="sc">{</span>FILONE_TB_MONTH<span class="op">*</span><span class="fl">1.0995</span><span class="sc">:.2f}</span><span class="ss">;&quot;</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot; S3 Standard $</span><span class="sc">{</span>S3_GB_MONTH<span class="op">*</span><span class="dv">1024</span><span class="sc">:.2f}</span><span class="ss">; Deep Archive $</span><span class="sc">{</span>DEEP_ARCHIVE_GB_MONTH<span class="op">*</span><span class="dv">1024</span><span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  revenue if all raw capacity sold at Warm price: $</span><span class="sc">{</span>tib<span class="op">*</span>WARM_TIB_MONTH<span class="op">*</span><span class="dv">12</span><span class="op">/</span><span class="fl">1e6</span><span class="sc">:,.1f}</span><span class="ss">m/yr = </span><span class="sc">{</span>tib<span class="op">*</span>WARM_TIB_MONTH<span class="op">*</span><span class="dv">12</span><span class="op">/</span>br<span class="sc">:.1f}</span><span class="ss">x block rewards&quot;</span>)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  share of raw capacity paid at Warm price implied by Pay run rate: </span><span class="sc">{</span>FIL_PAY_ARR<span class="op">/</span>(tib<span class="op">*</span>WARM_TIB_MONTH<span class="op">*</span><span class="dv">12</span>)<span class="sc">:.4%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>q_br <span class="op">=</span> br <span class="op">/</span> <span class="dv">4</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  block rewards per quarter $</span><span class="sc">{</span>q_br<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m; each 5pp service step = $</span><span class="sc">{</span><span class="fl">0.05</span><span class="op">*</span>q_br<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.3f}</span><span class="ss">m per quarter&quot;</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  Filecoin Pay run rate per quarter $</span><span class="sc">{</span>FIL_PAY_ARR<span class="op">/</span><span class="dv">4</span><span class="op">/</span><span class="fl">1e3</span><span class="sc">:.1f}</span><span class="ss">k&quot;</span>)</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  Solstice gates (Blockworks Intel: 8 steps, $3.5k/quarter rising 2.7x per step to $3.66m):&quot;</span>)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>):</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="fl">3.5e3</span> <span class="op">*</span> <span class="fl">2.7</span> <span class="op">**</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> <span class="fl">0.05</span> <span class="op">+</span> <span class="fl">0.05</span> <span class="op">*</span> n</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;    gate </span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">: target $</span><span class="sc">{</span>T<span class="op">/</span><span class="fl">1e3</span><span class="sc">:8.1f}</span><span class="ss">k/q -&gt; service share </span><span class="sc">{</span>share<span class="sc">:.0%}</span><span class="ss"> = $</span><span class="sc">{</span>share<span class="op">*</span>q_br<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m/q;&quot;</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot; marginal step $</span><span class="sc">{</span><span class="fl">0.05</span><span class="op">*</span>q_br<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.3f}</span><span class="ss">m = </span><span class="sc">{</span><span class="fl">0.05</span><span class="op">*</span>q_br<span class="op">/</span>T<span class="sc">:6.2f}</span><span class="ss"> per $ of target; cumulative </span><span class="sc">{</span>share<span class="op">*</span>q_br<span class="op">/</span>T<span class="sc">:6.2f}</span><span class="ss"> per $;&quot;</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot; </span><span class="sc">{</span><span class="st">&#39;met by current run rate&#39;</span> <span class="cf">if</span> FIL_PAY_ARR<span class="op">/</span><span class="dv">4</span> <span class="op">&gt;=</span> T <span class="cf">else</span> <span class="st">&#39;not yet met&#39;</span><span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;3. OTHERS AND THE SECTOR&quot;</span>)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  Render BME revenue $</span><span class="sc">{</span>RENDER_REV_YR<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m/yr; GEODNET Q3 $</span><span class="sc">{</span>GEOD_REV_Q3<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m (annualised $</span><span class="sc">{</span>GEOD_REV_Q3<span class="op">*</span><span class="dv">4</span><span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m)&quot;</span>)</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  sector: on-chain revenue 2025 $</span><span class="sc">{</span>DEPIN_REV_2025<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.0f}</span><span class="ss">m vs market cap $</span><span class="sc">{</span>DEPIN_MCAP<span class="op">/</span><span class="fl">1e9</span><span class="sc">:.0f}</span><span class="ss">bn: </span><span class="sc">{</span>DEPIN_MCAP<span class="op">/</span>DEPIN_REV_2025<span class="sc">:.0f}</span><span class="ss">x&quot;</span>)</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;4. THE VERIFICATION BOUND (model)&quot;</span>)</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  honest unit earns r; faking a unit costs c_f; detection prob q per period; penalty P (stake + future rewards)&quot;</span>)</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  faking is unprofitable iff r &lt;= c_f + q*P. With r in tokens, r$ = r_tok * price.&quot;</span>)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c_f, q, P <span class="kw">in</span> [(<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>), (<span class="fl">0.02</span>, <span class="fl">0.1</span>, <span class="fl">0.5</span>), (<span class="fl">0.02</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>)]:</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> p <span class="kw">in</span> (<span class="fl">0.19</span>, <span class="fl">0.39</span>, <span class="fl">1.0</span>):</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> H[<span class="st">&quot;Q3 2026&quot;</span>][<span class="st">&quot;r_per_gb&quot;</span>] <span class="op">*</span> p</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>        ok <span class="op">=</span> r <span class="op">&lt;=</span> c_f <span class="op">+</span> q <span class="op">*</span> P</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;    c_f=$</span><span class="sc">{</span>c_f<span class="sc">:.2f}</span><span class="ss">/GB q=</span><span class="sc">{</span>q<span class="sc">:.1f}</span><span class="ss"> P=$</span><span class="sc">{</span>P<span class="sc">:.2f}</span><span class="ss">/GB, HNT $</span><span class="sc">{</span>p<span class="sc">:.2f}</span><span class="ss">: r=$</span><span class="sc">{</span>r<span class="sc">:.3f}</span><span class="ss">/GB -&gt; </span><span class="sc">{</span><span class="st">&#39;safe&#39;</span> <span class="cf">if</span> ok <span class="cf">else</span> <span class="st">&#39;faking pays&#39;</span><span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+========================================================================
+1. HELIUM: ISSUANCE AGAINST PAID SERVICE (per quarter)
+  Q2 2026: data credits $3.350m (mobile $3.327m); rewarded data 8,780 TB -> paid $0.379 per rewarded GB
+    implied average HNT price (DC settled / HNT burned): $0.765
+    HNT $0.167: participant issuance $ 0.34m (0.10x DC); total issuance $ 0.34m (0.10x DC); deployer reward $0.024/GB = 0.06 of paid price
+    HNT $0.190: participant issuance $ 0.38m (0.11x DC); total issuance $ 0.38m (0.11x DC); deployer reward $0.027/GB = 0.07 of paid price
+    HNT $0.250: participant issuance $ 0.51m (0.15x DC); total issuance $ 0.51m (0.15x DC); deployer reward $0.036/GB = 0.09 of paid price
+    HNT $0.765: participant issuance $ 1.55m (0.46x DC); total issuance $ 1.55m (0.46x DC); deployer reward $0.109/GB = 0.29 of paid price
+    self-dealing threshold price p* = paid price / reward per GB = $2.65 per HNT
+  Q3 2026: data credits $0.718m (mobile $0.700m); rewarded data 6,977 TB -> paid $0.100 per rewarded GB
+    implied average HNT price (DC settled / HNT burned): $0.241
+    HNT $0.167: participant issuance $ 0.43m (0.60x DC); total issuance $ 2.27m (3.16x DC); deployer reward $0.043/GB = 0.42 of paid price
+    HNT $0.190: participant issuance $ 0.49m (0.69x DC); total issuance $ 2.58m (3.59x DC); deployer reward $0.048/GB = 0.48 of paid price
+    HNT $0.241: participant issuance $ 0.63m (0.87x DC); total issuance $ 3.27m (4.56x DC); deployer reward $0.061/GB = 0.61 of paid price
+    HNT $0.250: participant issuance $ 0.65m (0.91x DC); total issuance $ 3.40m (4.73x DC); deployer reward $0.064/GB = 0.64 of paid price
+    self-dealing threshold price p* = paid price / reward per GB = $0.39 per HNT
+  change Q2->Q3: DC -79%; rewarded data -21%; reward per GB (HNT) +78%
+========================================================================
+2. FILECOIN: ISSUANCE AGAINST PAID SERVICE (per year)
+  block rewards 21m FIL = $18.3m/yr at $0.87; vesting (to 15 Oct) $58.0m/yr
+  Filecoin Pay run rate $138k/yr (Aug: $59.3k)
+  block rewards / on-chain paid service: 132x;  incl. vesting: 553x
+  gas burn 1.9m FIL = $1.65m/yr
+  raw capacity 1.3 EiB = 1.36m TiB; block reward per TiB-month $1.12
+  prices per TiB-month: Filecoin Warm $2.50; Fil One $6.59; S3 Standard $23.55; Deep Archive $1.01
+  revenue if all raw capacity sold at Warm price: $40.9m/yr = 2.2x block rewards
+  share of raw capacity paid at Warm price implied by Pay run rate: 0.3375%
+  block rewards per quarter $4.57m; each 5pp service step = $0.228m per quarter
+  Filecoin Pay run rate per quarter $34.5k
+  Solstice gates (Blockworks Intel: 8 steps, $3.5k/quarter rising 2.7x per step to $3.66m):
+    gate 1: target $     3.5k/q -> service share 10% = $0.46m/q; marginal step $0.228m =  65.25 per $ of target; cumulative 130.50 per $; met by current run rate
+    gate 2: target $     9.4k/q -> service share 15% = $0.69m/q; marginal step $0.228m =  24.17 per $ of target; cumulative  72.50 per $; met by current run rate
+    gate 3: target $    25.5k/q -> service share 20% = $0.91m/q; marginal step $0.228m =   8.95 per $ of target; cumulative  35.80 per $; met by current run rate
+    gate 4: target $    68.9k/q -> service share 25% = $1.14m/q; marginal step $0.228m =   3.32 per $ of target; cumulative  16.58 per $; not yet met
+    gate 5: target $   186.0k/q -> service share 30% = $1.37m/q; marginal step $0.228m =   1.23 per $ of target; cumulative   7.37 per $; not yet met
+    gate 6: target $   502.2k/q -> service share 35% = $1.60m/q; marginal step $0.228m =   0.45 per $ of target; cumulative   3.18 per $; not yet met
+    gate 7: target $  1356.0k/q -> service share 40% = $1.83m/q; marginal step $0.228m =   0.17 per $ of target; cumulative   1.35 per $; not yet met
+    gate 8: target $  3661.1k/q -> service share 45% = $2.06m/q; marginal step $0.228m =   0.06 per $ of target; cumulative   0.56 per $; not yet met
+========================================================================
+3. OTHERS AND THE SECTOR
+  Render BME revenue $2.65m/yr; GEODNET Q3 $2.8m (annualised $11.2m)
+  sector: on-chain revenue 2025 $72m vs market cap $10bn: 139x
+========================================================================
+4. THE VERIFICATION BOUND (model)
+  honest unit earns r; faking a unit costs c_f; detection prob q per period; penalty P (stake + future rewards)
+  faking is unprofitable iff r <= c_f + q*P. With r in tokens, r$ = r_tok * price.
+    c_f=$0.00/GB q=0.0 P=$0.00/GB, HNT $0.19: r=$0.048/GB -> faking pays
+    c_f=$0.00/GB q=0.0 P=$0.00/GB, HNT $0.39: r=$0.099/GB -> faking pays
+    c_f=$0.00/GB q=0.0 P=$0.00/GB, HNT $1.00: r=$0.255/GB -> faking pays
+    c_f=$0.02/GB q=0.1 P=$0.50/GB, HNT $0.19: r=$0.048/GB -> safe
+    c_f=$0.02/GB q=0.1 P=$0.50/GB, HNT $0.39: r=$0.099/GB -> faking pays
+    c_f=$0.02/GB q=0.1 P=$0.50/GB, HNT $1.00: r=$0.255/GB -> faking pays
+    c_f=$0.02/GB q=0.5 P=$0.50/GB, HNT $0.19: r=$0.048/GB -> safe
+    c_f=$0.02/GB q=0.5 P=$0.50/GB, HNT $0.39: r=$0.099/GB -> safe
+    c_f=$0.02/GB q=0.5 P=$0.50/GB, HNT $1.00: r=$0.255/GB -> safe

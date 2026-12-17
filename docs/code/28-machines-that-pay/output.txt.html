@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28-machines-that-pay/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/28-machines-that-pay</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. P(at least one successful injection) over 30 days
+========================================================================
+   eps  adv inputs/day   P(day)  P(30 days)  expected days to compromise
+ 0.001             0.1   0.0001       0.003                         9995
+ 0.001             1.0   0.0010       0.030                         1000
+ 0.001            10.0   0.0100       0.259                          100
+ 0.003             0.1   0.0003       0.009                         3329
+ 0.003             1.0   0.0030       0.086                          333
+ 0.003            10.0   0.0296       0.594                           34
+ 0.030             0.1   0.0030       0.087                          329
+ 0.030             1.0   0.0300       0.599                           33
+ 0.030            10.0   0.2626       1.000                            4
+ 0.077             0.1   0.0080       0.214                          125
+ 0.077             1.0   0.0770       0.910                           13
+ 0.077            10.0   0.5512       1.000                            2
+ 0.280             0.1   0.0323       0.627                           31
+ 0.280             1.0   0.2800       1.000                            4
+ 0.280            10.0   0.9626       1.000                            1
+For P(year) &lt; 1% with 0.1 adversarial inputs/day, eps must be &lt; 2.75e-04
+For P(year) &lt; 1% with 1 adversarial inputs/day, eps must be &lt; 2.75e-05
+For P(year) &lt; 1% with 10 adversarial inputs/day, eps must be &lt; 2.75e-06
+
+========================================================================
+2. Authority bounds
+========================================================================
+Legit daily spend: median $29.64, p90 $38.51, p99 $49.88, p99.9 $63.97
+Illustrative compromise rate 1%/day, detection 1 day
+   cap D  blocked legit $/day  loss|compromise  expected loss $/day
+   29.64                2.814            29.64                0.296
+   38.51                0.523            38.51                0.385
+   49.88                0.076            49.88                0.499
+   63.97                0.013            63.97                0.640
+  639.72                0.000           639.72                6.397
+  pc=0.001/day, value of blocked spend v=1: optimal cap = 0.9990 quantile = $63.97
+  pc=0.001/day, value of blocked spend v=3: optimal cap = 0.9997 quantile = $69.38
+  pc=0.010/day, value of blocked spend v=1: optimal cap = 0.9900 quantile = $49.88
+  pc=0.010/day, value of blocked spend v=3: optimal cap = 0.9967 quantile = $57.96
+  pc=0.050/day, value of blocked spend v=1: optimal cap = 0.9500 quantile = $41.85
+  pc=0.050/day, value of blocked spend v=3: optimal cap = 0.9833 quantile = $47.43
+Hot balance 1x cap ($49.88): loss|compromise = min(B, D*tau)=$49.88 if cap enforced outside the agent; = $49.88 if cap enforced by the agent itself
+Hot balance 3x cap ($149.65): loss|compromise = min(B, D*tau)=$49.88 if cap enforced outside the agent; = $149.65 if cap enforced by the agent itself
+Hot balance 30x cap ($1496.50): loss|compromise = min(B, D*tau)=$49.88 if cap enforced outside the agent; = $1496.50 if cap enforced by the agent itself
+
+========================================================================
+3. Fee floors: smallest payment with fee &lt;= 10% of value
+========================================================================
+  Card (US, $0.30 + 2.9%)                       floor $    4.2254
+  Card, illustrative small-ticket ($0.10 + 2.9%) floor $    1.4085
+  Base L2 stablecoin transfer (~$0.001 gas)     floor $    0.0100
+  Base + Coinbase facilitator fee ($0.001 + $0.001) floor $    0.0200
+  Solana stablecoin transfer (~$0.00025)        floor $    0.0025
+  Ethereum L1 transfer (~$0.035, Nov 2026 median) floor $    0.3500
+Mean x402 payment (agenteconomy.to, 9 Dec 2026): $44,294,048 / 212,932,136 = $0.208
+
+========================================================================
+4. Reported vs screened vs agentic x402 volume
+========================================================================
+  TRM strict    : 0.6% of screened = $0.15m; headline/agentic = 343x
+  TRM permissive: 7.5% of screened = $1.92m; headline/agentic = 27x
+  Run-rate 2026 agentic spend $5k-11k/month = $60k-$132k/year
+  CoinDesk Mar 2026 &#39;real commerce&#39; ~$28k/day = $10.2m/year (broader definition)
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

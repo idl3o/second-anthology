@@ -1,0 +1,28 @@
+PART 1. Published estimates of exposed BTC (not additive across sources)
+   Project Eleven via Chaincode Labs (Jan 2025)   all exposed public keys                         6,262,905 BTC  (31.31% of ~20m)
+   Coinbase advisory board (Jun 2026)             P2PK                                            1,700,000 BTC  ( 8.50% of ~20m)
+   Coinbase advisory board (Jun 2026)             address reuse                                   5,000,000 BTC  (25.00% of ~20m)
+   CoinShares (Feb 2026)                          P2PK                                            1,600,000 BTC  ( 8.00% of ~20m)
+   CoinShares (Feb 2026)                          P2PK in outputs large enough to move markets       10,200 BTC  ( 0.05% of ~20m)
+   Chaincode Labs (May 2025)                      P2TR (key in output)                              146,715 BTC  ( 0.73% of ~20m)
+
+PART 2. Days of block space to move every UTXO once (one input, one P2MR output each)
+   UTXO set: 164,079,624
+   if every UTXO were P2PKH          ( 201.5 vB each)   100%:    230 d   50%:    459 d   25%:    918 d   10%:   2296 d
+   if every UTXO were P2WPKH         ( 121.5 vB each)   100%:    138 d   50%:    277 d   25%:    554 d   10%:   1384 d
+   if every UTXO were P2TR key path  ( 111.0 vB each)   100%:    126 d   50%:    253 d   25%:    506 d   10%:   1265 d
+   if every UTXO were P2PK           ( 167.5 vB each)   100%:    191 d   50%:    382 d   25%:    763 d   10%:   1909 d
+   batched P2WPKH consolidation (~70 vB per UTXO):          100%:     80 d   50%:    160 d   25%:    319 d   10%:    798 d
+
+PART 3. Spending after migration: one input
+   Schnorr, P2TR key path (today)                           witness     66 B     57.5 vB   17391 inputs/block (1.000x today)  fee at 5 sat/vB     288 sat
+   Schnorr, P2MR depth-1 leaf (BIP-360)                     witness    135 B     74.8 vB   13377 inputs/block (0.769x today)  fee at 5 sat/vB     374 sat
+   Falcon-512 (padded), in a P2MR leaf                      witness   1602 B    441.5 vB    2265 inputs/block (0.130x today)  fee at 5 sat/vB    2208 sat
+   ML-DSA-44, in a P2MR leaf                                witness   3771 B    983.8 vB    1016 inputs/block (0.058x today)  fee at 5 sat/vB    4919 sat
+   SLH-DSA limited-use 128 (SP 800-230 draft), P2MR leaf    witness   3927 B   1022.8 vB     977 inputs/block (0.056x today)  fee at 5 sat/vB    5114 sat
+   SLH-DSA-SHA2-128s, in a P2MR leaf                        witness   7927 B   2022.8 vB     494 inputs/block (0.028x today)  fee at 5 sat/vB   10114 sat
+
+PART 4. Hourglass-style rate limit on P2PK
+   1,700,000 BTC at 1 BTC per block: 1,700,000 blocks =  32.3 years
+   1,600,000 BTC at 1 BTC per block: 1,600,000 blocks =  30.4 years
+      17,000 BTC at 1 BTC per block: 17,000 blocks =   0.3 years

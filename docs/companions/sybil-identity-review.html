@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Person, One Key?, Reviewed · The Second Anthology</title>
+<meta name="description" content="Paper 4 checked against Measures That Hold: what each personhood check verifies, what bounds its price, and where it fails">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#one-person-one-key-reviewed" id="toc-one-person-one-key-reviewed">One Person, One Key?, Reviewed</a>
+<ul>
+<li><a href="#summary" id="toc-summary">0. Summary</a></li>
+<li><a href="#what-was-checked" id="toc-what-was-checked">1. What was checked</a></li>
+<li><a href="#verdicts" id="toc-verdicts">2. Verdicts</a></li>
+<li><a href="#what-the-paper-gets-right-that-mth-confirms" id="toc-what-the-paper-gets-right-that-mth-confirms">3. What the paper gets right that MTH confirms</a></li>
+<li><a href="#findings-in-detail" id="toc-findings-in-detail">4. Findings in detail</a></li>
+<li><a href="#current-facts-rechecked-15-december-2026" id="toc-current-facts-rechecked-15-december-2026">5. Current facts, rechecked 15 December 2026</a></li>
+<li><a href="#edits-this-implies-proposed-not-made" id="toc-edits-this-implies-proposed-not-made">6. Edits this implies (proposed, not made)</a></li>
+<li><a href="#what-the-companion-paper-takes-from-this" id="toc-what-the-companion-paper-takes-from-this">7. What the companion paper takes from this</a></li>
+<li><a href="#references-all-checked-15-dec-2026" id="toc-references-all-checked-15-dec-2026">8. References (all checked 15 Dec 2026)</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Review · 2026-12-15</p>
+<p class="paperlinks"><a href="../code/sybil-review/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/companions/sybil-identity-review.md">Markdown source</a></p>
+<article>
+<h1 id="one-person-one-key-reviewed">One Person, One Key?, Reviewed</h1>
+<h2 id="summary">0. Summary</h2>
+<p>Paper 4 holds up. Its four propositions are correct as stated, its numbers reproduce, and its main judgement (every scheme sets a price on a fake and an error rate on real people) survives every check below. The review found no errors that need retracting. It found five places where <em>Measures That Hold</em> (MTH), written six days later, either sharpens a claim in paper 4 or exposes a gap:</p>
+<ol type="1">
+<li><p><strong>Rental puts a ceiling on every scheme, and the paper half-states it.</strong> Paper 4 §4.5 says the price at which people sell their credentials is a ceiling on any scheme’s Sybil cost. That is MTH’s honest-route bound (Proposition 1) applied to identity, and it is the most important structural fact about personhood. It belongs in a proposition. Its consequence for combinations is missing: a rented person arrives with <em>all</em> their credentials, so stacking schemes does not stack against rental. Under rental, the all-of cost is min(Σ forge costs, R), not Σ forge costs (R2).</p></li>
+<li><p><strong>Stamp scoring and k-of-K gates are the same object, and MTH explains why both fail.</strong> A weighted score with a threshold is a threshold gate over heterogeneous checks. MTH Proposition 3 says threshold gates help only when the checks are interchangeable or drawn at random after commitment. Static identity credentials are neither, so the attacker buys the cheapest checks that clear the bar (R3). A random draw rescues the gate only if a failed draw costs the attacker the identity (R3).</p></li>
+<li><p><strong>The independence assumption in the stamp model is load-bearing, in the direction the paper guessed.</strong> With a latent factor of loading 0.7 on honest holdings, the honest pass rate at threshold 20 rises from 6% to 15%, and at threshold 5 it falls from 84% to 69% (R1). The attacker’s cost is unchanged. The paper’s qualitative claim stands, and its 6% figure should carry the caveat in numbers.</p></li>
+<li><p><strong>“Missed duplicate” is not a random event when the duplicate is an attacker.</strong> Paper 4 uses the honest false non-match rate as the rate at which duplicates slip through. An attacker controls the capture. Daugman’s score normalisation, which correctly discounts comparisons over few bits, turns a deliberately occluded capture into a near-certain non-match: below about 290 compared bits, a median same-eye comparison fails at threshold 0.28 (R4). Deduplication security therefore rests on a minimum-quality gate that the paper does not mention, and that gate’s failures fall on honest people too. This is MTH Proposition 5’s point about adversarial tails, applied to biometrics.</p></li>
+<li><p><strong>Personhood is three checks, and the taxonomy covers two.</strong> <em>Humanity</em> (is a person present), <em>uniqueness</em> (is this their only identity) and <em>binding</em> (is that person the one acting now) fail differently. Paper 4’s taxonomy treats humanity and uniqueness. Binding is where rental and coercion live, and only some schemes check it again after enrolment. Passport-chip schemes also have a uniqueness gap the paper names only in part: their nullifier is unique per <em>document</em>, so a person with several valid passports holds several identities (§4.5).</p></li>
+<li><p><strong>Sam’s framing places the asymptote (§4.7).</strong> Veracity goes asymptotic against an attacker who tries to break the asymmetric advantage a new identity gets for free, such as forging a key. A Sybil attacker never breaks it. It claims the same free advantage again for each new identity. So binding can be asymptotic, uniqueness is capped by rental, and the hard remaining problem is humanity: telling bot signal from noise, against bots whose usefulness grows with the complexity that makes them hard to detect.</p></li>
+</ol>
+<p>Status checks on paper 4’s current-fact claims (§5) found nothing wrong. Human Passport has newer figures. The EU wallet deadline falls on 24 December 2026, nine days from this review, and needs a recheck before the paper is finalised.</p>
+<hr />
+<h2 id="what-was-checked">1. What was checked</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paper 4 claim</th>
+<th>Section</th>
+<th>Checked against</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Proposition 1: honest rejection ≈ N × FMR</td>
+<td>§4.1</td>
+<td>Arithmetic; Daugman’s table; MTH Prop. 5 (adversarial tails)</td>
+</tr>
+<tr class="even">
+<td>Proposition 2: graph trust measures connection</td>
+<td>§4.2</td>
+<td>SybilLimit’s assumptions; MTH Prop. 6 (verification boundary)</td>
+</tr>
+<tr class="odd">
+<td>Stamp scoring: cost rises, pass rate falls faster</td>
+<td>§4.3</td>
+<td>MTH Props. 2c and 3; re-run with correlated holdings (R1)</td>
+</tr>
+<tr class="even">
+<td>Proposition 3: unlinkable is not anonymous</td>
+<td>§4.4</td>
+<td>Arithmetic only; outside MTH’s scope</td>
+</tr>
+<tr class="odd">
+<td>Taxonomy; “buying real identities is a ceiling”</td>
+<td>§4.5</td>
+<td>MTH Prop. 1 (honest-route bound); rental model (R2)</td>
+</tr>
+<tr class="even">
+<td>Proposition 4: all-of sums, any-of takes the minimum</td>
+<td>§4.6</td>
+<td>MTH Props. 2b and 3; k-of-K and random draws (R3)</td>
+</tr>
+<tr class="odd">
+<td>§2.2 reading of <em>Key and Census</em></td>
+<td>§2.2</td>
+<td>MTH §4.9 and Prop. 6</td>
+</tr>
+<tr class="even">
+<td>Current facts (World, Self, Human Passport, EUDI, regulators)</td>
+<td>§3</td>
+<td>Sources rechecked 15 Dec 2026</td>
+</tr>
+</tbody>
+</table>
+<p>All new numbers come from <code>code/sybil-review/review04.py</code> (seed 15). The stamp and scheme parameters are paper 4’s own illustrative values, reused unchanged so that the comparison is like for like.</p>
+<h2 id="verdicts">2. Verdicts</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Verdict</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prop. 1 (scale)</td>
+<td><strong>Holds</strong></td>
+<td>Elementary and correctly derived; numbers reproduce. Its companion statement about missed duplicates is optimistic against attackers (§4.4).</td>
+</tr>
+<tr class="even">
+<td>Prop. 2 (connection, not honesty)</td>
+<td><strong>Holds</strong></td>
+<td>A clean instance of MTH Prop. 6: the protocol sees edges, and honesty lies outside what it sees.</td>
+</tr>
+<tr class="odd">
+<td>Stamp scoring result</td>
+<td><strong>Holds as modelled; the caveat needs numbers</strong></td>
+<td>R1: correlation lifts high-threshold pass rates two- to fivefold and lowers low-threshold ones.</td>
+</tr>
+<tr class="even">
+<td>Prop. 3 (disclosure)</td>
+<td><strong>Holds</strong></td>
+<td>Not tested against MTH; nothing in MTH bears on it.</td>
+</tr>
+<tr class="odd">
+<td>Taxonomy</td>
+<td><strong>Holds; incomplete</strong></td>
+<td>No binding column; document-level uniqueness for passport schemes (§4.5).</td>
+</tr>
+<tr class="even">
+<td>“Buying real identities is a ceiling”</td>
+<td><strong>Holds; under-stated</strong></td>
+<td>It is MTH Prop. 1. It should be a proposition, with its consequence for combinations (§4.1).</td>
+</tr>
+<tr class="odd">
+<td>Prop. 4 (combination)</td>
+<td><strong>Holds without rental; incomplete</strong></td>
+<td>Matches MTH Prop. 2b. It omits k-of-K gates (MTH Prop. 3) and the cap from rental (§4.1, §4.2).</td>
+</tr>
+<tr class="even">
+<td>§2.2 on <em>Key and Census</em></td>
+<td><strong>Fair, could be sharper</strong></td>
+<td>A key proves control of a number, not that a distinct person stands behind it (§4.6).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-paper-gets-right-that-mth-confirms">3. What the paper gets right that MTH confirms</h2>
+<p>Three of paper 4’s choices line up with MTH results that were derived independently.</p>
+<ul>
+<li><strong>Costs add.</strong> Proposition 4 sums fake costs under all-of rather than multiplying them. MTH Proposition 2 shows that is the right form whenever checks can be satisfied separately, which is always true of identity credentials acquired one at a time. Paper 4 avoided the first anthology’s product-of-costs error.</li>
+<li><strong>The gap, not the price.</strong> Paper 4 always reports attacker cost next to honest exclusion. That is MTH’s figure of merit, the gap between completeness and advantage.</li>
+<li><strong>Pluralism as any-of.</strong> MTH notes that paper 4 reached the all-of/any-of choice from biometrics. The two papers agree that neither end escapes the trade-off.</li>
+</ul>
+<h2 id="findings-in-detail">4. Findings in detail</h2>
+<h3 id="the-rental-ceiling-and-why-combinations-do-not-stack-against-it">4.1 The rental ceiling, and why combinations do not stack against it</h3>
+<p>MTH Proposition 1: the attacker’s cheapest cost of acceptance is at most its cost of taking the honest route. For identity, the honest route is to <em>be</em> a person with credentials. An attacker cannot become another person, but it can rent or buy one. The price R at which real people will hand over their credentials, or come and enrol on someone else’s behalf, is therefore an upper bound on the cost of a fake identity under <em>any</em> scheme. The asymmetric access that personhood relies on, one body per person, survives only as long as people will not sell what their body gives them.</p>
+<p>Paper 4 §4.5 says this in one sentence. It deserves a proposition, because it implies something the paper does not say. A rented person brings <em>every</em> credential they hold at once. Under rental, the all-of cost is not c₁ + … + c_k but min(c₁ + … + c_k, R), and the stamp score’s cost is min(cheapest forge, R). R2 shows the effect on the stamp model. At an assumed R of $30, the attacker’s cost stops rising at threshold 20. At R = $10 it stops at threshold 10, and every higher threshold removes honest users for no gain in security.</p>
+<p>One market price has been reported: about $30 for a World ID credential, bought in China from people scanned in Cambodia and Africa (BlockBeats via The Block, May 2023) [3]. World’s response was to let a person reclaim their World ID by being scanned again [3]. That is a <em>binding</em> defence (§4.5): it does not stop the sale, but it lets the seller take the identity back, which lowers its value to the buyer. Paper 4 §8 already lists a market study of credential prices as the evidence that would most change its conclusion. This review agrees, and the companion paper should attempt one.</p>
+<p><em>Status:</em> the ceiling is derived (MTH Prop. 1). The $30 figure is reported for one scheme, one period and one market. The R values in R2 are assumptions.</p>
+<h3 id="stamp-scores-are-threshold-gates-and-threshold-gates-need-interchangeable-checks">4.2 Stamp scores are threshold gates, and threshold gates need interchangeable checks</h3>
+<p>Paper 4 treats scored attestations (§4.3) and combinations of schemes (§4.6) as separate topics. They are the same object: a weighted sum of checks compared with a threshold. MTH Proposition 3 says a k-of-K threshold gate beats an all-of gate, with a gap that tends to one, <em>only if</em> the checks are equally hard for the attacker or are drawn at random after the attacker commits. Otherwise the attacker concentrates on the cheapest checks that reach the threshold.</p>
+<p>Identity credentials violate both conditions. They differ in price by orders of magnitude (an email login against a biometric), and they are static: the attacker knows in advance what will be asked. R3 applies k-of-K to paper 4’s four schemes. A 2-of-4 gate prices a fake at $24.20, the two cheapest schemes, and admits 61% of honest users. That sits between any-of ($10, 91%) and all-of ($114, 4%). It is another point on the same trade-off, not an escape from it.</p>
+<p>R3 also tests the random-draw remedy. The verifier draws j schemes at random after the attacker commits to a credential set and requires all of them. If a failed draw is free to retry, the attacker holds the j cheapest and redraws until it gets them: holding the two cheapest passes a draw of 2 from 4 one time in six, so it needs about six tries. Random draws raise the attacker’s cost only if a failed draw burns the identity, or if attempts are rate-limited per person. That condition is a protocol design choice, and it points the companion paper toward randomised re-verification with a penalty for failure.</p>
+<p><em>Status:</em> derived (MTH Prop. 3 applied); figures computed on paper 4’s illustrative parameters.</p>
+<h3 id="the-independence-caveat-measured">4.3 The independence caveat, measured</h3>
+<p>Paper 4 §4.3 notes that its stamp model assumes independent holdings and that, if holdings are correlated, high-threshold pass rates would be higher. R1 measures this. A single latent factor with loading r is added to honest holdings, keeping each stamp’s marginal rate unchanged:</p>
+<table>
+<thead>
+<tr class="header">
+<th>r</th>
+<th>th 5</th>
+<th>th 10</th>
+<th>th 15</th>
+<th>th 20</th>
+<th>th 25</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.0</td>
+<td>84.5%</td>
+<td>44.6%</td>
+<td>20.9%</td>
+<td>6.2%</td>
+<td>1.5%</td>
+</tr>
+<tr class="even">
+<td>0.3</td>
+<td>81.0%</td>
+<td>43.1%</td>
+<td>21.8%</td>
+<td>8.0%</td>
+<td>2.4%</td>
+</tr>
+<tr class="odd">
+<td>0.5</td>
+<td>75.5%</td>
+<td>41.1%</td>
+<td>23.2%</td>
+<td>10.9%</td>
+<td>4.5%</td>
+</tr>
+<tr class="even">
+<td>0.7</td>
+<td>68.8%</td>
+<td>38.1%</td>
+<td>24.7%</td>
+<td>14.6%</td>
+<td>7.9%</td>
+</tr>
+</tbody>
+</table>
+<p>The paper’s guess is right, and the effect is not small. Correlation also <em>lowers</em> pass rates at low thresholds, because the people who lack one cheap stamp tend to lack the others. This is MTH Proposition 2c seen from the honest side: correlation pulls an all-or-nothing outcome toward its single-check value. The paper’s conclusion stands (every threshold that makes fakes cost more than a few dollars excludes most honest users), but the 6% figure should be quoted as “6 to 15 per cent depending on how correlated holdings are.”</p>
+<p><em>Status:</em> measured in simulation, illustrative parameters.</p>
+<h3 id="missed-duplicates-are-chosen-not-drawn">4.4 Missed duplicates are chosen, not drawn</h3>
+<p>Paper 4 §4.1 uses Daugman’s same-eye distribution for non-ideal imaging (mean Hamming distance 0.11, standard deviation 0.065) to compute how often a repeat enrolment is missed: about 0.45% at threshold 0.28. That is the rate for an honest person who enrols twice by accident. An attacker who enrols twice on purpose chooses how they present.</p>
+<p>Daugman’s matching rescales a raw Hamming distance by the number of bits actually compared, since eyelids, lashes and reflections mask part of the iris: HD_norm = 0.5 − (0.5 − HD_raw)·√(n/911) [1]. This is correct for honest data. A close match over few bits is weak evidence, and the formula pulls it toward 0.5, the distance between unrelated eyes. Against an attacker it does something else. By occluding most of the iris (half-closed eyes, a tilted head, a partial obstruction) the attacker lowers n, and the formula pushes their own genuine comparison above the threshold. R4:</p>
+<table>
+<thead>
+<tr class="header">
+<th>bits compared</th>
+<th>mean HD_norm</th>
+<th>missed at 0.28</th>
+<th>missed at 0.30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>911</td>
+<td>0.110</td>
+<td>0.45%</td>
+<td>0.17%</td>
+</tr>
+<tr class="even">
+<td>500</td>
+<td>0.211</td>
+<td>7.6%</td>
+<td>3.2%</td>
+</tr>
+<tr class="odd">
+<td>300</td>
+<td>0.276</td>
+<td>46%</td>
+<td>26%</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>0.317</td>
+<td>89%</td>
+<td>71%</td>
+</tr>
+</tbody>
+</table>
+<p>Below about 290 compared bits, a median same-eye comparison fails at 0.28. Requiring both eyes to match makes this worse, not better: under that rule the duplicate is missed if <em>either</em> eye falls short.</p>
+<p>The defence is a minimum-bits or capture-quality gate at enrolment: refuse any capture with too little visible iris. Deployed systems have such gates, and this review does not claim any system lacks one. The point is that deduplication’s Sybil resistance rests on that gate, an input the attacker controls, rather than on the error rates paper 4 analyses. The gate also has an honest cost. People whose captures are poor for reasons of age, eye conditions or eyelid shape fail to enrol. That is a further row of exclusion the taxonomy should carry. It is the same pattern MTH Proposition 5 describes: a measure that behaves well under honest noise can behave very differently when one participant chooses the noise. Paper 4 §9 declines presentation attacks. This finding is not a presentation attack (the eye is real) but a quality attack, and it bears directly on Proposition 1’s companion claim.</p>
+<p><em>Status:</em> the formula is reported [1]; the miss rates are derived under paper 4’s same-eye distribution, with the standard deviation scaled by the same factor. That scaling understates the spread, since the sampling variance of a raw distance rises as fewer bits are compared; the ~290-bit median figure does not depend on it, but the percentages in the table should be read as indicative (correction noted 15 Dec 2026 after the companion paper’s audit). Whether a deployed gate closes the gap is not known from public sources: an open question, not a finding against any operator.</p>
+<h3 id="three-predicates-and-the-taxonomys-missing-column">4.5 Three predicates, and the taxonomy’s missing column</h3>
+<p>“Proof of personhood” bundles three predicates that fail in different ways:</p>
+<ul>
+<li><strong>Humanity</strong>: a living person, not software, is behind this enrolment or this action. AI agents, deepfakes and injected camera feeds attack it. The World Economic Forum’s 2026 report on deepfakes and identity verification documents face-swap and camera-injection tools aimed at remote KYC [6].</li>
+<li><strong>Uniqueness</strong>: this person holds no other identity in the system. Scale attacks it (Proposition 1), and so do quality attacks (§4.4) and multiple documents. A passport-chip scheme’s nullifier is unique per document, and one passport-based scheme’s own design discussion says plainly that “if somebody has multiple valid passports, they can verify/register addresses with each of them,” so it is “unique at the document level and not necessarily individual level” [4]. Paper 4 §3.4 says such schemes trust “the issuing state not to issue several documents to one person.” The larger gap is several <em>states</em>: dual nationals hold several valid documents from different issuers, each honestly issued.</li>
+<li><strong>Binding</strong>: the person who enrolled is the one acting now. Rental, sale and coercion attack it. A one-time enrolment cannot check it. Only re-verification at the moment of use can, and only for as long as the re-verification is itself not rentable.</li>
+</ul>
+<p>Paper 4’s taxonomy has a column for what each scheme treats as scarce, and its rows mix humanity and uniqueness. A binding column would show that most schemes check binding weakly or not at all after enrolment, and that the rental ceiling of §4.1 is a binding failure. This split organises the companion paper.</p>
+<p><em>Status:</em> the split is this review’s proposal (judgement). The document-level uniqueness is reported for one scheme [4] and argued for the class.</p>
+<h3 id="the-reading-of-key-and-census">4.6 The reading of <em>Key and Census</em></h3>
+<p>Paper 4 §2.2 reports <em>Key and Census</em> §II fairly: under Sybil pressure every forgeable property is forged, so a Sybil-resistant mechanism ends up checking only the property it cannot forge, “which in a blockchain is possession of a key”. It then frames proof of personhood as the attempt to make that property a person rather than a key. MTH §4.9 found <em>Key and Census</em> §I “trivial or false” on the measurement side. On the identity side, MTH Proposition 6 gives the same diagnosis. A signature check has zero slack for the goal “holds this key.” It has full slack for the goal “is a distinct person,” because distinctness lies outside what the protocol sees. The verification boundary for identity sits at enrolment, where a person and a key are first bound, and every scheme’s real Sybil resistance lives there. A key is where the trust ends up, not where it comes from. Paper 4 §5.1 already says enrolment is “where cryptography has least purchase”. One sentence in §2.2 joining the two would make the point explicit.</p>
+<p><em>Status:</em> derived from MTH Prop. 6.</p>
+<h3 id="sams-framing-where-veracity-goes-asymptotic-and-where-it-does-not">4.7 Sam’s framing: where veracity goes asymptotic, and where it does not</h3>
+<p>Sam’s framing for this research line (15 Dec 2026) has three parts. First, veracity goes asymptotic when the threat tries to brute-force or solve the asymmetric advantage that a new identity is given freely. Second, the interesting Sybil problem is telling bot signal from noise. Third, a bot’s usefulness is often related to its complexity, in the fullest sense. Read against the results above:</p>
+<ul>
+<li><strong>The first part is right, and it marks exactly where Sybil resistance is not asymptotic.</strong> A new key comes with an asymmetric advantage at no cost: its holder signs in microseconds, and anyone else must do about 2^128 work to forge (MTH Prop. 1, the asymmetric-access case). An attacker who tries to <em>break</em> that advantage, by impersonating an existing identity, faces a cost that grows without bound in the security parameter. That is the one place in the identity picture where MTH’s Goodhart-asymptotic definition is met at polynomial grade. A Sybil attacker never tries to break the advantage. It <em>claims</em> the same advantage for each new identity, because the advantage is given freely. So the asymptotic regime protects <strong>binding</strong> (no one can act as you) and does nothing for <strong>uniqueness</strong> (anyone can be many). Every personhood scheme is an attempt to stop handing out the advantage for free, by attaching it to something scarce at enrolment. Once that happens, the cost of a new identity is bounded by the rental ceiling (§4.1) rather than by any security parameter. <em>Status:</em> derived (MTH Props. 1 and 6).</li>
+<li><strong>The second part moves the problem to humanity, and makes it a detection problem.</strong> If each new identity is cheap, the remaining question is whether its <em>behaviour</em> is a person’s or a program’s. That is a classification question with base rates, error tails and an adaptive adversary. MTH Props. 3 and 5 apply directly: the classifier is a measure under selection pressure, and an attacker who controls its own noise turns a well-behaved detector into a heavy-tailed one. Section 4.4’s quality attack is a small biometric instance of the same thing. <em>Status:</em> framing (judgement); the companion paper will treat detection formally.</li>
+<li><strong>The third part says why detection has no clean end.</strong> If a bot’s usefulness rises with its complexity, then the bots worth running, and worth faking a person for, are the ones whose behaviour is hardest to tell from a person’s. The detector’s best signals are exactly what a useful bot gets better at. That predicts a frontier, not a fixed point: detection holds against cheap, simple bots and erodes against expensive, capable ones, at a cost that tracks the bot’s capability rather than the designer’s resource. It also raises a design question the series has not asked: whether a useful bot should be <em>excluded</em> at all, or instead <em>bound</em> to an accountable person, as the personhood-credential proposal suggests (Adler et al. 2024, paper 4 ref [14]). The bot-complexity research line is taking up what “complexity” should mean here. <em>Status:</em> conjecture, to be tested.</li>
+</ul>
+<p>Put together, the framing gives the companion paper its spine. Binding can be made asymptotic, because breaking a key is hard. Uniqueness cannot, because new keys are free, and its price is capped by what real people will sell. Humanity is a signal-detection problem whose difficulty grows with the very capability that makes a bot worth deploying.</p>
+<h2 id="current-facts-rechecked-15-december-2026">5. Current facts, rechecked 15 December 2026</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim in paper 4</th>
+<th>Now</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Human Passport ~2m users, &gt;110 partners, &gt;$200m protected (Feb 2025)</td>
+<td>2.18m+ verified accounts, 51.5m+ credentials, $512m+ capital protected, 150+ campaigns (snapshot 10 June 2026) [2]</td>
+<td>Optional update; note that “verified account” means one verification, not a passing score [2]</td>
+</tr>
+<tr class="even">
+<td>World ~18m Orb-verified (April 2026)</td>
+<td>No newer official figure found; Wikipedia gives ~15m at September 2025 [5]</td>
+<td>Keep</td>
+</tr>
+<tr class="odd">
+<td>Regulatory actions to November 2025</td>
+<td>No new national order against World found in 2026 in this check</td>
+<td>Keep; recheck at finalisation</td>
+</tr>
+<tr class="even">
+<td>EUDI wallets due 24 Dec 2026; 24 of 27 late</td>
+<td>Deadline in nine days; September 2026 count still the latest found</td>
+<td>Recheck after 24 Dec</td>
+</tr>
+<tr class="odd">
+<td>Self 8m users (July 2025)</td>
+<td>Not rechecked beyond the original source</td>
+<td>Keep</td>
+</tr>
+</tbody>
+</table>
+<h2 id="edits-this-implies-proposed-not-made">6. Edits this implies (proposed, not made)</h2>
+<ol type="1">
+<li><strong>New Proposition 5 (rental ceiling)</strong> in §4.5: the cost of a fake identity under any scheme is at most the price R at which real people will hand over theirs. Add the corollary that all-of combinations cost min(Σcᵢ, R), and cite MTH Prop. 1.</li>
+<li><strong>§4.3 caveat in numbers:</strong> replace the independence sentence with the R1 range (6–15% at threshold 20), and note that low-threshold pass rates fall.</li>
+<li><strong>§4.6:</strong> add the k-of-K case and one sentence tying stamp scoring to it. Note that random draws help only if failure is costly (R3). Cite MTH Prop. 3.</li>
+<li><strong>§4.1:</strong> add a paragraph on quality attacks and the minimum-bits gate (§4.4), and soften “a missed repeat is a successful Sybil” to distinguish honest from adversarial misses. Add failure-to-enrol from quality gates to the biometric row of the taxonomy.</li>
+<li><strong>§4.5 taxonomy:</strong> add a binding column. Change the passport row’s “forged or multiple documents” to name multiple <em>valid</em> documents across states.</li>
+<li><strong>§2.2:</strong> one sentence on the verification boundary at enrolment (§4.6).</li>
+<li><strong>§3.3:</strong> optionally update Human Passport figures [2].</li>
+<li><strong>Claim status table:</strong> add rows for the new proposition and the R1, R3 and R4 figures.</li>
+<li><strong>Before finalising:</strong> recheck the EUDI deadline outcome.</li>
+</ol>
+<p>None of these changes paper 4’s conclusion. Items 1, 4 and 5 strengthen it: the price of a fake is bounded by what real people will sell, and the strongest biometric check is only as strong as its capture-quality gate.</p>
+<h2 id="what-the-companion-paper-takes-from-this">7. What the companion paper takes from this</h2>
+<p>The companion paper (next in this thread) will be organised by the three predicates of §4.5, read through Sam’s framing (§4.7): binding is the asymptotic regime, uniqueness is capped by rental, and humanity is signal detection against bots whose usefulness grows with their complexity. It will treat four questions this review raises but does not answer: (a) a survey of reported credential rental and sale prices by scheme and country, the measured R; (b) whether randomised re-verification with a failure penalty can keep the gap open against rental, and how often it must happen; (c) humanity checks as signal detection against AI agents and camera injection, how detection error scales with bot capability, and the personhood-credential alternative of binding bots to people instead of excluding them (Adler et al.); (d) field evidence from airdrop Sybil filters (LayerZero, Linea) on what deployed filters catch and wrongly flag.</p>
+<h2 id="references-all-checked-15-dec-2026">8. References (all checked 15 Dec 2026)</h2>
+<p>[1] Daugman, J. (2005). <em>Results from 200 billion iris cross-comparisons</em>. University of Cambridge Computer Laboratory Technical Report UCAM-CL-TR-635, eq. 2. https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-635.pdf</p>
+<p>[2] Holonym Foundation (2026). <em>Holonym Foundation Quarterly Update: Q2 2026</em>. 10 July 2026. https://www.human.tech/blog/holonym-foundation-quarterly-update-q2-2026</p>
+<p>[3] The Block (2023). <em>Sam Altman’s Worldcoin rolls out fresh measures to combat black market</em>. 18 May 2023 (reporting BlockBeats). https://www.theblock.co/post/231433/worldcoin-iris-black-market</p>
+<p>[4] ytanaka6174 (2026). <em>Sigil: Address Verification with Passport – good or bad idea?</em> Ethereum Magicians forum, 3 June 2026. https://ethereum-magicians.org/t/sigil-address-verification-with-passport-good-or-bad-idea/28689</p>
+<p>[5] Wikipedia. <em>World (blockchain)</em>. Accessed 15 December 2026. https://en.wikipedia.org/wiki/World_(blockchain)</p>
+<p>[6] World Economic Forum (2026). <em>Unmasking Cybercrime: Strengthening Digital Identity Verification against Deepfakes</em>. https://reports.weforum.org/docs/WEF_Unmasking_Cybercrime_Strengthening_Digital_Identity_Verification_against_Deepfakes_2026.pdf</p>
+<p>Internal: paper 4, <code>papers/04-one-person-one-key.md</code>; <em>Measures That Hold</em>, <code>reviews/measures-that-hold.md</code>; <em>Key and Census</em>, <code>dov-papers/key-and-census.md</code> §II.</p>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

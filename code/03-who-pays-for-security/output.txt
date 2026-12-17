@@ -1,0 +1,23 @@
+BITCOIN
+  issuance $7.93bn/yr (0.82% of supply); fees $0.06bn/yr; gross $7.99bn
+  paid by holders (dilution) 99.27%, by users (fees) 0.73%
+  value secured (market value) $971.47bn; gross / value = 0.82%
+  after 2028 halving, same price & fees: gross $4.02bn = 0.41% of value; fees needed to restore gross: x69
+ETHEREUM
+  issuance $1.60bn/yr (0.89% of supply); check 166.3*sqrt(S) = 1.105m ETH
+  priority fees + MEV ~$0.08bn/yr; base-fee burn ~$0.06bn/yr; gross to stakers $1.68bn
+  staked share 36.15%; net issuance 0.86% of supply
+  NET INCIDENCE of gross $1.68bn: users (fees+MEV+burn) $0.14bn (8.27%); non-stakers $0.98bn (58.57%); stakers' self-payment $0.56bn (33.16%)
+  value secured: market value $179.21bn + stablecoins $128.43bn = $307.64bn; gross / value = 0.55%
+  slashable at 1/3 of stake: $21.59bn = 7.02% of value secured
+SOLANA
+  supply ~637m SOL; inflation ~3.52% (Dec 2026, old schedule); issuance at Dec price $1.38bn/yr
+  cross-check: Q3 2026 staker revenue x 98% issuance, annualised at Q3 prices = $1.94bn/yr
+  implied Q3 SOL price $119.27; fees + tips (REV) in SOL annualised, at Dec price: $0.16bn/yr
+  NET INCIDENCE of gross $1.53bn: users $0.16bn (10.16%); non-stakers $0.44bn (28.62%); stakers' self-payment $0.94bn (61.21%)
+  value secured: market value $39.13bn + stablecoins $13.31bn = $52.44bn; gross / value = 2.93%
+  stake at threshold / gross payment: ETH 12.9x, SOL 3.5x
+  20% of stake (Alpenglow threshold): $5.33bn = 10.17% of value secured; not slashable
+TOTAL
+  gross consensus security payments, three chains: $11.20bn/yr; of which Bitcoin 71.33%
+  funds stolen in 2025 (Chainalysis, all chains, above consensus): $3.41bn = 30.45% of the three chains' consensus spend

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodhart-Asymptotic, Reviewed · The Second Anthology</title>
+<meta name="description" content="What the principle claims, what survives checking, and a sharper statement">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#goodhart-asymptotic-reviewed" id="toc-goodhart-asymptotic-reviewed">Goodhart-Asymptotic, Reviewed</a>
+<ul>
+<li><a href="#summary" id="toc-summary">0. Summary</a></li>
+<li><a href="#where-the-principle-lives" id="toc-where-the-principle-lives">1. Where the principle lives</a></li>
+<li><a href="#the-principle-as-stated-made-precise" id="toc-the-principle-as-stated-made-precise">2. The principle as stated, made precise</a></li>
+<li><a href="#verdicts" id="toc-verdicts">3. Verdicts</a></li>
+<li><a href="#findings-in-detail" id="toc-findings-in-detail">4. Findings in detail</a></li>
+<li><a href="#proposed-formulation" id="toc-proposed-formulation">5. Proposed formulation</a></li>
+<li><a href="#edits-this-implies-proposed-not-made" id="toc-edits-this-implies-proposed-not-made">6. Edits this implies (proposed, not made)</a></li>
+<li><a href="#references-all-checked-14-dec-2026" id="toc-references-all-checked-14-dec-2026">7. References (all checked 14 Dec 2026)</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Review · 2026-12-14</p>
+<p class="paperlinks"><a href="../code/goodhart-asymptotic/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/companions/goodhart-asymptotic-review.md">Markdown source</a></p>
+<article>
+<h1 id="goodhart-asymptotic-reviewed">Goodhart-Asymptotic, Reviewed</h1>
+<h2 id="summary">0. Summary</h2>
+<p><em>Goodhart-asymptotic</em> is the first anthology’s central security idea. It started in <em>Combination Proofs</em> (v0.1 to v0.7) and <em>Proof of Coherence</em> §1.2, <em>Key and Census</em> §I gave it a second meaning, and about fifteen other papers rely on it. The core intuition holds up. No proxy is safe under unlimited pressure, so the question worth asking is how a mechanism’s exposure changes as its designer spends more of some resource. But three of the principle’s load-bearing statements are wrong as written. Two more are malformed. Several of these errors had already been found inside the corpus, in later papers, without the original statement being withdrawn.</p>
+<p>The main findings:</p>
+<ol type="1">
+<li><strong>Costs do not multiply. Probabilities can.</strong> The headline claim is that faking a conjunction of K checks costs “the product of the per-check costs.” That is dimensionally wrong (costs are resources, and resources add), and the corpus’s own budget law contradicts it (<em>Independent and Expensive</em> Thm 3.4: the conjunction’s fake-cost is a <em>sum</em> of sequential marginals, capped by the pool). What does multiply is the attacker’s <strong>success probability</strong>, and so the expected number of blind attempts. That happens only when one committed attempt must pass all K checks at once and the checks are conditionally independent given the attacker’s strategy. This is the setting of direct-product theorems in complexity theory. If an attacker can work on each check separately, costs add. If the checks share a latent factor, the multiplier mostly disappears (E1: at correlation 0.7, four checks cost 45 attempts, not 10,000).</li>
+<li><strong>“Grows without bound” against what?</strong> <em>Proof of Coherence</em> says fake-cost “grows without bound in the capability gap.” Fake-cost has to <em>fall</em> as attacker capability rises, so the sentence cannot mean what it says. Worse, no mechanism can make passing cost more than doing the honest work, because the honest route is always open. Only the <strong>ratio</strong> of forging cost to earning cost can be unbounded. In cryptographic practice, an unbounded ratio comes from the honest party holding information the attacker lacks, such as a key or a private observation, not from structural depth. That matches the corpus’s own late through-line, “what survives is information, not work.”</li>
+<li><strong>Conjunction taxes the honest too.</strong> Gating on K checks multiplies honest completeness as well: c^K, which is 0.66 at c = 0.95 and K = 8 (E2). The right figure of merit is the <em>gap</em> between honest acceptance and attacker acceptance, and the corpus never tracks it.</li>
+<li><strong>More checks help only on what they cover.</strong> Optimisation drains every dimension of the goal that no check measures (Holmström &amp; Milgrom 1991; Zhuang &amp; Hadfield-Menell 2020). K → ∞ buys Goodhart resistance only if the checks’ span converges to the goal.</li>
+<li><strong>Goodhart is a curve, not a property.</strong> Whether pressure on a proxy merely stops helping (weak Goodhart) or actively hurts (strong Goodhart) depends on the tail of the proxy’s error and on how hard the proxy is optimised (El-Mhamdi &amp; Hoang 2024; Gao et al. 2023). E3 reproduces this. With light-tailed error, selecting harder keeps improving the true goal. With heavy-tailed error, selecting from 10,000 candidates buys essentially nothing (0.003 against an oracle 4.29).</li>
+<li><strong>Slack lives at the verification boundary.</strong> <em>Key and Census</em> argues that every Goodhart-asymptotic sequence ends in a preimage check or a signature, “an integer.” That is either trivial (all digital evidence is an integer up to encoding) or false (zero slack is reachable for <em>any</em> goal that is itself efficiently checkable from protocol state, such as validity of a computation, not just for preimages). The defensible version: proxy slack is zero exactly where the goal is verifiable, and Goodhart pressure concentrates on the part of the goal that lies across the oracle boundary.</li>
+</ol>
+<p>§5 proposes a replacement: a definition modelled on cryptographic advantage, and seven principles (GA1–GA7), each with a status. Nothing in the dov-papers has been edited. §6 lists the edits these findings would imply, for Sam to approve or not.</p>
+<hr />
+<h2 id="where-the-principle-lives">1. Where the principle lives</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it says</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>Combination Proofs</em> §1, §3, §4, §7.4</td>
+<td>Definition: a mechanism is Goodhart-asymptotic when “the cost of evading it grows without bound in the resource we control.” Prop 3.1: under approximate independence, fake-cost of a K-way conjunction ≈ ∏ C(πᵢ). Fake-cost “open-ended in K.” Publicity-positive security. Conj 7.4 (universality). Strong reading in §4: “gaming the proxy achieves the goal.”</td>
+<td>v0.7, Prop 3.1 still informal</td>
+</tr>
+<tr class="even">
+<td><em>Proof of Coherence</em> §1.2</td>
+<td>Four claims: multiplicative not additive; “capability-asymptotic: cost grows without bound in the capability gap”; structurally decoupling; falsifiable.</td>
+<td>v0.5</td>
+</tr>
+<tr class="odd">
+<td><em>Key and Census</em> §I</td>
+<td>A second, narrower definition: the limit of mechanisms with proxy slack σ = sup|m − q| → 0. Claims every such sequence ends in a preimage check (the Key).</td>
+<td>v0.1</td>
+</tr>
+<tr class="even">
+<td><em>Gluing the Gates</em> §6</td>
+<td>Prop 6.1: without compositionality, security is the <em>minimum</em> over levels, not the product. Goodhart’s four modes across levels.</td>
+<td>v0.3</td>
+</tr>
+<tr class="odd">
+<td><em>Sign and Work</em></td>
+<td>Trace gap τ = forging cost / earning cost. Soundness ⇔ τ ≥ 1. τ &gt; 1 is “the strong reading of Goodhart-asymptotic.”</td>
+<td>v0.4</td>
+</tr>
+<tr class="even">
+<td><em>Independent and Expensive</em>, <em>A World with Memory</em></td>
+<td>Budget law: the conjunction’s fake-cost is a sum, bounded by the pool. “Richness partitions the pool and nothing multiplies it.”</td>
+<td>v0.3 / v0.1</td>
+</tr>
+<tr class="odd">
+<td><em>The Multiplicity Freedom</em></td>
+<td>Sybil floor amplified by 1 + (K−1)ι, which is <em>linear</em> in K.</td>
+<td>v0.5</td>
+</tr>
+<tr class="even">
+<td><em>Where We Stand</em> §4</td>
+<td>Lists “the multiplication claim as a theorem” as deflated: “still Prop 3.1, informal.”</td>
+<td>7 Nov</td>
+</tr>
+</tbody>
+</table>
+<p>The concept therefore has <strong>two definitions</strong> (unbounded evasion cost, and σ → 0), and they are not equivalent. Its <strong>headline mechanism</strong> (multiplication) has been contradicted by three later papers in the same corpus, but the framework paper only lists it as “open.”</p>
+<hr />
+<h2 id="the-principle-as-stated-made-precise">2. The principle as stated, made precise</h2>
+<p>Read charitably, the corpus asserts:</p>
+<ul>
+<li><strong>G1 (Impossibility).</strong> Every mechanism whose reward depends on a participant’s output is gameable by a capable enough attacker.</li>
+<li><strong>G2 (Locus).</strong> Goodhart is a property of the substrate, not the proxy.</li>
+<li><strong>G3 (Definition A).</strong> M is Goodhart-asymptotic if the cost of evading it grows without bound in a resource the designer controls.</li>
+<li><strong>G4 (Multiplication).</strong> If reward is gated on K approximately independent, intrinsically verifiable projections, then fake-cost ≈ ∏ᵢ C(πᵢ).</li>
+<li><strong>G5 (Open-endedness).</strong> So security rises without limit as the mechanism learns more projections. Publishing a projection raises the attacker’s cost and leaves the honest participant’s cost unchanged.</li>
+<li><strong>G6 (Capability).</strong> Cost grows without bound in the capability gap between median participant and attacker.</li>
+<li><strong>G7 (Definition B, <em>Key and Census</em>).</strong> Goodhart-asymptotic means σ → 0. Every such sequence ends in a preimage check.</li>
+<li><strong>G8 (Strong reading).</strong> Ideally, the cheapest way to raise the score is to do the work.</li>
+<li><strong>G9 (Composition).</strong> Without gluing, nested security is the minimum over levels.</li>
+</ul>
+<hr />
+<h2 id="verdicts">3. Verdicts</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Verdict</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G1 Impossibility</td>
+<td><strong>Holds, with one exception</strong></td>
+<td>Skalse et al. 2022: over all stochastic policies, two reward functions are mutually unhackable only if one is constant. The exception is goals that are themselves verifiable (signature validity, state-transition validity), where the measure <em>is</em> the goal.</td>
+</tr>
+<tr class="even">
+<td>G2 Locus in the substrate</td>
+<td><strong>Misplaced</strong></td>
+<td>Goodhart belongs to the triple (goal, what the verifier can see, attacker class). The corpus itself found that “the substrate does the work the mechanism was credited with” only because anchors (external hardness) carried it.</td>
+</tr>
+<tr class="odd">
+<td>G3 Definition A</td>
+<td><strong>Malformed</strong></td>
+<td>No mechanism can make passing cost more than the honest route (§4.2). Only the forge/earn ratio can be unbounded, and the sentence never names an attacker class or what “evading” is compared to.</td>
+</tr>
+<tr class="even">
+<td>G4 Multiplication of costs</td>
+<td><strong>False as stated. True for probabilities under two conditions</strong></td>
+<td>Dimensional argument. Contradicted by <em>I&amp;E</em> Thm 3.4 and <em>AWwM</em> Cor 3.4 inside the corpus. Direct-product theorems give the correct form (§4.1, E1).</td>
+</tr>
+<tr class="odd">
+<td>G5 Open-ended in K / publicity-positive</td>
+<td><strong>False for one public substrate. Partly mis-framed</strong></td>
+<td>Pool ceiling (<em>I&amp;E</em> Cor 3.6, already amended in). Coverage (§4.4). The contrast with “secrecy-positive cryptography” is wrong: modern cryptography has followed Kerckhoffs’s principle since 1883, so its security already does not depend on secrecy of the design, only of keys.</td>
+</tr>
+<tr class="even">
+<td>G6 Capability-asymptotic</td>
+<td><strong>Incoherent as worded</strong></td>
+<td>Cost to an attacker falls with attacker capability. The defensible version is a margin that grows in the <em>designer’s</em> resource for a <em>fixed</em> attacker class (§5).</td>
+</tr>
+<tr class="odd">
+<td>G7 Definition B → the Key</td>
+<td><strong>Trivial or false</strong></td>
+<td>σ = 0 is reachable for any efficiently verifiable goal, not only preimages. “Up to encoding, an integer” holds for all digital evidence (§4.6).</td>
+</tr>
+<tr class="even">
+<td>G8 Strong reading</td>
+<td><strong>Sound, and has a literature</strong></td>
+<td>It is the implementability question of strategic classification: Kleinberg &amp; Raghavan 2019 characterise when an evaluation rule makes the desired effort a best response. Miller, Milli &amp; Hardt 2020 show that inducing improvement rather than gaming requires causal knowledge.</td>
+</tr>
+<tr class="odd">
+<td>G9 Min over levels</td>
+<td><strong>Holds (weakest-link)</strong>, with the baseline restated</td>
+<td>The comparison should be “jointly committed and additive” or “probability product,” not “product of costs.”</td>
+</tr>
+</tbody>
+</table>
+<p>Manheim &amp; Garrabrant’s four modes are reported correctly in <em>Combination Proofs</em> §1. One small inaccuracy: their causal mode is broader than “a common cause that intervention severs.” It covers any non-causal or indirect path from proxy to goal.</p>
+<hr />
+<h2 id="findings-in-detail">4. Findings in detail</h2>
+<h3 id="what-a-conjunction-actually-does-to-an-attacker-e1">4.1 What a conjunction actually does to an attacker (E1)</h3>
+<p>Let each of K checks be passed by a random attempt with probability p.</p>
+<ul>
+<li><strong>Decomposable attack.</strong> The attacker can search for each check’s witness separately and combine them. Expected cost ≈ K/p, which is <strong>additive</strong>. This is the regime of <em>I&amp;E</em> Theorem 3.4, and it is why <em>The Multiplicity Freedom</em>’s amplification is linear: 1 + (K−1)ι.</li>
+<li><strong>Joint, independent.</strong> One committed attempt must pass all K checks, and the events are independent given the attacker’s strategy. Expected cost = p^−K, which is <strong>multiplicative</strong>.</li>
+<li><strong>Joint, correlated.</strong> The checks share a latent factor. The multiplier collapses toward additive.</li>
+</ul>
+<p>E1, with p = 0.1 and 4,000 trials:</p>
+<table>
+<thead>
+<tr class="header">
+<th>K</th>
+<th>decomposable</th>
+<th>joint, independent</th>
+<th>joint, correlated (ρ = 0.7)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>9.9</td>
+<td>10.0</td>
+<td>9.9</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>19.7</td>
+<td>100.6</td>
+<td>21.2</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>40.2</td>
+<td>10,012</td>
+<td>45.3</td>
+</tr>
+</tbody>
+</table>
+<p>The formal home of the multiplicative case is the <strong>direct-product theorem</strong>: if each instance resists an attacker of a given size with probability ε, then K independent instances resist with probability about ε^K, with a polynomial loss in attacker size (Impagliazzo, Jaiswal &amp; Kabanets 2007, and the literature they cite). The same literature lists where it <strong>fails</strong>: multi-round interactive settings (parallel repetition does not decay at the naive rate; Raz 1998 proved exponential decay with a worse exponent), puzzles that are not verifiable, and settings where honest solvers also fail often.</p>
+<p>Consequences for the corpus. Proposition 3.1 should be restated as a probability statement, and its conditions should be <strong>commitment</strong> (one attempt, fixed before any check is revealed) and <strong>conditional independence of success events</strong>. The first condition is exactly the corpus’s own “commit-before-compare,” the one design choice that, in <em>One’s Own Anchor</em>, turned a free ride into a price. The second is what ι was trying to measure. The finding that ι depends on the attack (<em>Combination Proofs</em> §7.1) is expected: conditional independence is defined relative to the attacker’s strategy.</p>
+<h3 id="the-honest-route-bound-g3-g6">4.2 The honest-route bound (G3, G6)</h3>
+<p>Let w be what the honest work costs. Any attacker can do the honest work, so the cheapest way to pass costs at most w, <em>whatever the mechanism</em>. “Evasion cost growing without bound” can therefore only mean the forging cost f (the cheapest accepted trace <em>without</em> doing the work) growing relative to w. <em>Sign and Work</em>’s τ = f/w is the right object, and the corpus already has it.</p>
+<p>When can τ be unbounded? In cryptography it routinely is: signing costs microseconds, forging costs about 2^128 operations. The asymmetry comes from the honest party holding a secret. Where honest and attacker see the same public information, the corpus’s budget law says that what any set of checks can claim is capped by the pool of paid work, and <em>A World with Memory</em> restates the pool as conditional entropy. Both point the same way: <strong>unbounded asymmetry needs private information. Structural depth alone buys at most parity.</strong> This is argued, not proved in general. It is proved in the corpus’s set model and is consistent with how every working cryptographic primitive gets its gap. It is the most important correction, because it changes what the design target should be (§5, GA1).</p>
+<h3 id="conjunction-taxes-completeness-e2">4.3 Conjunction taxes completeness (E2)</h3>
+<p>A K-way gate multiplies honest pass rates too:</p>
+<table>
+<thead>
+<tr class="header">
+<th>per-check completeness c</th>
+<th>K = 4</th>
+<th>K = 8</th>
+<th>K = 16</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.99</td>
+<td>0.961</td>
+<td>0.923</td>
+<td>0.851</td>
+</tr>
+<tr class="even">
+<td>0.95</td>
+<td>0.815</td>
+<td>0.663</td>
+<td>0.440</td>
+</tr>
+<tr class="odd">
+<td>0.90</td>
+<td>0.656</td>
+<td>0.430</td>
+<td>0.185</td>
+</tr>
+</tbody>
+</table>
+<p>So the figure of merit is the <strong>gap</strong> c_K − Adv_K, not the attacker’s cost alone. A gate that drives Adv down by p^K while c^K falls nearly as fast has bought little. Direct-product theorems name this limit explicitly: they cannot amplify a gap if legitimate solvers fail often. The corpus never measures honest completeness under the gate. Its noisy-honest results (the residual gates in <em>One’s Own Anchor</em> and <em>A World with Memory</em>) are the place to start.</p>
+<h3 id="coverage-what-the-checks-do-not-see">4.4 Coverage: what the checks do not see</h3>
+<p>Holmström &amp; Milgrom (1991): when an agent splits effort across tasks and only some are measured, incentives on the measured tasks pull effort away from the unmeasured ones. Zhuang &amp; Hadfield-Menell (2020) prove the machine-learning analogue: under a resource constraint, optimising a proxy that refers to only some of the goal’s attributes can drive overall utility arbitrarily low. Adding checks therefore reduces Goodhart only within their span. A conjunction of K projections is Goodhart-asymptotic in K only if the span converges to the goal. The corpus’s richness ρ (a ceiling on how many independent checks a substrate admits) is a coverage ceiling under another name, and the pool law says the ceiling is low for one public substrate.</p>
+<h3 id="pressure-and-tails-decide-weak-vs-strong-goodhart-e3">4.5 Pressure and tails decide weak vs strong Goodhart (E3)</h3>
+<p>El-Mhamdi &amp; Hoang (2024) show that whether over-optimising a measure stops helping (weak) or actively hurts (strong) depends on the tail of the gap between measure and goal. Heavy-tailed gaps favour Goodhart. Gao, Schulman &amp; Hilton (2023) give the empirical curves for language-model reward models: gold reward against d = √KL rises, then falls, as d(α − βd) for best-of-n and d(α − β log d) for RL, with coefficients that scale smoothly with reward-model size.</p>
+<p>E3 picks the best of n candidates on proxy = goal + error and reports the winner’s mean true goal (400 repetitions):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>n</th>
+<th>light-tailed error, N(0,1)</th>
+<th>heavy-tailed error, Student t (df 1.5)</th>
+<th>oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>1.07</td>
+<td>0.60</td>
+<td>2.15</td>
+</tr>
+<tr class="even">
+<td>100</td>
+<td>1.81</td>
+<td>0.16</td>
+<td>3.03</td>
+</tr>
+<tr class="odd">
+<td>1,000</td>
+<td>2.32</td>
+<td>0.01</td>
+<td>3.72</td>
+</tr>
+<tr class="even">
+<td>10,000</td>
+<td>2.72</td>
+<td>0.003</td>
+<td>4.29</td>
+</tr>
+</tbody>
+</table>
+<p>The design lesson the corpus is missing is that <strong>optimisation pressure is a design variable</strong>. Mechanisms can bound it with capped or concave rewards, randomised thresholds, or a KL-style penalty. Whether this is safe depends on what is known about the error tail. Adversarial error is the worst case of a heavy tail, which is why the adversarial mode dominates in a blockchain setting.</p>
+<h3 id="slack-and-the-verification-boundary-g7">4.6 Slack and the verification boundary (G7)</h3>
+<p><em>Key and Census</em> is right that σ = 0 means the measurement is the quantity. It is wrong that the only such quantities are preimages and signatures. Any goal that is an efficiently checkable relation on protocol-visible data can be verified with zero slack: a valid state transition, a correct computation with a succinct proof, conservation on a ledger. These are proofs of a relation, not possession of an integer, except in the trivial sense that all bits are an integer. The defensible principle is narrower and more useful. <strong>Slack is zero exactly on the part of the goal that is verifiable from protocol state, and all Goodhart pressure lands on the rest</strong>: the part that refers to the outside world, where an oracle is needed. That is the oracle problem of paper 13 in the second anthology, reached from the incentive side.</p>
+<hr />
+<h2 id="proposed-formulation">5. Proposed formulation</h2>
+<p><strong>Setting.</strong> A family of mechanisms M_n is indexed by a resource the designer controls: number of jointly committed checks, security parameter, observation count, or sample size. The goal is a property q of participants’ actions. The honest work costs w_n, and the honest acceptance probability (completeness) is c_n. For an attacker class 𝒜 and budget B, the <strong>gaming advantage</strong> Adv_n(B) is the highest acceptance probability an attacker in 𝒜 achieves with cost ≤ B <em>without</em> producing q.</p>
+<p><strong>Definition (Goodhart-asymptotic).</strong> M_n is Goodhart-asymptotic against 𝒜 at budget scale B(n) if c_n stays bounded away from zero and Adv_n(B(n)) → 0 as n → ∞. Two grades:</p>
+<ul>
+<li><strong>Work grade.</strong> B(n) = λ·w_n for some λ &gt; 0, so faking at any fixed fraction of the honest cost fails in the limit. The best possible λ is 1 (parity, “forging is never cheaper than earning”), which is τ ≥ 1.</li>
+<li><strong>Key grade.</strong> B(n) is any polynomial in n while w_n stays polynomial, which is cryptographic security. The asymmetry is unbounded.</li>
+</ul>
+<p>The <strong>strong form</strong> adds incentive alignment: under the reward, the attacker’s best response is to produce q (Kleinberg–Raghavan implementability).</p>
+<p><strong>Principles.</strong></p>
+<ul>
+<li><strong>GA1 (Honest-route bound).</strong> Passing never costs more than w. <em>Correction, 14 Dec 2026 (see the paper</em> Measures That Hold <em>§4.2): this bound limits</em> exclusion <em>(keeping parties out), where a ratio above one needs asymmetric access such as a key. It does not limit</em> elicitation<em>: proof of work reaches near-zero advantage for “work was done” with symmetric access, up to luck. The sentence first written here (“key grade needs private information”) conflated the two.</em> <em>Status: elementary for the first half. Argued from the corpus’s budget law and cryptographic practice for the second.</em></li>
+<li><strong>GA2 (Conjunction multiplies probabilities, not costs).</strong> Advantage multiplies across K checks only when they are jointly committed and the success events are conditionally independent given the attacker’s strategy. Otherwise costs add, and correlation erodes the product. <em>Status: established (direct-product theorems with their known exceptions). E1.</em></li>
+<li><strong>GA3 (Completeness tax).</strong> Conjunction multiplies honest completeness too. Report c_n − Adv_n. <em>Status: established. E2.</em></li>
+<li><strong>GA4 (Coverage).</strong> Checks protect only the goal dimensions they span. Optimisation drains the rest. <em>Status: established (Holmström–Milgrom; Zhuang &amp; Hadfield-Menell).</em></li>
+<li><strong>GA5 (Pressure and tails).</strong> Goodhart is a function of optimisation pressure and of the tail of the proxy’s error. Bound the pressure where the tail is unknown or adversarial. <em>Status: established (El-Mhamdi &amp; Hoang; Gao et al.). E3.</em></li>
+<li><strong>GA6 (Verification boundary).</strong> Slack is zero exactly on the verifiable part of the goal. Goodhart lives across the oracle boundary. <em>Status: argued. Standard in verifiable computation.</em></li>
+<li><strong>GA7 (Composition).</strong> Without gluing, nested mechanisms are as strong as their weakest level. <em>Status: corpus result (Gluing the Gates Prop 6.1), consistent with weakest-link reasoning.</em></li>
+</ul>
+<p><strong>One-sentence version, for the anthology:</strong> <em>A mechanism cannot make cheating cost more than honest work unless the honest party knows something the cheat does not. Below that ceiling, adding checks shrinks the cheat’s odds only when the checks are committed together, independent given the cheat’s strategy, and cover the goal, and every check also costs the honest participant some chance of passing.</em></p>
+<hr />
+<h2 id="edits-this-implies-proposed-not-made">6. Edits this implies (proposed, not made)</h2>
+<ol type="1">
+<li><em>Combination Proofs</em> Prop 3.1: restate as advantage ≤ ∏ εᵢ under commitment and conditional independence, and note that the cost form is withdrawn per <em>I&amp;E</em> Thm 3.4. Replace the §1 definition with §5’s.</li>
+<li><em>Proof of Coherence</em> §1.2: withdraw “capability-asymptotic” and “multiplicative, not additive” in the cost form. Keep “falsifiable.”</li>
+<li><em>Combination Proofs</em> §4: drop the contrast with “secrecy-positive” cryptography (Kerckhoffs). Keep publicity-positivity as a claim about projections, already saturated by the v0.5 amendment.</li>
+<li><em>Key and Census</em> §I: replace “every sequence terminates in an integer” with GA6.</li>
+<li><em>Where We Stand</em> §4: move the multiplication claim from “deflated: still informal” to “corrected: probabilities, not costs.”</li>
+<li>Second anthology: GA1–GA7 fit the security papers (2, 4, 13, 15, 17) as a shared box, stated from first principles with the external references below and no first-anthology support.</li>
+</ol>
+<hr />
+<h2 id="references-all-checked-14-dec-2026">7. References (all checked 14 Dec 2026)</h2>
+<ol type="1">
+<li>C. A. E. Goodhart (1975). Problems of monetary management: the U.K. experience. <em>Papers in Monetary Economics</em>, Reserve Bank of Australia. Original: “any observed statistical regularity will tend to collapse once pressure is placed upon it for control purposes.”</li>
+<li>D. T. Campbell (1979). Assessing the impact of planned social change. <em>Evaluation and Program Planning</em> 2(1).</li>
+<li>M. Strathern (1997). ‘Improving ratings’: audit in the British university system. <em>European Review</em> 5(3). Source of the common phrasing “when a measure becomes a target…”</li>
+<li>D. Manheim and S. Garrabrant (2018). Categorizing variants of Goodhart’s law. arXiv:1803.04585.</li>
+<li>B. Holmström and P. Milgrom (1991). Multitask principal–agent analyses: incentive contracts, asset ownership, and job design. <em>Journal of Law, Economics, &amp; Organization</em> 7 (special issue).</li>
+<li>S. Zhuang and D. Hadfield-Menell (2020). Consequences of misaligned AI. <em>NeurIPS 2020</em>. arXiv:2102.03896.</li>
+<li>J. Skalse, N. Howe, D. Krasheninnikov and D. Krueger (2022). Defining and characterizing reward gaming. <em>NeurIPS 2022</em>. arXiv:2209.13085.</li>
+<li>L. Gao, J. Schulman and J. Hilton (2023). Scaling laws for reward model overoptimization. <em>ICML 2023</em>, PMLR 202. arXiv:2210.10760.</li>
+<li>E.-M. El-Mhamdi and L.-N. Hoang (2024). On Goodhart’s law, with an application to value alignment. arXiv:2410.09638.</li>
+<li>J. Kleinberg and M. Raghavan (2019). How do classifiers induce agents to invest effort strategically? <em>ACM EC 2019</em>. arXiv:1807.05307.</li>
+<li>J. Miller, S. Milli and M. Hardt (2020). Strategic classification is causal modeling in disguise. <em>ICML 2020</em>, PMLR 119.</li>
+<li>R. Impagliazzo, R. Jaiswal and V. Kabanets (2007). Chernoff-type direct product theorems. <em>CRYPTO 2007</em>.</li>
+<li>R. Raz (1998). A parallel repetition theorem. <em>SIAM Journal on Computing</em> 27(3).</li>
+<li>A. Kerckhoffs (1883). La cryptographie militaire. <em>Journal des sciences militaires</em> IX.</li>
+</ol>
+<p>Internal, cited for what they found and not as support: <em>Combination Proofs</em>, <em>Proof of Coherence</em>, <em>Key and Census</em>, <em>Sign and Work</em>, <em>Independent and Expensive</em>, <em>One’s Own Anchor</em>, <em>A World with Memory</em>, <em>The Multiplicity Freedom</em>, <em>Gluing the Gates</em>, <em>Where We Stand</em>.</p>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

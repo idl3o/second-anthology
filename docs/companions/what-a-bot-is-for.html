@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Bot Is For · The Second Anthology</title>
+<meta name="description" content="Measuring bot complexity by what the measures measure, and by what the bots measure">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#what-a-bot-is-for" id="toc-what-a-bot-is-for">What a Bot Is For</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art" id="toc-state-of-the-art">3. State of the art</a></li>
+<li><a href="#investigation" id="toc-investigation">4. Investigation</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#first-anthology-papers-named-in-this-paper" id="toc-first-anthology-papers-named-in-this-paper">First-anthology papers named in this paper</a></li>
+<li><a href="#appendix-a.-reproducing-the-numbers" id="toc-appendix-a.-reproducing-the-numbers">Appendix A. Reproducing the numbers</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#change-log" id="toc-change-log">Change log</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / G2 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="../code/bot-complexity/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/companions/what-a-bot-is-for.md">Markdown source</a></p>
+<article>
+<h1 id="what-a-bot-is-for">What a Bot Is For</h1>
+<p><em>Measuring bot complexity by what the measures measure, and by what the bots measure</em></p>
+<p>The Second Anthology · Companion paper G2 · v0.2 draft · 15 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Bots now make up about half of web traffic. On blockchains they run much of the arbitrage and front-running, farm airdrops at scale, and on unregulated exchanges fabricate a large share of reported volume. People call bots “simple” or “sophisticated” and back the label with whatever number is to hand: code size, how random the activity looks, a benchmark score, or a detector’s bot probability. This paper asks what each number measures. It groups the measures into five families: description, behaviour, sensing, capability and distinguishability from people. It then scores synthetic bots of known construction with all five. The families rank the bots differently. A bot’s usefulness tracks what it senses and acts on, including sensing it borrows from other agents. It does not track code length or behavioural randomness, and its gain over acting blind is bounded by the information it gathers. Detectors measure difference from people, so copying a person’s activity fools a detector only if the detector ignores the world, and matching a person’s response to the world requires sensing it. Usefulness leaks: if a bot earns Δ more per opportunity than a person, and its earnings are public, a test on mean earnings catches it with error falling exponentially in the number of opportunities observed. A bot hides only by being no more useful per account than a person, by earning off the record, or by changing identity. Identity cost therefore sets how much excess a bot can take, but as a rate that falls with cost, not as a wall, because a bot can lower its edge to last longer. Farms of person-like accounts show in what the accounts share, and that signal also grows with observation time.</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>People call bots “sophisticated” without saying what they measured. This paper builds simple bots on purpose and scores each one several ways, and the scores disagree. A bot that replays a real person’s activity looks human but does nothing useful. A tiny program that copies other traders’ orders a moment faster makes money while barely looking at the market. Whether a bot is useful depends on what it pays attention to and responds to. Detectors catch bots that act differently from people. A bot that is more useful than a person, in a way the public record shows, will be caught if someone watches long enough. To stay hidden it must be no more useful than a person, or keep switching accounts. So the price of a new account limits how much bots can take.</p>
+<hr />
+<h2 id="the-question">1. The question</h2>
+<p>In 2024, for the first time in a decade, automated traffic made up most of the requests on the web: 51 per cent by one security vendor’s count, with 37 per cent classed as malicious [30]. On public blockchains bots are part of how the system runs. Bots compete for decentralised-exchange arbitrage, liquidations and front-running [22, 23, 24], farm airdrops [27, 29], and on unregulated exchanges fabricate a large share of reported volume [26]. In the same years, systems built on large language models began to pass for people in conversation [12], and the image puzzles meant to keep bots out became puzzles that bots solve faster and more accurately than people do [11].</p>
+<p>The word that recurs is <em>sophistication</em>: simple bots and advanced bots, crude Sybils and sophisticated farms. It is rarely said what was measured. One study counts parameters, another the entropy of posting times, another a benchmark score, another a classifier’s output. These are different quantities, and nothing guarantees they agree.</p>
+<p>This paper asks:</p>
+<blockquote>
+<p><strong>When we say a bot is complex, what does each measure of that complexity actually measure, where do the measures disagree, and which of them still mean anything once bot builders optimise against them?</strong></p>
+</blockquote>
+<p>The question has a second half. A bot is itself a measuring instrument. It reads prices, a mempool (the public queue of transactions waiting to be included in a block), a timeline or a web page, and acts on what it reads. What a bot measures may be the best guide to what it can do. So the paper studies complexity in both senses: what our measures of bots measure, and what bots measure of the world.</p>
+<p>The line of research was proposed by the series’ commissioning editor (Sam, 15 December 2026), with a framing in three parts. A bot’s usefulness is often related to its complexity in the fullest sense. The interesting Sybil problem is distinguishing bot signal from noise. And “veracity goes asymptotic” when the attacker must brute-force or solve an asymmetric advantage that new identities are given freely. In this paper <strong>veracity</strong> means a detector’s reliability: one minus its error rate. <strong>Goes asymptotic</strong> means that it tends to one as the detector’s resource, here the number of observations, grows. The paper tests each part of the framing and reports the result in §6.</p>
+<hr />
+<h2 id="background">2. Background</h2>
+<h3 id="what-a-bot-is-for-this-paper">2.1 What a bot is, for this paper</h3>
+<p>A <strong>bot</strong> is a program that acts through an account without a person choosing each action. Formally it is a <strong>policy</strong>: a rule that maps what the bot has observed so far to its next action. The bot observes the world through a <strong>sensor</strong>, which may be rich (a full view of the mempool), narrow (one price feed) or empty (a timer that observes only a clock). An <strong>account</strong> is the identity through which the bot acts: an address, a username, a key. A <strong>person</strong> is the comparison class. Persons act through accounts too, and differ from bots in where their actions come from, not necessarily in what the actions look like.</p>
+<h3 id="five-families-of-measure">2.2 Five families of measure</h3>
+<ol type="1">
+<li><strong>Description (D).</strong> How much information does it take to specify the bot? The ideal is Kolmogorov complexity, the length of the shortest program that produces the object [4]. It cannot be computed, so practice uses compressed size, parameter counts or lines of code. Bennett’s logical depth refines it by asking how long the shortest program takes to run [5].</li>
+<li><strong>Behaviour (B).</strong> How much structure do the bot’s actions show to an observer who sees only the actions? Options include the entropy of the gaps between actions, the entropy rate of the action stream, statistical complexity [6] and predictive information [7]. The last two were built to separate structure from randomness: a coin-tossing process has maximal entropy and no structure.</li>
+<li><strong>Sensing (S).</strong> How much does the bot learn about the world it acts in? Ashby’s law of requisite variety says a regulator can remove from outcomes at most the variety it absorbs through its sensors [1]. Touchette and Lloyd made this exact: each bit a controller gathers about a system can reduce the system’s entropy by at most one bit beyond what open-loop control achieves [3]. Sensing can be measured as mutual information between world and action, or by intervention: change the world and see whether the bot’s action changes.</li>
+<li><strong>Capability (K).</strong> What does the bot achieve? This is the family of benchmarks and task scores. A recent example scores AI agents by the length of task, in human working time, that an agent completes half the time [20]. In markets, capability is profit.</li>
+<li><strong>Distinguishability (H).</strong> Can an observer tell the bot from a person? The Turing test [9], CAPTCHAs [10] and machine-learning bot detectors [13, 14] measure this.</li>
+</ol>
+<p>Description and behaviour are <strong>intrinsic</strong> measures: they are computed from the bot or its output alone. Sensing and capability are <strong>relational</strong>: they depend on the world the bot acts in. Distinguishability is relational in a different way: it depends on the people the bot is compared with.</p>
+<h3 id="detection-as-hypothesis-testing">2.3 Detection as hypothesis testing</h3>
+<p>A detector sees an account’s record and decides “bot” or “person”. If the record is drawn from distribution P_B when a bot drives the account and P_H when a person does, the detector’s best performance is set by how different the two distributions are.</p>
+<ul>
+<li><strong>Total variation distance</strong> TV(P_B, P_H) is the largest difference in probability the two distributions give to any event. For any detector, the true-positive rate minus the false-positive rate is at most TV.</li>
+<li>The <strong>Bhattacharyya coefficient</strong> BC(P_B, P_H) = Σ √(P_B(z) P_H(z)) is 1 for identical distributions and 0 for distributions that never overlap. For n independent observations it becomes BC^n. With equal prior odds, the error of the best test is at most ½ BC^n [35].</li>
+<li><strong>Mutual information</strong> I(X; Y) is the number of bits (or nats, with natural logarithms) that observing Y tells about X.</li>
+<li><strong>Hoeffding’s inequality</strong>: the mean of n independent values in [0, R] differs from its expectation by more than t with probability at most exp(−2nt²/R²) in each direction.</li>
+</ul>
+<p>The links used below are standard: TV ≤ √(1 − BC²), and Pinsker’s inequality TV ≤ √(D/2) for relative entropy D in nats [34].</p>
+<h3 id="terms-used-below">2.4 Terms used below</h3>
+<ul>
+<li><strong>Opportunity</strong>: a moment when acting pays, such as a price gap that the first trader to act can close.</li>
+<li><strong>Field</strong>: the other participants competing for opportunities.</li>
+<li><strong>Blind policy</strong>: one that ignores the world, such as acting on a timer.</li>
+<li><strong>Camouflage</strong>: activity added to make a bot’s record look like a person’s.</li>
+<li><strong>Farm</strong>: many accounts run by one operator.</li>
+<li><strong>Fixed detector</strong>: trained once on a set of known bots. <strong>Adaptive detector</strong>: retrained on the bots it now faces.</li>
+<li><strong>Asymmetric advantage</strong>: something an honest party has that an attacker cannot get at the same price, such as a secret key.</li>
+<li><strong>Slack</strong>: the gap between what a measure rewards and the goal it stands for.</li>
+</ul>
+<hr />
+<h2 id="state-of-the-art">3. State of the art</h2>
+<h3 id="intrinsic-complexity">3.1 Intrinsic complexity</h3>
+<p>Kolmogorov defined an object’s complexity as the length of its shortest description [4]. The definition is right in principle and impractical for bots: it cannot be computed, and it rates a random string as maximally complex. Bennett’s logical depth [5] and Gell-Mann and Lloyd’s effective complexity [8] address the second problem. Depth asks how much computation the shortest description needs. Effective complexity counts only the regularities, not the noise. Crutchfield and Young’s statistical complexity [6] measures the memory an optimal predictor of a process needs. Bialek, Nemenman and Tishby’s predictive information [7] measures how much the past tells about the future. All four agree that randomness is not complexity. A measure that rewards entropy will rate noise as sophisticated.</p>
+<h3 id="sensing-and-regulation">3.2 Sensing and regulation</h3>
+<p>Ashby’s law says that only variety in a regulator can absorb variety in the disturbances it faces [1]. Conant and Ashby argued that every good regulator of a system must be a model of it [2], a result whose proof is narrower than its title. Touchette and Lloyd gave the information-theoretic form: feedback control gains over open-loop control at most the information the controller acquires [3]. For bots the lesson is direct. A bot that does not sense the world can do no better than a blind policy, however long its code.</p>
+<h3 id="distinguishability-tests-and-detectors">3.3 Distinguishability: tests and detectors</h3>
+<p>Turing proposed judging machine intelligence by whether a judge can tell a machine from a person in conversation [9]. In a 2025 preprint reporting a pre-registered three-party test with five-minute conversations, GPT-4.5 prompted with a human persona was judged to be the human 73 per cent of the time, more often than the real humans it was paired with. ELIZA and GPT-4o were chosen 23 and 21 per cent of the time [12].</p>
+<p>CAPTCHAs turned Turing’s test around: a problem that people solve and machines cannot, used as a gate [10]. A 2023 study of 1,400 people solving 14,000 CAPTCHAs set human times and accuracies beside published bot attacks, and found bots ahead on accuracy and speed for every type it compared, with a tie on time for image-based reCAPTCHA. For distorted text, bots solved in under a second at 99.8 per cent accuracy against 9–15 seconds and 50–84 per cent for people [11]. The asymmetry the CAPTCHA relied on has gone.</p>
+<p>Detectors trained on account features are the main tool on social media. Chu et al. used the entropy of gaps between posts, among other features, to sort accounts into human, bot and “cyborg” [13]. Botometer combined more than a thousand features [14]. Three findings matter here.</p>
+<ul>
+<li><strong>The arms race.</strong> Cresci et al. found in 2017 that a new generation of social spambots passed Twitter’s own detection, human judges and the academic tools of the day [15]. Cresci’s ten-year review describes detection as a cycle in which each new detector is followed by bots that evade it [16]. Feng et al. showed in 2024 that text and profile edits guided by a large language model cut existing detectors’ performance by up to 29.6 per cent [19].</li>
+<li><strong>False positives.</strong> Rauchfleisch and Kaiser tracked Botometer scores for 4,134 accounts over three months. At a threshold of 0.76, with data resampled to a 15 per cent bot share and pooled across their datasets, 41 per cent of flagged accounts were human and 80 per cent of bots were missed. Scores drifted too: 7.4 per cent of German politicians crossed the threshold at least once [17].</li>
+<li><strong>What the benchmarks measure.</strong> Hays et al. showed that shallow decision trees on a handful of features reach near state-of-the-art accuracy on most public bot datasets, and that the datasets generalise poorly to each other. They traced high accuracy to how each dataset was collected and labelled, not to basic differences between bots and people [18].</li>
+</ul>
+<h3 id="capability">3.4 Capability</h3>
+<p>Hernández-Orallo surveys how to measure the abilities of machines, animals and people on one footing [21]. The most discussed recent measure for AI agents is Kwa et al.’s 50 per cent time horizon: the human working time of the tasks an agent completes half the time. It was about 50 minutes for the best model in early 2025 and had doubled roughly every seven months since 2019 [20]. Capability measures face Goodhart pressure of their own, because a benchmark that becomes a target is trained against. They have one property detectors lack: they score what the bot achieves, not what it looks like.</p>
+<h3 id="bots-in-web3">3.5 Bots in web3</h3>
+<p>Blockchain bots are well documented because their actions and payoffs are public.</p>
+<ul>
+<li><strong>Arbitrage and front-running.</strong> Daian et al. documented bots competing in priority-gas auctions for decentralised-exchange arbitrage [22]. Torres, Camino and State found almost 200,000 front-running attacks in more than 11 million Ethereum blocks, with 18.41 million dollars of profit [23]. Qin, Zhou and Gervais measured about 540.54 million dollars of extracted value over 32 months, shared among 11,289 addresses. They also gave an algorithm for a “generalised front-runner” that copies and replaces pending transactions without understanding the victim’s logic, and estimated that it would have earned 57,037 ether (about 35.37 million dollars) over the period [24].</li>
+<li><strong>Detection on chain.</strong> Niedermayer, Saggese and Haslhofer built a taxonomy of financial bots on Ethereum (7 categories, 24 subcategories) and a labelled set of 137 bot and 133 human addresses. A random forest separated them with 83 per cent accuracy [25].</li>
+<li><strong>Wash trading.</strong> Cong et al. found that wash trades averaged more than 70 per cent of reported volume on unregulated exchanges. They detected it through statistical regularities that genuine trading shows and fabricated trading lacks: first-digit distributions, round trade sizes and tail shapes [26].</li>
+<li><strong>Airdrop farming.</strong> Messias, Yaish and Livshits studied nine large airdrops and found that in some cases up to 66 per cent of tokens were sold quickly, often in the recipient’s first transaction after claiming. They attribute this mainly to farmers who optimise for eligibility [27]. For Hop Protocol’s airdrop, the Hop team flagged 10,253 of 43,058 eligible addresses, partly by removing addresses linked in its transfer graph. Liu and Zhu proposed a research method combining behaviour similarity with funding-graph patterns, using Hop as a case [28]. Luo et al. analysed the reported attacker groups for Hop (150 groups, 3,551 addresses) and LayerZero (198 groups, 7,681 addresses). In Hop, 104 of 150 groups would have had positive expected profit, mostly under 200 dollars per address [29].</li>
+</ul>
+<h3 id="measures-under-pressure">3.6 Measures under pressure</h3>
+<p>Strategic classification studies classifiers whose subjects change their features to be classified favourably [31]. Manheim and Garrabrant sort the ways a measure fails under pressure into four kinds [36]. The companion paper G1 (<em>Measures That Hold</em>) applies this to blockchain mechanisms. It finds that without an asymmetric advantage a mechanism cannot make cheating cost more than the honest route, and that a goal which can be checked directly can be measured with zero slack while a proxy cannot. Douceur showed that without a logically central authority, Sybil attacks (one party presenting many identities) remain possible except under unrealistic assumptions about resource parity and coordination among participants [33]. Adler et al. propose personhood credentials, which bind accounts to verified people instead of trying to spot bots [32].</p>
+<h3 id="what-is-missing">3.7 What is missing</h3>
+<p>Each literature has its measure, and none compares it with the others on the same bots. Complexity theory warns that entropy is not structure but does not discuss detection. Detection research reports accuracy against labels, and Hays et al. showed that the labels decide much of it. Cybernetics bounds what sensing buys but is rarely applied to bots. Web3 measurement documents what bots earn but not how earnings relate to what bots look like. No source asks the question that links them: <em>when is a bot’s usefulness visible to a detector, and what does it cost the bot to hide it?</em></p>
+<hr />
+<h2 id="investigation">4. Investigation</h2>
+<p>This section builds synthetic bots whose construction is known, scores each with all five families, and proves four propositions about what the scores can and cannot show. The simulations do not reproduce any real platform. They are controlled experiments: because each bot’s construction is known, a measure’s verdict can be checked against the truth.</p>
+<h3 id="the-model">4.1 The model</h3>
+<p>The world runs for six hours (21,600 seconds) per account. <strong>Opportunities</strong> open at random times (Poisson; one per 120 seconds in the normal world, one per 1,200 in a calm world, one per 30 in a volatile one). Each is worth 1. A crowd of other traders, the <strong>field</strong>, submits a trade for an open opportunity after an exponential delay with mean 12 seconds. A field trade is visible as pending from 2 seconds before it lands, or from the opening if that is later, as in a public mempool. An opportunity not taken within 30 seconds expires. <strong>Capture rule:</strong> an account captures an opportunity if it makes <em>any</em> action after the opening and before both the field’s trade and expiry. One action can capture several overlapping opportunities. Every action costs a fee of 0.05.</p>
+<p>A synthetic <strong>person</strong> acts in two ways. Background activity follows a renewal process with lognormal gaps (median 400 seconds, log-sd 1.3). For each opportunity, the person notices it with probability 0.3 and, if so, acts after a lognormal delay (median 6 seconds, log-sd 0.5). These parameters are plausible assumptions, not estimates from data.</p>
+<p>Seven bots span the families:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bot</th>
+<th>Senses</th>
+<th>Construction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>timer</td>
+<td>nothing</td>
+<td>acts every 60 s</td>
+</tr>
+<tr class="even">
+<td>random clicker</td>
+<td>nothing</td>
+<td>acts at Poisson times, mean gap 60 s</td>
+</tr>
+<tr class="odd">
+<td>replay</td>
+<td>nothing</td>
+<td>replays a person’s recorded activity from another day</td>
+</tr>
+<tr class="even">
+<td>reactive, fast</td>
+<td>opportunities</td>
+<td>acts 0.3 s after every opening</td>
+</tr>
+<tr class="odd">
+<td>reactive, mimic</td>
+<td>opportunities</td>
+<td>acts on every opportunity with the person’s delay distribution, plus person-like background activity</td>
+</tr>
+<tr class="even">
+<td>copier</td>
+<td>the field’s pending trades</td>
+<td>sends a copy of each pending field trade 0.5 s after it appears, so the copy lands first</td>
+</tr>
+<tr class="odd">
+<td>copier with camouflage</td>
+<td>the field’s pending trades</td>
+<td>as above, plus person-like background activity</td>
+</tr>
+</tbody>
+</table>
+<p>The copier is a toy version of Qin et al.’s generalised front-runner [24]. It never looks at an opportunity. It watches for someone else’s trade and copies it.</p>
+<p>The measures (exact code in Appendix A):</p>
+<ul>
+<li><strong>D</strong>: compressed size in bytes of the bot’s program text with comments removed, plus its parameters and any stored data. The program text is the whole function for the bot’s construction, so it includes branches a given bot does not use, such as camouflage code in the fast reactor. D therefore measures the construction more than the individual bot.</li>
+<li><strong>B gaps</strong>: entropy in bits of the gaps between actions, in 24 logarithmic bins from 0.1 s to 10⁵ s. <strong>B rate</strong>: entropy rate of the action stream in 1-second bins, estimated as H(8-second blocks) − H(7-second blocks), in bits per second.</li>
+<li><strong>S_mi</strong>: mutual information, in millibits per second, between “an opportunity opened within the last 30 s” and “the account acted in this 1-second bin”. <strong>S_int</strong> (interventional sensitivity): rerun the same bot, with the same random streams for everything that does not depend on opportunities, in the same world with the opportunities removed. S_int is the drop in the probability of acting within 30 seconds of an opportunity’s opening time.</li>
+<li><strong>K</strong>: opportunities captured, minus fees, per opportunity.</li>
+<li><strong>H</strong>: bot probability from a logistic detector on six features a platform can see: the log mean, coefficient of variation and entropy of gaps; the share of opportunities followed by an action within 30 s; the log median reaction delay (30 s if none); and the share of actions within 2 s of an opening. The fixed detector is trained on 150 persons against about 156 accounts of six naive bots: timers at 60 s and 300 s, random clickers at mean gaps of 60 s and 600 s, a reactor at 0.3 s, and a reactor at 1 s with random false alarms.</li>
+</ul>
+<h3 id="the-measures-come-apart">4.2 The measures come apart</h3>
+<p><strong>E1.</strong> Table 1 gives the mean of 20 accounts per agent in the normal world. Standard errors are small for every entry except the B gaps column, where differences below about 0.05 bits are within noise.</p>
+<p><em>Table 1. Five families of measure on a person and seven bots (normal world).</em></p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Agent</th>
+<th>D (bytes)</th>
+<th>B gaps (bits)</th>
+<th>B rate (bits/s)</th>
+<th>S_mi (mbit/s)</th>
+<th>S_int</th>
+<th>K</th>
+<th>H</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>person</td>
+<td>207</td>
+<td>3.01</td>
+<td>0.034</td>
+<td>3.3</td>
+<td>0.33</td>
+<td>0.174</td>
+<td>0.14</td>
+</tr>
+<tr class="even">
+<td>timer</td>
+<td>95</td>
+<td>0.00</td>
+<td>0.119</td>
+<td>0.0</td>
+<td>0.00</td>
+<td>0.080</td>
+<td>0.99</td>
+</tr>
+<tr class="odd">
+<td>random clicker</td>
+<td>116</td>
+<td>3.05</td>
+<td>0.122</td>
+<td>0.0</td>
+<td>0.00</td>
+<td>0.067</td>
+<td>0.79</td>
+</tr>
+<tr class="even">
+<td>replay</td>
+<td>380</td>
+<td>2.97</td>
+<td>0.034</td>
+<td>0.0</td>
+<td>0.00</td>
+<td>0.018</td>
+<td>0.63</td>
+</tr>
+<tr class="odd">
+<td>reactive, fast</td>
+<td>354</td>
+<td>3.00</td>
+<td>0.068</td>
+<td>17.8</td>
+<td>1.00</td>
+<td>0.926</td>
+<td>0.92</td>
+</tr>
+<tr class="even">
+<td>reactive, mimic</td>
+<td>375</td>
+<td>3.02</td>
+<td>0.076</td>
+<td>14.4</td>
+<td>0.97</td>
+<td>0.541</td>
+<td>0.02</td>
+</tr>
+<tr class="odd">
+<td>copier</td>
+<td>295</td>
+<td>3.02</td>
+<td>0.063</td>
+<td>16.2</td>
+<td>0.93</td>
+<td>0.847</td>
+<td>0.23</td>
+</tr>
+<tr class="even">
+<td>copier + camouflage</td>
+<td>303</td>
+<td>3.03</td>
+<td>0.071</td>
+<td>13.0</td>
+<td>0.90</td>
+<td>0.843</td>
+<td>0.19</td>
+</tr>
+</tbody>
+</table>
+<p>Each family crowns a different bot. Replay has the longest description, because it stores a person’s whole day, and it is the least capable bot. The random clicker has the highest entropy rate and senses nothing. The timer looks most like a bot to the detector. The mimic is the hardest bot to detect and earns three times what a person earns. The copier earns almost five times what a person earns, has a shorter program than either reactive bot, and the detector scores it close to a person.</p>
+<p><strong>Observation 1 (the families rank bots differently).</strong> For each of the ten pairs of families, some pair of bots in Table 1 is ordered one way by one family and the opposite way by the other. D and B: replay against random clicker, on B rate. D and S, and D and K: replay against copier. D and H: timer against mimic. B and S: random clicker against fast reactor, on B rate. B and K: random clicker against copier, on B rate. B and H: random clicker against fast reactor, on B rate. S and K: mimic against copier, on S_int. S and H: timer against fast reactor. K and H: timer against mimic. <em>(Status: measured.)</em></p>
+<p>So no family is an increasing function of another on these bots. “Sophistication” names a family, not a quantity. A claim that bots are becoming more sophisticated is empty until it says which measure rose.</p>
+<p>Two more points from E1:</p>
+<ul>
+<li><strong>Behaviour borrows from the world.</strong> The fast reactor’s entropy rate is 0.009 bits per second in the calm world and 0.206 in the volatile one, a 23-fold change with the bot unchanged. A reactive bot’s output inherits the structure of what it reacts to. The behavioural complexity of a sensing bot measures its world as much as the bot. <em>(Status: measured.)</em></li>
+<li><strong>Detection depends on the world too.</strong> The same fast reactor scores 0.30 on the fixed detector in the calm world and 0.99 in the volatile one, because with few opportunities there are few fast reactions to see. <em>(Status: measured.)</em></li>
+</ul>
+<h3 id="usefulness-tracks-what-a-bot-senses">4.3 Usefulness tracks what a bot senses</h3>
+<p><strong>E2.</strong> A zoo of 300 bots was drawn at random from the five constructions, with random parameters: delays from 0.1 to about 30 seconds, reliability from 5 to 100 per cent, false-alarm rates, camouflage, and timer periods and click rates over three orders of magnitude. Table 2 gives rank correlations with capability.</p>
+<p><em>Table 2. Spearman correlation with capability K, 300 random bots.</em></p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>D</th>
+<th>B gaps</th>
+<th>B rate</th>
+<th>S_mi</th>
+<th>S_int</th>
+<th>H</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>all 300 bots</td>
+<td>0.47</td>
+<td>0.40</td>
+<td>0.20</td>
+<td>0.81</td>
+<td>0.83</td>
+<td>−0.35</td>
+</tr>
+<tr class="even">
+<td>within the 145 reactive bots</td>
+<td>−0.11</td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.76</td>
+<td>−0.01</td>
+</tr>
+<tr class="odd">
+<td>within the 42 copiers</td>
+<td>−0.14</td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.76</td>
+<td>0.69</td>
+</tr>
+</tbody>
+</table>
+<p>Both sensing measures track capability closely, across the zoo and within each construction. Description tracks capability across the zoo only because the constructions that sense have longer programs than timers and clickers. Within a construction it is unrelated or slightly negative. Across the zoo, more capable bots get <em>lower</em> bot scores from the fixed detector (−0.35): they are harder for it to spot, because it was trained on bots that were fast or blind. Within the copiers the sign reverses (0.69): faster copiers react more like the fast bots in its training set. <em>(Status: measured.)</em></p>
+<p>One caution. In this world capability requires acting soon after an opening, and S_int measures exactly that, so part of the correlation is built into the task. The correlation illustrates the next proposition, which does not depend on the simulation.</p>
+<p><strong>Proposition 2 (sensing bounds the gain over blind play).</strong> Consider one decision. The bot chooses an action a, the payoff u(a, X) lies in [0, R] and depends only on the action and the relevant state X of the world, and the bot observes Y before choosing. Then the best expected payoff using Y exceeds the best blind expected payoff by at most R·√(I(X; Y)/2), with I in nats. The same holds with Y replaced by the bot’s action A, giving R·√(I(X; A)/2), which is smaller or equal.</p>
+<p><em>Proof.</em> For any action a and observation y, E[u(a, X) | y] − E[u(a, X)] ≤ R·TV(P_{X|y}, P_X). Taking the best action for each y and averaging, the gain over the best blind action is at most R·E_y TV(P_{X|y}, P_X). By Pinsker’s inequality TV ≤ √(D/2), and by Jensen’s inequality E_y √(D(P_{X|y} ‖ P_X)/2) ≤ √(E_y D/2) = √(I(X; Y)/2). The policy’s payoff depends on Y only through A, so the same argument conditioned on A applies, and I(X; A) ≤ I(X; Y) by data processing. ∎ <em>(Status: derived from standard inequalities [34]; a payoff version of Touchette and Lloyd’s bound [3].)</em></p>
+<p>S_mi in the simulation is a per-second analogue of I(X; A), not the exact quantity in the proposition. The bound is loose, and it gives the direction. A bot that gathers no information about its task can be no more useful than a blind policy, and how much more useful it can be is limited by what it learns. This is the sense in which a bot’s usefulness is tied to its complexity <em>in the fullest sense</em>: the relevant complexity is relational, the task-relevant variety the bot absorbs from the world and turns into action. That is Ashby’s requisite variety applied to a bot.</p>
+<p><strong>What a bot borrows counts.</strong> The copier does not observe opportunities. It observes the field’s pending trades, which carry the field’s sensing of opportunities. Its interventional sensitivity to opportunities is 0.93, close to the fast reactor’s 1.00, because removing opportunities removes the trades it copies. Its program is shorter than either reactive bot’s. Qin et al.’s generalised front-runner is the real case: a bot that understands nothing of its victims’ strategies and was estimated to earn tens of millions of dollars by reading their transactions [24]. An intrinsic measure rates such a bot as simple. A relational measure rates it as what it is, a bot that lives on other agents’ sensing. <em>(Status: measured; the real case established.)</em></p>
+<p>Blind play can still earn. Proposition 2 bounds the gain over the best blind policy, not the blind policy’s own payoff. In the volatile world the timer earns 0.161 per opportunity, because when opportunities are dense, acting often pays without looking: this is Touchette and Lloyd’s open-loop baseline [3]. In the calm world the same timer loses 0.991 per opportunity in fees. <em>(Status: measured.)</em></p>
+<h3 id="detectors-measure-difference-from-people">4.4 Detectors measure difference from people</h3>
+<p>A detector is a classifier between P_B and P_H, and its verdict depends on the bot only through the distribution of what it sees.</p>
+<p><strong>Proposition 3 (what a detector can see).</strong> (a) For any detector, the true-positive rate minus the false-positive rate is at most TV(P_B, P_H) on the features it observes. A bot whose observed record has the same distribution as a person’s cannot be told from a person by that record, whatever its D, S or K. (b) Define a record’s <strong>lift</strong> as P(an action within 30 s after an opening) − P(an action within 30 s after a random time), both computed from the observed record. If a bot’s actions are independent of the opportunity process, its lift is zero. A detector that observes actions together with opportunities can therefore tell such a bot from any person whose lift is positive, however closely the bot copies the person’s activity pattern. A bot that matches a positive lift must act in a way that depends on the opportunities, so it must sense them, directly or through other agents.</p>
+<p><em>Proof.</em> (a) follows from the definition of total variation. (b) If actions are independent of opening times, the conditional probability of acting in a window after an opening equals the unconditional probability for a window of the same length, so the lift is zero. A person with positive lift and a bot with zero lift differ in the expected value of an observable statistic, so the distributions of their records differ and, by (a), some detector separates them better than chance, with separation growing in the number of openings observed. Matching a positive lift requires dependence between actions and openings, which is sensing. ∎ <em>(Status: derived.)</em></p>
+<p>Replay shows the point. Its gaps match a person’s almost exactly (2.97 bits against 3.01; entropy rate 0.034 against 0.034). But it reacted to a different day’s opportunities, so its lift is near zero, and the fixed detector gives it 0.63 against a person’s 0.14. Copying what a person <em>looks like</em> is cheap. Copying what a person <em>does in response to the world</em> requires sensing the world. A person’s responsiveness to their own world comes free. A bot must buy it, by sensing the same world or by hiring a person. <em>(Status: measured.)</em></p>
+<p>Proposition 3(a) also explains Hays et al.’s finding [18]. If labelled bot datasets were collected in ways that make P_B and P_H differ on a few cheap features, a shallow tree on those features reaches high accuracy. That accuracy measures the gap between the datasets, not a property of bots in general.</p>
+<h3 id="usefulness-leaks">4.5 Usefulness leaks</h3>
+<p>The mimic in Table 1 is the most useful bot the fixed detector misses. It matches a person’s reaction delay and adds a person’s background activity, and the fixed detector gives it 0.02. It also reacts to <em>every</em> opportunity, where a person reacts to three in ten. That reliability is where its extra earnings come from, and the record shows it. The fixed detector does see the reaction share, but its training bots were timers and clickers that rarely reacted, so it learned that a high reaction share means a person. It saw the right channel and learned the wrong sign.</p>
+<p><strong>E3.</strong> A camouflaged reactive bot was slowed step by step from 0.3 to 9 seconds, at reliability 1 (reacts to every opportunity) and 0.3 (as often as a person). For each setting, the fixed detector was applied at a threshold giving 1 per cent false positives on persons. An adaptive detector was retrained on 30 accounts of that bot against 30 persons and tested on 30 more of each, averaged over five random splits.</p>
+<p><em>Table 3. Capability against detectability (60 accounts per setting; a person’s K is 0.185 in this run, against 0.174 in Table 1, from different random worlds).</em></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Delay (s)</th>
+<th>K, reliability 1</th>
+<th>Fixed detector catches</th>
+<th>Adaptive AUC</th>
+<th>K, reliability 0.3</th>
+<th>Fixed detector catches</th>
+<th>Adaptive AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.3</td>
+<td>0.913</td>
+<td>100%</td>
+<td>1.00</td>
+<td>0.303</td>
+<td>100%</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.854</td>
+<td>100%</td>
+<td>1.00</td>
+<td>0.285</td>
+<td>100%</td>
+<td>1.00</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>0.778</td>
+<td>45%</td>
+<td>1.00</td>
+<td>0.264</td>
+<td>98%</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>0.706</td>
+<td>0%</td>
+<td>1.00</td>
+<td>0.241</td>
+<td>27%</td>
+<td>1.00</td>
+</tr>
+<tr class="odd">
+<td>4.5</td>
+<td>0.616</td>
+<td>0%</td>
+<td>1.00</td>
+<td>0.214</td>
+<td>0%</td>
+<td>0.98</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>0.541</td>
+<td>0%</td>
+<td>1.00</td>
+<td>0.189</td>
+<td>2%</td>
+<td>0.51</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>0.425</td>
+<td>0%</td>
+<td>1.00</td>
+<td>0.150</td>
+<td>5%</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>At reliability 1, the fixed detector misses every bot with a delay of 3 seconds or more, including one that earns 3.8 times what a person earns. The adaptive detector catches every bot that differs from a person, including bots slower than people. The one setting it cannot catch (reliability 0.3, delay 6 s) is an exact copy of the person, and it earns what a person earns: 0.189 against 0.185. Catch rates of a few per cent rest on 60 accounts and are noisy. <em>(Status: measured.)</em></p>
+<p>The proposition behind the pattern:</p>
+<p><strong>Proposition 4 (usefulness leaks).</strong> Let each opportunity give an account a payoff in [0, R] that can be computed from the public record, with payoffs independent across opportunities. Let a person’s expected payoff per opportunity be μ_H, and a bot’s μ_H + Δ with Δ &gt; 0. (a) The test “flag the account if its mean payoff over n opportunities exceeds μ_H + Δ/2” needs to know only μ_H. Its false-positive rate and its miss rate are each at most exp(−nΔ²/(2R²)). (b) On one opportunity’s record, TV(P_B, P_H) ≥ Δ/R and BC(P_B, P_H) ≤ √(1 − Δ²/R²). With n opportunities and equal priors, the best test’s error is at most ½ BC^n ≤ ½ (1 − Δ²/R²)^{n/2}.</p>
+<p><em>Proof.</em> (a) Apply Hoeffding’s inequality with t = Δ/2 to the person’s mean and to the bot’s. (b) The payoff is a function of the record with values in [0, R], so |E_B u − E_H u| ≤ R·TV, which gives TV ≥ Δ/R. The inequality TV ≤ √(1 − BC²) gives the bound on BC, BC multiplies over independent records, and the best test’s error is at most ½ BC^n [35]. ∎ <em>(Status: derived.)</em></p>
+<p>On a blockchain the payoff condition usually holds, because captures, transfers and fees are public. The proposition then says that <strong>a bot that is more useful than a person per account, in a way the record shows, cannot stay hidden from a detector that watches long enough and looks at the right channel.</strong> Part (a) is the practical version, because a platform can estimate μ_H from people without knowing anything about the bots. This is the precise form of “veracity goes asymptotic”: the detector’s resource is observations, and its reliability tends to one as they grow, unless the bot gives up its edge.</p>
+<p><strong>E4.</strong> Proposition 4 uses only the payoff, so it guarantees a minimum of detectability. A detector that sees the full record (whether the account reacted, and how fast) does better. E4 uses a stylised per-opportunity version of the model, with reactions only, no background activity and no fees, and computes the error of the optimal likelihood-ratio test on the full record, with 4,000 simulated accounts per side. Payoffs are gross of fees, so R = 1.</p>
+<p><em>Table 4. Error of the best detector against the number of opportunities observed.</em></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bot</th>
+<th>Value per opportunity (person 0.177)</th>
+<th>Full-record BC</th>
+<th>n = 1</th>
+<th>10</th>
+<th>50</th>
+<th>200</th>
+<th>Full-record bound ½BC^n at 200</th>
+<th>Payoff-only bound (a) at 200</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>reacts always, 3 s</td>
+<td>0.761</td>
+<td>0.431</td>
+<td>0.110</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr class="even">
+<td>reacts 30%, 4.5 s</td>
+<td>0.201</td>
+<td>0.988</td>
+<td>0.463</td>
+<td>0.321</td>
+<td>0.143</td>
+<td>0.013</td>
+<td>0.043</td>
+<td>0.946</td>
+</tr>
+<tr class="odd">
+<td>reacts 40%, 6 s</td>
+<td>0.236</td>
+<td>0.995</td>
+<td>0.451</td>
+<td>0.363</td>
+<td>0.224</td>
+<td>0.070</td>
+<td>0.165</td>
+<td>0.711</td>
+</tr>
+<tr class="even">
+<td>exact copy of person</td>
+<td>0.177</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.500</td>
+<td>0.500</td>
+<td>0.500</td>
+<td>0.500</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>A bot with an edge of 0.024 per opportunity (0.201 against 0.177) is caught with 1.3 per cent error after 200 opportunities, about seven hours at the normal rate. A bot with a large edge is caught almost at once. The exact copy is never caught, and has no edge. The payoff-only bound is far weaker than the full-record test for small edges: it needs thousands of opportunities where the full record needs hundreds. <em>(Status: measured.)</em></p>
+<p><strong>Three ways out.</strong> Each assumption of Proposition 4 is a way for a bot to stay hidden.</p>
+<ol type="1">
+<li><strong>No edge per account (Δ → 0).</strong> The bot is no more useful than a person through any one account. It can then be useful only through numbers: a farm (§4.7).</li>
+<li><strong>An edge the record does not show.</strong> The payoff arrives where the detector cannot see it: off-chain, through influence on other people, or in a later account. Influence operations on social media are mostly of this kind, which helps explain why detection there is harder than on chain. <em>(Judgement.)</em></li>
+<li><strong>Few observations per identity (small n).</strong> The bot changes identity before evidence builds up (§4.6).</li>
+</ol>
+<p>A partial fourth way out is a detector watching the wrong channel, or learning the wrong sign, as the fixed detector did. That is the arms race of §3.3. Proposition 4 says the race is not symmetric. Camouflage on channels unrelated to usefulness is cheap (the mimic’s background activity costs it nothing), but camouflage on the channel that carries the usefulness costs the usefulness itself.</p>
+<h3 id="fresh-identities-reset-the-evidence">4.6 Fresh identities reset the evidence</h3>
+<p>Proposition 4 makes the detector’s error depend on n, the number of observations of one identity. A new identity starts at n = 0. This is Sam’s “asymmetric advantage given freely to new identities” in detection terms: each new account gets the benefit of the doubt. If identities are free, a bot can always leave before it is caught.</p>
+<p><strong>Proposition 5 (identity cost limits the rate of excess, not its existence).</strong> Use the test of Proposition 4(a) with target error ε, so an identity with edge Δ is flagged after about n<em>(Δ) = C/Δ² opportunities, where C = 2R² ln(1/ε). Suppose a bot can choose its edge Δ, abandons each identity when flagged, and pays c for each new identity. Measured against running one person-like account, its excess per opportunity is about Δ − c/n</em>(Δ) = Δ − cΔ²/C. This is positive for any Δ &lt; C/c and is largest at Δ = C/(2c), where it equals C/(4c).</p>
+<p><em>Proof.</em> Each identity yields edge Δ for n* opportunities and costs c, so the excess per opportunity is Δ − c/n<em>. Substituting n</em> = C/Δ² and maximising the quadratic in Δ gives the stated optimum. ∎ <em>(Status: derived. Assumes independent observations, a detector using only the person’s mean, and equal treatment of false positives and misses. A detector using the full record catches each edge sooner, which lowers C. With a low base rate of bots the detector needs a lower ε, which raises C logarithmically.)</em></p>
+<p>Two things follow. First, identity cost is not a wall. A bot facing a high identity price lowers its edge, lasts longer per identity, and keeps an excess that falls as 1/c. Raising identity costs tenfold cuts the best rate of excess tenfold, but does not remove it. A parallel synthesis in this project reached the same result by simulation, with c times the bot’s profit staying roughly constant as c ran from 10 to 1,000. Second, for fixed bots the numbers are small. With the full-record test of E4 at ε = 1 per cent, the slightly faster bot (BC = 0.988, Δ = 0.024) is flagged within about 320 opportunities and gains about 7.5 opportunity-values over a person in that time. The fast, reliable bot (BC = 0.431, Δ = 0.585 before fees) is flagged within about 5 and gains about 2.7. Unless they adjust their edge, both stop gaining from rotation once an identity costs more than about eight opportunity-values. <em>(Status: derived; the example computed from E4.)</em></p>
+<p>This is where the bot problem and the Sybil problem meet. Detection is asymptotic in observations <em>per identity</em>, so it protects only as far as identities are not free. The companion review of paper 4 (<em>One Person, One Key?</em>, the series paper on Sybil resistance) reaches the matching conclusion from the other side: the cost of a fake identity is capped by the price at which real people rent out their own. <em>(Status: synthesis.)</em></p>
+<h3 id="a-farms-signal-is-in-what-its-accounts-share">4.7 A farm’s signal is in what its accounts share</h3>
+<p>A farmer who cannot make one account more useful than a person can run many accounts, each no better than a person. Each account then passes Proposition 3(a), and the farm’s usefulness comes through numbers. This is the airdrop case: eligibility criteria are measures, and farmers meet them in bulk [27, 29].</p>
+<p>The signal is no longer in any one account. It is in what the accounts share: one script looping over them, one funder, one withdrawal pattern. Detection moves from the account to the pair, from a single account’s distribution to a joint one.</p>
+<p><strong>E5.</strong> A farm of 40 accounts was simulated. Each account has a person’s background activity (the renewal process of §4.1), except that a share ψ of its actions is replaced by the farm’s batch times, which every account fires within ±5 seconds. For a pair of accounts, the detector counts co-actions within 5 seconds and compares the count with what two independent accounts with the same activity levels would show (a z-score). Table 5 gives the AUC of farm pairs against honest pairs, with 120 farm pairs and 120 honest pairs per cell.</p>
+<p><em>Table 5. Detecting a farm from shared timing: AUC by shared share ψ and observation length.</em></p>
+<table>
+<thead>
+<tr class="header">
+<th>ψ</th>
+<th>1 h</th>
+<th>6 h</th>
+<th>24 h</th>
+<th>7 days</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0.47</td>
+<td>0.53</td>
+<td>0.50</td>
+<td>0.49</td>
+</tr>
+<tr class="even">
+<td>0.005</td>
+<td>0.52</td>
+<td>0.43</td>
+<td>0.60</td>
+<td>0.77</td>
+</tr>
+<tr class="odd">
+<td>0.01</td>
+<td>0.59</td>
+<td>0.57</td>
+<td>0.66</td>
+<td>0.89</td>
+</tr>
+<tr class="even">
+<td>0.02</td>
+<td>0.51</td>
+<td>0.75</td>
+<td>0.76</td>
+<td>0.98</td>
+</tr>
+<tr class="odd">
+<td>0.05</td>
+<td>0.58</td>
+<td>0.80</td>
+<td>0.91</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>0.10</td>
+<td>0.72</td>
+<td>0.79</td>
+<td>0.99</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>Over an hour, even a farm with one action in ten shared is hard to spot. Over a week, one action in a hundred shared gives an AUC near 0.9. With no sharing, the farm cannot be detected this way. <em>(Status: measured; AUCs near 0.5 vary by about ±0.07 between cells.)</em></p>
+<p>The reason is the same as in Proposition 4, one level up. If each account makes about n actions in the window, the shared actions add about ψn co-actions to a pair, while the chance coincidences vary by about the square root of their expected number, which is proportional to √n. The z-score therefore grows roughly as ψ√n, and detection becomes reliable with time. To stay hidden the farm must drive ψ towards zero, which means running its accounts independently: separate funding, schedules and infrastructure, and in the limit separate operators. Independence is what costs a farm money. The companion paper <em>What a Personhood Check Verifies</em> (<code>reviews/what-personhood-verifies.md</code>, Proposition 7) derives the same requirement for a group of N accounts under a one-factor Gaussian model: to escape a test over the whole group, the residual correlation per pair of accounts must fall roughly as 1/N, so hiding coordination costs more per account as the farm grows. Hop’s team used the transfer graph [28], and in Luo et al.’s data, 74 of 150 Hop groups and 161 of 198 LayerZero groups had more than half their addresses in sequential transfer chains [29]. Funding is probably the shared resource farms find hardest to separate, because separate funding means separate capital or separate exchange accounts, which are themselves identity-checked. <em>(Status: measured in simulation; the deployed evidence established; the remark on funding a judgement.)</em></p>
+<h3 id="the-web3-cases-read-through-the-propositions">4.8 The web3 cases, read through the propositions</h3>
+<ul>
+<li><strong>Arbitrage and front-running bots</strong> have large edges and public payoffs. By Proposition 4 they are easy to detect, and researchers do identify them with simple heuristics on public data [23, 24]. They are not hidden because nothing excludes them: the protocol does not care who captures an arbitrage. Here detection is easy and exclusion is not wanted. Detecting and excluding are different decisions.</li>
+<li><strong>The generalised front-runner</strong> is a copier: low intrinsic complexity, high borrowed sensing, high capability. A detector that sees the mempool and the chain together sees it land just ahead of the trade it copied, a relational feature.</li>
+<li><strong>Wash-trading bots</strong> were caught through statistical regularities in trade sizes and digits [26]. These are appearance features. The fabricated volume is the payoff, and it is not tied to those regularities. Proposition 4 gives no protection to such tests: once the regularities are known, a wash trader can draw sizes from a realistic distribution at no cost. This predicts that the published tests will weaken as they are learned. <em>(Status: conjecture.)</em></li>
+<li><strong>Airdrop farms</strong> are the first way out of §4.5: no edge per account, usefulness through numbers. Their signal is joint (§4.7). The quick selling that Messias et al. measured [27] is a usefulness feature, since the farmer’s payoff is the sale, but it shows only after the airdrop is paid.</li>
+<li><strong>On-chain bot classifiers</strong> such as Niedermayer et al.’s [25] report 83 per cent accuracy on 270 labelled addresses. By Proposition 3(a), and given Hays et al. [18], such a figure measures the difference between the labelled sets. It needs testing against bots built to evade it before it can be read as a property of bots.</li>
+</ul>
+<h3 id="findings">4.9 Findings</h3>
+<ul>
+<li><strong>F1.</strong> “Bot complexity” names five families of measure that answer different questions. On bots of known construction each family ranks the bots differently. <em>(Measured: Observation 1, E1.)</em></li>
+<li><strong>F2.</strong> A bot’s usefulness tracks relational complexity, what it senses and acts on, including what it borrows from other agents’ sensing. It does not track description length or behavioural entropy. The gain over blind play is bounded by the information gathered. <em>(Derived and measured: Proposition 2, E2.)</em></li>
+<li><strong>F3.</strong> Detectors measure difference from people. Copying a person’s activity fools a detector that ignores the world. Matching a person’s response to the world requires sensing it. <em>(Derived and measured: Proposition 3, E1.)</em></li>
+<li><strong>F4.</strong> Usefulness leaks. A bot more useful per account than a person, in a way the record shows, is caught by a test on mean payoff, with error falling exponentially in observations. The bots that escape are no more useful per account than people, earn off the record, or change identity. <em>(Derived and measured: Proposition 4, E3, E4.)</em></li>
+<li><strong>F5.</strong> Detection is asymptotic per identity, so identity cost limits how much excess a bot can take. It limits the rate, about C/(4c) per opportunity, not the possibility, because a bot can lower its edge to last longer. <em>(Derived: Proposition 5.)</em></li>
+<li><strong>F6.</strong> A farm of person-like accounts shows in what its accounts share, and that signal grows with observation time unless the farm pays for independence. <em>(Measured: E5.)</em></li>
+</ul>
+<h3 id="limits-and-sensitivity">4.10 Limits and sensitivity</h3>
+<ul>
+<li><strong>The person model is assumed, not fitted.</strong> Real people vary more, which widens P_H, raises the overlap with bots and slows detection. Propositions 2–5 do not depend on the generator. The numbers in Tables 1–5 do.</li>
+<li><strong>Variation among people sets a floor on the detectable edge.</strong> If people’s own mean payoffs vary with standard deviation σ, a platform that flags at most a share q of people must set its threshold near the (1 − q) quantile of people’s means. However long it watches, it then misses any bot whose edge is below about z_q·σ, where z_q is the corresponding normal quantile. Proposition 4 compares the bot with the population it must pass as, and a skilled person sets the bar. <em>(Derived, for normally distributed means. The parallel synthesis in this project reports the same floor by simulation.)</em></li>
+<li><strong>Real detectors estimate the comparison class</strong> from labelled data, which Hays et al. show is the hard part [18]. The detectors here know it exactly.</li>
+<li><strong>Independence across observations</strong> is assumed in Propositions 4 and 5. Bots that vary their behaviour over time, or earn off the record, fall outside them.</li>
+<li><strong>D is crude.</strong> It is computed from the code for each bot construction and so measures the construction more than the individual bot. E2’s within-construction correlations are the fairer test of D, and they are near zero.</li>
+<li><strong>E5 uses only timing.</strong> Real farms also share funding and contracts, which makes them easier to detect, and can add noise to timing, which makes them harder.</li>
+<li><strong>Small samples.</strong> Single-run figures from 30–60 accounts (the catch rates of a few per cent in Table 3, AUCs near 0.5 in Table 5) are noisy.</li>
+</ul>
+<hr />
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>The technical result is a change of target. Detection systems try to classify bots by appearance. The propositions say appearance is the cheapest thing for a bot to change and usefulness the most expensive. A detector should therefore be built on the channel where the bot’s payoff shows. It should see actions alongside the world they respond to, and look at pairs and groups as well as single accounts. Interventional tests are the strongest sensing measure: change the world with a decoy opportunity or a test transaction, and see who responds. A bot cannot fake the response without sensing. <em>(Judgement.)</em></p>
+<h3 id="economic">5.2 Economic</h3>
+<p>The economics come down to two prices: the bot’s edge per account Δ and the cost of a new identity c. Proposition 5 caps the best excess rate at about C/(4c). A protocol can act on either price. Lowering Δ (batch auctions, randomised ordering, encrypted mempools) shrinks what bots can take per account. Raising c (deposits, personhood credentials, aged accounts) shrinks the rate at which they can take it across accounts. Airdrops that pay per account with free accounts set c near zero and invite farms. The quick sales Messias et al. measured [27] are consistent with that. <em>(Derived and judgement.)</em></p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>Detection has false positives, and they fall on people. In Rauchfleisch and Kaiser’s data, 41 per cent of flagged accounts were human at a common threshold [17]. On chain, a Sybil filter that wrongly excludes a real user takes away a payment. Proposition 4 suggests a fairer rule: act on usefulness that shows, not on appearance. A person who happens to post at regular times is not a bot. An account that captures every arbitrage within 300 milliseconds almost certainly is. The personhood-credential proposal [32] goes further and does not exclude useful bots at all. It binds each bot to an accountable person. That changes the question from “is this a bot?” to “whose bot is this?”, which is closer to what institutions need to know. <em>(Judgement.)</em></p>
+<h3 id="human-and-ecological">5.4 Human and ecological</h3>
+<p>Most bots in this paper compete with people for the same opportunities. In the simulation a fast bot nets 0.93 per opportunity, which means it takes almost every opportunity people would otherwise have had a chance at. Where bots are useful to their operators they are often costly to others: front-running takes from the trader it runs ahead of [23], farms dilute airdrops meant for users [27], and fabricated volume misleads investors [26]. The ecological footprint is small next to mining but not zero, because priority-gas auctions and spam transactions consume blockspace that everyone pays for [22]. What this paper cannot settle is which bots a community wants. That is a question about purposes, and measurement cannot answer it. <em>(Judgement.)</em></p>
+<hr />
+<h2 id="synthesis">6. Synthesis</h2>
+<p>Description and behaviour measure a bot’s program and output. Sensing measures its coupling to the world, capability what it achieves, and distinguishability its difference from people. These come apart on bots of known construction. Under optimisation pressure they hold to different degrees:</p>
+<ul>
+<li><strong>Description and behaviour</strong> do not hold. They are not tied to usefulness, so a bot builder can move them freely. Entropy in particular rewards noise.</li>
+<li><strong>Distinguishability on appearance</strong> does not hold either. Camouflage on channels unrelated to usefulness is close to free, and the arms race of §3.3 is the record of that.</li>
+<li><strong>Distinguishability on usefulness</strong> holds, in the asymptotic sense. A bot more useful per account than a person, in a way the record shows, is caught with error falling exponentially in observations (Proposition 4).</li>
+<li><strong>Sensing and capability</strong> hold best, because they measure what the bot is for. Capability measured on outcomes that can be checked directly has the zero-slack property G1 found for verifiable goals. Sensing measured by intervention cannot be faked without sensing.</li>
+</ul>
+<p>Sam’s three-part framing (§1) stands, in these precise forms:</p>
+<ol type="1">
+<li><em>A bot’s usefulness is often related to its complexity in the fullest sense.</em> Yes, if “fullest sense” means relational complexity: what the bot senses and acts on, including what it borrows from other agents. No, if it means program length or behavioural randomness (Proposition 2, E2).</li>
+<li><em>The interesting Sybil problem is distinguishing bot signal from noise.</em> Yes, and the propositions say where the signal is: in the channel that carries usefulness, in the response to the world rather than the activity pattern, and for farms in what accounts share rather than in any one account (Propositions 3 and 4, E5).</li>
+<li><em>Veracity goes asymptotic when the attacker must solve the asymmetric advantage given freely to new identities.</em> Yes. Detection becomes asymptotic in observations per identity, and a new identity resets the evidence. Detection holds against a bot only to the extent that its edge shows in the record and new identities cost money. Even then identity cost limits the rate of excess rather than ending it (Proposition 5).</li>
+</ol>
+<p>The companion review of paper 4 conjectured that detection would erode against capable bots. The finding here is more specific. Detection on appearance erodes against any bot worth the effort of camouflage. Detection on usefulness gets <em>easier</em> as capability per account rises. The bots that stay hidden are those that are no more capable per account than people, or no more capable than the most skilled people in the comparison class (§4.10).</p>
+<p>Confidence: high for Propositions 2–5, which are proved under the stated assumptions. Medium for Observation 1 and the sizes of the effects in Tables 1–5, which depend on an assumed person model. Low for the web3 predictions in §4.8, which are untested.</p>
+<hr />
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>“Real people are too varied for any of this to work.”</strong> The strongest objection is that P_H is not one distribution. People range from occasional users to professional traders who react in under a second. A detector that sees a fast, reliable account cannot tell a bot from a skilled person, so Proposition 4’s “person” is a fiction.</p>
+<p>The objection is right about the fiction and partly right about the conclusion. Proposition 4 compares a bot with the population it must pass as. If that population includes skilled traders, the floor of §4.10 applies: a bot whose edge over the typical person is below about z_q·σ is never flagged, however long it is watched. Variety among people is therefore the main limit on detection, not a detail. What it does not change is the structure. An edge over the most skilled people the platform will tolerate, shown in the record, still becomes visible with enough observations. And where skilled people and bots do the same thing, “is this a bot?” may be the wrong question. “Is this one actor or many?” (uniqueness) and “who answers for it?” (binding) matter more. <em>(Conceded in part.)</em></p>
+<p><strong>“Language-model agents break the model.”</strong> Modern agents can imitate a person’s responses to the world, not just their activity, because they read the same pages people do. That is covered by Proposition 3(b): such an agent senses the world, so it pays the sensing cost, and Proposition 4 applies to whatever edge it has. An agent exactly as useful as a person through one account is undetectable, and also no threat at that scale. An agent that is more useful leaks. What language-model agents change is that sensing becomes cheap, which makes the identity cost c the deciding variable. <em>(Answered.)</em></p>
+<p><strong>“Detection is the wrong goal.”</strong> Most useful bots should perhaps not be excluded at all, and a framework built around detection serves gatekeepers. The paper partly agrees (§5.3). The propositions are as useful to someone deciding which bots to tolerate as to someone deciding which to exclude, because they say which bots <em>can</em> be told apart. <em>(Partly conceded.)</em></p>
+<hr />
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>A capable bot that stays hidden on its usefulness channel</strong>, with a public payoff, over many observations and against an adaptive detector. That would contradict Proposition 4 and point to a violated assumption, most likely dependence between observations.</li>
+<li><strong>Evidence that published wash-trading tests stayed effective</strong> after they became known. That would contradict the §4.8 conjecture and suggest the regularities are tied to the payoff after all.</li>
+<li><strong>A measured link between intrinsic complexity and usefulness</strong> among bots that sense equally, for example on Niedermayer et al.’s labelled set. That would weaken F2.</li>
+<li><strong>Field data on farms</strong> showing timing synchrony undetectable over weeks even with shared funding. That would weaken F6.</li>
+<li><strong>A deployed system where raising identity costs did not lower bot excess.</strong> That would challenge Proposition 5’s practical reading.</li>
+</ul>
+<hr />
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li>The paper does not measure bot prevalence on any platform. Its numbers come from synthetic worlds.</li>
+<li>It does not claim intrinsic complexity is worthless. Description length and logical depth may matter for other questions, such as how hard a bot is to build or audit.</li>
+<li>It does not claim that detection should be used to exclude bots. Section 5.3 argues that binding may often be better.</li>
+<li>It does not claim Proposition 2’s bound is tight. It gives the direction and scale of the dependence, not its exact size.</li>
+<li>It does not evaluate any commercial detector or deployed Sybil filter for accuracy.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p><em>Measures That Hold</em> (companion paper G1) shows that without an asymmetric advantage a mechanism cannot make cheating cost more than the honest route, and that verifiable goals allow zero slack. Proposition 4 here is a detection version of its second point. The companion review of paper 4 (<code>reviews/sybil-identity-review.md</code>) splits identity into binding (no one else can act as you), uniqueness (no one is many) and humanity (the actor is a person). This paper supplies the humanity part: what makes a bot detectable, and how that depends on identity cost. The companion paper built on that review, <em>What a Personhood Check Verifies</em>, cites Propositions 4 and 5 here and adds the cost of hiding coordination across many accounts. Paper 4 (<em>One Person, One Key?</em>) surveys Sybil resistance. Paper 28 (<em>Machines That Pay</em>) estimates how much of the payment volume on x402, a protocol for machine-to-machine stablecoin payments, was plausibly made by AI agents (0.6–7.5 per cent of the value left after filtering), which is itself a detection result with the limits Proposition 3 describes.</p>
+<h2 id="first-anthology-papers-named-in-this-paper">First-anthology papers named in this paper</h2>
+<p><em>Requisite Richness</em> applied Ashby’s law to argue that a mechanism’s richness must be at least its adversary’s variety. This paper applies the same law to bots rather than mechanisms, and needs nothing from the earlier paper.</p>
+<hr />
+<h2 id="appendix-a.-reproducing-the-numbers">Appendix A. Reproducing the numbers</h2>
+<p>All tables come from one script, <code>second-anthology/code/bot-complexity/bots.py</code>, which needs only Python 3 and numpy. <code>python3 -I bots.py &gt; output.txt</code> reproduces <code>output.txt</code> exactly in about eight seconds. Random seeds are fixed in the code.</p>
+<ul>
+<li><strong>Table 1</strong>: E1, “world: normal”. The calm and volatile figures in §4.2 and §4.3 are the other two blocks of E1.</li>
+<li><strong>Table 2</strong>: E2, including the within-construction lines.</li>
+<li><strong>Table 3</strong>: E3. Adaptive AUC is the mean over five random 30/30 train/test splits.</li>
+<li><strong>Table 4</strong>: E4: the optimal log-likelihood-ratio test, 4,000 accounts per side per cell. The values per opportunity come from 200,000 draws, and the payoff-only bound is exp(−nΔ²/2).</li>
+<li><strong>Table 5</strong>: E5.</li>
+<li><strong>Proposition 5’s example</strong>: E4 prints n<em>(1%) = ln(50)/(−ln BC) and Δ·n</em> for each bot (320 and 7.50; 5 and 2.72).</li>
+</ul>
+<hr />
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bots were 51% of web traffic in 2024; bad bots 37%</td>
+<td>Established [30] (vendor data, dated)</td>
+</tr>
+<tr class="even">
+<td>GPT-4.5 judged human 73% of the time in a three-party Turing test</td>
+<td>Established [12] (preprint)</td>
+</tr>
+<tr class="odd">
+<td>Bots beat people on every CAPTCHA type compared, in accuracy and speed (time tie for image reCAPTCHA)</td>
+<td>Established [11]</td>
+</tr>
+<tr class="even">
+<td>Botometer at threshold 0.76 (15% bot share): 41% of flagged accounts human, 80% of bots missed</td>
+<td>Established [17]</td>
+</tr>
+<tr class="odd">
+<td>Shallow trees reach near state-of-the-art on bot benchmarks, which generalise poorly</td>
+<td>Established [18]</td>
+</tr>
+<tr class="even">
+<td>LLM-guided edits cut detector performance by up to 29.6%</td>
+<td>Established [19]</td>
+</tr>
+<tr class="odd">
+<td>Generalised front-runner copies without understanding; estimated 57,037 ETH</td>
+<td>Established [24]</td>
+</tr>
+<tr class="even">
+<td>Wash trading averaged over 70% of volume on unregulated exchanges</td>
+<td>Established [26]</td>
+</tr>
+<tr class="odd">
+<td>Up to 66% of airdropped tokens sold quickly in some airdrops</td>
+<td>Established [27]</td>
+</tr>
+<tr class="even">
+<td>Hop’s team flagged 10,253 of 43,058 addresses</td>
+<td>Established [28]</td>
+</tr>
+<tr class="odd">
+<td>104 of 150 Hop attacker groups had positive expected profit</td>
+<td>Established [29]</td>
+</tr>
+<tr class="even">
+<td>Observation 1: the five families rank bots differently</td>
+<td>Measured (E1)</td>
+</tr>
+<tr class="odd">
+<td>Behavioural entropy rate of a reactive bot changes 23-fold with its world</td>
+<td>Measured (E1)</td>
+</tr>
+<tr class="even">
+<td>P2: gain over blind play ≤ R√(I/2)</td>
+<td>Derived</td>
+</tr>
+<tr class="odd">
+<td>Sensing correlates about 0.8 with capability across 300 bots, and 0.76 within constructions; description near zero within constructions</td>
+<td>Measured (E2)</td>
+</tr>
+<tr class="even">
+<td>P3: detectors bounded by TV; matching a person’s lift requires sensing</td>
+<td>Derived</td>
+</tr>
+<tr class="odd">
+<td>Replay matches a person’s gaps and is scored 0.63</td>
+<td>Measured (E1)</td>
+</tr>
+<tr class="even">
+<td>P4: a public edge Δ is caught by a mean-payoff test with error ≤ exp(−nΔ²/2R²)</td>
+<td>Derived</td>
+</tr>
+<tr class="odd">
+<td>Fixed detector misses bots with delays of 3 s or more, earning up to 3.8 times a person</td>
+<td>Measured (E3)</td>
+</tr>
+<tr class="even">
+<td>Adaptive detector catches all but the exact copy</td>
+<td>Measured (E3)</td>
+</tr>
+<tr class="odd">
+<td>An edge of 0.024 is caught with 1.3% error after 200 opportunities</td>
+<td>Measured (E4)</td>
+</tr>
+<tr class="even">
+<td>P5: identity cost c caps the best excess rate at about C/(4c)</td>
+<td>Derived</td>
+</tr>
+<tr class="odd">
+<td>Variation among people sets a floor of about z_q·σ on the detectable edge</td>
+<td>Derived (normal means)</td>
+</tr>
+<tr class="even">
+<td>Farm with 1% shared actions detected at AUC 0.89 over a week</td>
+<td>Measured (E5)</td>
+</tr>
+<tr class="odd">
+<td>Published wash-trading tests will weaken as they are learned</td>
+<td>Conjectured</td>
+</tr>
+<tr class="even">
+<td>Detectors should be built on usefulness channels, interventions and joint structure</td>
+<td>Judgement</td>
+</tr>
+<tr class="odd">
+<td>Binding useful bots to people may serve institutions better than excluding them</td>
+<td>Judgement</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="references">References</h2>
+<p>All references checked 15 December 2026.</p>
+<p>[1] Ashby, W. R. (1956). <em>An Introduction to Cybernetics</em>. London: Chapman &amp; Hall. Ch. 11. http://pespmc1.vub.ac.be/books/IntroCyb.pdf</p>
+<p>[2] Conant, R. C., and Ashby, W. R. (1970). Every good regulator of a system must be a model of that system. <em>International Journal of Systems Science</em> 1(2): 89–97. https://doi.org/10.1080/00207727008920220</p>
+<p>[3] Touchette, H., and Lloyd, S. (2000). Information-theoretic limits of control. <em>Physical Review Letters</em> 84: 1156. https://doi.org/10.1103/PhysRevLett.84.1156 (arXiv:chao-dyn/9905039)</p>
+<p>[4] Kolmogorov, A. N. (1965). Three approaches to the quantitative definition of information. <em>Problems of Information Transmission</em> 1(1): 1–7.</p>
+<p>[5] Bennett, C. H. (1988). Logical depth and physical complexity. In R. Herken (ed.), <em>The Universal Turing Machine: A Half-Century Survey</em>, pp. 227–257. Oxford University Press. https://doi.org/10.1093/oso/9780198537748.001.0001</p>
+<p>[6] Crutchfield, J. P., and Young, K. (1989). Inferring statistical complexity. <em>Physical Review Letters</em> 63: 105. https://doi.org/10.1103/PhysRevLett.63.105</p>
+<p>[7] Bialek, W., Nemenman, I., and Tishby, N. (2001). Predictability, complexity, and learning. <em>Neural Computation</em> 13(11): 2409–2463. https://doi.org/10.1162/089976601753195969 (arXiv:physics/0007070)</p>
+<p>[8] Gell-Mann, M., and Lloyd, S. (1996). Information measures, effective complexity, and total information. <em>Complexity</em> 2(1): 44–52. https://doi.org/10.1002/(SICI)1099-0526(199609/10)2:1&lt;44::AID-CPLX10&gt;3.0.CO;2-X</p>
+<p>[9] Turing, A. M. (1950). Computing machinery and intelligence. <em>Mind</em> 59(236): 433–460. https://doi.org/10.1093/mind/LIX.236.433</p>
+<p>[10] von Ahn, L., Blum, M., Hopper, N. J., and Langford, J. (2003). CAPTCHA: Using hard AI problems for security. <em>EUROCRYPT 2003</em>, LNCS 2656, pp. 294–311. https://doi.org/10.1007/3-540-39200-9_18</p>
+<p>[11] Searles, A., Nakatsuka, Y., Ozturk, E., Paverd, A., Tsudik, G., and Enkoji, A. (2023). An empirical study &amp; evaluation of modern CAPTCHAs. <em>32nd USENIX Security Symposium</em>, §5.5 and Table 3 (bot figures compiled from published attacks). https://www.usenix.org/conference/usenixsecurity23/presentation/searles</p>
+<p>[12] Jones, C. R., and Bergen, B. K. (2025). Large language models pass the Turing test. arXiv:2503.23674 (preprint). https://arxiv.org/abs/2503.23674</p>
+<p>[13] Chu, Z., Gianvecchio, S., Wang, H., and Jajodia, S. (2012). Detecting automation of Twitter accounts: Are you a human, bot, or cyborg? <em>IEEE Transactions on Dependable and Secure Computing</em> 9(6): 811–824. https://doi.org/10.1109/TDSC.2012.75</p>
+<p>[14] Varol, O., Ferrara, E., Davis, C. A., Menczer, F., and Flammini, A. (2017). Online human-bot interactions: Detection, estimation, and characterization. <em>Proceedings of ICWSM</em> 11(1): 280–289. https://doi.org/10.1609/icwsm.v11i1.14871</p>
+<p>[15] Cresci, S., Di Pietro, R., Petrocchi, M., Spognardi, A., and Tesconi, M. (2017). The paradigm-shift of social spambots: Evidence, theories, and tools for the arms race. <em>WWW ’17 Companion</em>, pp. 963–972. https://doi.org/10.1145/3041021.3055135</p>
+<p>[16] Cresci, S. (2020). A decade of social bot detection. <em>Communications of the ACM</em> 63(10): 72–83. https://doi.org/10.1145/3409116</p>
+<p>[17] Rauchfleisch, A., and Kaiser, J. (2020). The false positive problem of automatic bot detection in social science research. <em>PLoS ONE</em> 15(10): e0241045. https://doi.org/10.1371/journal.pone.0241045</p>
+<p>[18] Hays, C., Schutzman, Z., Raghavan, M., Walk, E., and Zimmer, P. (2023). Simplistic collection and labeling practices limit the utility of benchmark datasets for Twitter bot detection. <em>Proceedings of the ACM Web Conference 2023</em>. https://doi.org/10.1145/3543507.3583214</p>
+<p>[19] Feng, S., Wan, H., Wang, N., Tan, Z., Luo, M., and Tsvetkov, Y. (2024). What does the bot say? Opportunities and risks of large language models in social media bot detection. <em>ACL 2024</em>, long paper 196. https://aclanthology.org/2024.acl-long.196</p>
+<p>[20] Kwa, T., West, B., Becker, J., et al. (2025). Measuring AI ability to complete long tasks. arXiv:2503.14499; published as “Measuring AI ability to complete long software tasks”, <em>NeurIPS 2025</em>. https://arxiv.org/abs/2503.14499</p>
+<p>[21] Hernández-Orallo, J. (2017). <em>The Measure of All Minds: Evaluating Natural and Artificial Intelligence</em>. Cambridge University Press. https://doi.org/10.1017/9781316594179</p>
+<p>[22] Daian, P., Goldfeder, S., Kell, T., Li, Y., Zhao, X., Bentov, I., Breidenbach, L., and Juels, A. (2020). Flash Boys 2.0: Frontrunning in decentralized exchanges, miner extractable value, and consensus instability. <em>IEEE Symposium on Security and Privacy 2020</em>, pp. 910–927. https://arxiv.org/abs/1904.05234</p>
+<p>[23] Torres, C. F., Camino, R., and State, R. (2021). Frontrunner Jones and the Raiders of the Dark Forest: An empirical study of frontrunning on the Ethereum blockchain. <em>30th USENIX Security Symposium</em>. https://www.usenix.org/conference/usenixsecurity21/presentation/torres</p>
+<p>[24] Qin, K., Zhou, L., and Gervais, A. (2022). Quantifying blockchain extractable value: How dark is the forest? <em>IEEE Symposium on Security and Privacy 2022</em>. https://arxiv.org/abs/2101.05511</p>
+<p>[25] Niedermayer, T., Saggese, P., and Haslhofer, B. (2024). Detecting financial bots on the Ethereum blockchain. <em>WWW ’24 Companion</em>. https://doi.org/10.1145/3589335.3651959 (arXiv:2403.19530)</p>
+<p>[26] Cong, L. W., Li, X., Tang, K., and Yang, Y. (2023). Crypto wash trading. <em>Management Science</em> 69(11): 6427–6454. https://doi.org/10.1287/mnsc.2021.02709</p>
+<p>[27] Messias, J., Yaish, A., and Livshits, B. (2023, rev. 2025). Airdrops: Giving money away is harder than it seems. arXiv:2312.02752. https://arxiv.org/abs/2312.02752</p>
+<p>[28] Liu, Z., and Zhu, H. (2022). Fighting Sybils in airdrops. arXiv:2209.04603 (reports the Hop team’s own filter and proposes a method). https://arxiv.org/abs/2209.04603</p>
+<p>[29] Luo, J., Kang, H., Zheng, S., and Liu, X. (2025). Toward resilient airdrop mechanisms: Empirical measurement of hunter profits and airdrop game theory modeling. arXiv:2503.14316. https://arxiv.org/abs/2503.14316</p>
+<p>[30] Imperva (Thales) (2025). <em>2025 Imperva Bad Bot Report</em>. Summary: https://www.imperva.com/blog/2025-imperva-bad-bot-report-how-ai-is-supercharging-the-bot-threat/ (vendor data; figures for 2024)</p>
+<p>[31] Hardt, M., Megiddo, N., Papadimitriou, C., and Wootters, M. (2016). Strategic classification. <em>ITCS 2016</em>, pp. 111–122. https://doi.org/10.1145/2840728.2840730</p>
+<p>[32] Adler, S., Hitzig, Z., Jain, S., et al. (2024). Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online. arXiv:2408.07892 (preprint). https://arxiv.org/abs/2408.07892</p>
+<p>[33] Douceur, J. R. (2002). The Sybil attack. <em>IPTPS 2002</em>, LNCS 2429, pp. 251–260. https://doi.org/10.1007/3-540-45748-8_24</p>
+<p>[34] Tsybakov, A. B. (2009). <em>Introduction to Nonparametric Estimation</em>. Springer. §2.4 (total variation, Hellinger and Kullback–Leibler distances; Pinsker’s inequality). https://doi.org/10.1007/b13794</p>
+<p>[35] Kailath, T. (1967). The divergence and Bhattacharyya distance measures in signal selection. <em>IEEE Transactions on Communication Technology</em> 15(1): 52–60. https://doi.org/10.1109/TCOM.1967.1089532</p>
+<p>[36] Manheim, D., and Garrabrant, S. (2018). Categorizing variants of Goodhart’s law. arXiv:1803.04585. https://arxiv.org/abs/1803.04585</p>
+<hr />
+<h2 id="change-log">Change log</h2>
+<ul>
+<li><strong>v0.2, 15 December 2026.</strong> Before release, a cold read, number audit and reference audit by a fresh reviewer corrected: the sign of the detector–capability correlation (more useful bots were <em>harder</em> for the fixed detector to spot); the reading of description length (its negative correlation was an artefact of mixing constructions; within constructions it is near zero); Proposition 1 relabelled Observation 1 (measured); Proposition 3(b) restated with an observable lift, since the earlier version was not proved; Proposition 4 given a test that needs only the person’s mean (Hoeffding); Proposition 5 restated after a parallel synthesis in this project showed that a bot chooses its edge, so identity cost limits the rate of excess rather than walling it off; the floor set by variation among people added; the Hop filter attributed to Hop’s team, not Liu and Zhu; a copier timing bug fixed (it could act before an opportunity opened and copied expired trades), with copier figures updated; common random numbers for S_int; comments removed from D; E3 averaged over five splits; capture rule, metric details, E4’s stylised model and R = 1 stated; Sam’s framing and “veracity” defined; Rauchfleisch–Kaiser and Searles et al. figures given their context; Douceur’s result stated as he proved it; DOIs added; plain-language summary cut under 150 words.</li>
+<li><strong>v0.1, 15 December 2026.</strong> First draft.</li>
+</ul>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

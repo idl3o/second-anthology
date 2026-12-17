@@ -1,0 +1,41 @@
+========================================================================
+1. Prop 1: steady-state accounting of an open-exit game economy
+========================================================================
+  mean tenure  30 days: cash available to all players = $11.17/player/day; over a tenure $335 vs $350 paid in
+  mean tenure  90 days: cash available to all players = $3.72/player/day; over a tenure $335 vs $350 paid in
+  mean tenure 180 days: cash available to all players = $1.86/player/day; over a tenure $335 vs $350 paid in
+  In steady state (players constant, no outside revenue), players as a group recover entry spend minus fees: negative-sum.
+
+========================================================================
+2. Calibration to Axie, October 2021
+========================================================================
+  mint 100m, burn 50m SLP/day, price $0.05: SLP sold for cash ~$2.5m/day = $0.91bn/yr; = 7,143 new $350 entrants/day; $1.25 per DAU
+  mint 100m, burn 50m SLP/day, price $0.07: SLP sold for cash ~$3.5m/day = $1.28bn/yr; = 10,000 new $350 entrants/day; $1.75 per DAU
+  mint 100m, burn 50m SLP/day, price $0.10: SLP sold for cash ~$5.0m/day = $1.82bn/yr; = 14,286 new $350 entrants/day; $2.50 per DAU
+  mint 150m, burn 60m SLP/day, price $0.05: SLP sold for cash ~$4.5m/day = $1.64bn/yr; = 12,857 new $350 entrants/day; $2.25 per DAU
+  mint 150m, burn 60m SLP/day, price $0.07: SLP sold for cash ~$6.3m/day = $2.30bn/yr; = 18,000 new $350 entrants/day; $3.15 per DAU
+  mint 150m, burn 60m SLP/day, price $0.10: SLP sold for cash ~$9.0m/day = $3.29bn/yr; = 25,714 new $350 entrants/day; $4.50 per DAU
+  mint 200m, burn 100m SLP/day, price $0.05: SLP sold for cash ~$5.0m/day = $1.82bn/yr; = 14,286 new $350 entrants/day; $2.50 per DAU
+  mint 200m, burn 100m SLP/day, price $0.07: SLP sold for cash ~$7.0m/day = $2.56bn/yr; = 20,000 new $350 entrants/day; $3.50 per DAU
+  mint 200m, burn 100m SLP/day, price $0.10: SLP sold for cash ~$10.0m/day = $3.65bn/yr; = 28,571 new $350 entrants/day; $5.00 per DAU
+  To pay every DAU the Manila minimum wage (~$10.74/day): $21.5m/day = 61,371 entrants/day = $7.8bn/yr
+  Season 20 (Feb 2022): emissions cut by >130m SLP/day (-56% of daily supply) -> pre-cut supply ~232m/day
+
+========================================================================
+3. Prop 2: earnings above the churn rate require growth
+========================================================================
+  pay $ 1.00/player/day, tenure  30d: required growth -3.03%/day (shrinking player base suffices)
+  pay $ 1.00/player/day, tenure  90d: required growth -0.81%/day (shrinking player base suffices)
+  pay $ 1.00/player/day, tenure 180d: required growth -0.26%/day (shrinking player base suffices)
+  pay $ 3.15/player/day, tenure  30d: required growth -2.39%/day (shrinking player base suffices)
+  pay $ 3.15/player/day, tenure  90d: required growth -0.17%/day (shrinking player base suffices)
+  pay $ 3.15/player/day, tenure 180d: required growth +0.38%/day (doubling every 181 days; x4 a year)
+  pay $10.74/player/day, tenure  30d: required growth -0.13%/day (shrinking player base suffices)
+  pay $10.74/player/day, tenure  90d: required growth +2.09%/day (doubling every 33 days; x1,926 a year)
+  pay $10.74/player/day, tenure 180d: required growth +2.65%/day (doubling every 27 days; x13,958 a year)
+
+========================================================================
+4. Closed vs open
+========================================================================
+  EVE (closed: ISK cannot legally be cashed out): money supply +5.5% in Nov 2025, ~+7.5% y/y; ISK spent 1,115.6tn in Nov 2025
+  Axie (open): DAU ~2.7m peak -> ~250,000 (Apr 2023) -> ~5,500 (2026, DappRadar via Caladan); SLP -99% from peak

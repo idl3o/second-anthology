@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Problem of Outside Truth · The Second Anthology</title>
+<meta name="description" content="How a ledger learns about the world, and which assumption breaks when it learns wrong">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#the-problem-of-outside-truth" id="toc-the-problem-of-outside-truth">The Problem of Outside Truth</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art" id="toc-state-of-the-art">3. State of the art</a></li>
+<li><a href="#investigation" id="toc-investigation">4. Investigation</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#appendix-a.-coding-rules" id="toc-appendix-a.-coding-rules">Appendix A. Coding rules</a></li>
+<li><a href="#appendix-b.-the-cost-model" id="toc-appendix-b.-the-cost-model">Appendix B. The cost model</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Paper 13 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="../code/13-outside-truth/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/papers/13-the-problem-of-outside-truth.md">Markdown source</a></p>
+<article>
+<h1 id="the-problem-of-outside-truth">The Problem of Outside Truth</h1>
+<p><em>How a ledger learns about the world, and which assumption breaks when it learns wrong</em></p>
+<p>The Second Anthology · Paper 13 · v0.2 draft · 8 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>A blockchain can check its own state and the signatures on what it is told. It cannot check whether what it is told is true. Every fact from outside, whether a price, a sports result, an election or a temperature, enters through an oracle: some party or mechanism whose word the ledger accepts. This paper sets out what ledgers can and cannot verify, surveys the main oracle designs (signed committees, pull feeds, prices read from on-chain markets, optimistic oracles with disputes and token-holder votes, trusted hardware and cryptographic proofs of web provenance), and then catalogues sixteen oracle failures from 2019 to 2026. Each failure is coded by the assumption that broke. The catalogue finds that the failures behind most of the money lost were not failures of attestation in the deep sense, where a reporter lied about the world. They were failures of taking a manipulable or unrepresentative number for the truth: either an attacker moved a market price or an on-chain value that a protocol read as its price (seven cases, about $240 million taken net of returns and reversals), or a single venue stood in for the whole market and diverged from it (two cases, including Binance’s $283 million of compensation after 10 October 2025). Four more were failures of code and configuration. Only one case, a $7 million prediction market resolved by a token-holder vote, came from reporters deciding a fact wrongly, and one demonstrated break of trusted hardware has caused no recorded loss. A cost model explains why market-price failures dominate. Moving a constant-product pool’s price by a factor k and holding it costs, for large moves, roughly in proportion to the square root of k, and if the attacker can unwind within one transaction it costs only fees; the borrowing power gained grows in proportion to k. So no oracle design can make an uncapped exposure safe. What protects a protocol is a cap on what can be borrowed against an asset, set against the depth of the market that prices it. The deep problem of outside truth remains, and is visible in the record, but most of the money has been lost on a shallower one.</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>Smart contracts often need to know things about the world, such as the price of a token, who won a match, or whether a deal was signed. A blockchain cannot look outside itself, so it relies on “oracles”: services or mechanisms that report outside facts. If an oracle is wrong, the contract acts on a falsehood, and money moves. This paper looks at sixteen cases where that happened and asks, in each, what went wrong. The answer is usually not that someone lied about the world. More often, a protocol read the price of a token from a small market that an attacker could push around cheaply, borrowed money was taken against the inflated price, and the attacker walked away. Sometimes a single exchange’s price was taken as everyone’s price when that exchange had briefly gone haywire. Sometimes the code reading the price had a bug. Only rarely did the people reporting a fact get it wrong on purpose. The paper shows with simple arithmetic why pushing a thin market is so profitable: the cost of moving a price grows much more slowly than the amount you can borrow against the moved price. The practical lesson is that protocols should limit how much can be borrowed against any asset, in line with how much real trading stands behind its price. No oracle, however well designed, can make an unlimited loan against a thin market safe.</p>
+<h2 id="the-question">1. The question</h2>
+<p>How does a ledger learn about the world, and when it learns wrong, which assumption has failed?</p>
+<p>Paper 1 of this series argued that a public blockchain’s distinctive guarantee is open admission: anyone can submit and verify. That guarantee covers what happens on the ledger. It says nothing about what happens off it. A lending protocol needs a price; a prediction market needs an outcome; an insurance contract needs a weather reading; a tokenised bond needs to know that a coupon was paid in the real world. Each of these facts arrives from outside and is accepted on someone’s word. The series’ third first principle states the limit plainly: a finite record can witness a violation but never an absence, and claims about the world are, for the ledger, declared rather than observed. This paper asks what that limit costs in practice.</p>
+<p>The paper proceeds as follows. Section 2 states what a ledger can and cannot verify and defines terms. Section 3 surveys the literature and the main designs. Section 4 is the investigation: a catalogue of sixteen failures coded by assumption, and a cost model for the most common kind. Section 5 reads the results through the four lenses, and sections 6 to 9 give the synthesis, the strongest case against it, what would change it, and what is declined.</p>
+<h2 id="background">2. Background</h2>
+<h3 id="what-a-ledger-can-verify">2.1 What a ledger can verify</h3>
+<p>A blockchain can verify three kinds of thing for itself. It can verify its own state: balances, contract code, the history of transactions. It can verify computations on that state: that a transfer was authorised, that a sum was computed correctly. And it can verify signatures: that a message was signed by the holder of a given key. Everything a ledger knows about the outside world reaches it as a signed message, or as a transaction from some account, and so reduces to the third kind. The ledger can establish who said something and when. It cannot establish whether it was true.</p>
+<p>Buterin put the point in 2014, in proposing a voting scheme for data feeds: “There is no inherent way cryptography can tell you whether the correct answer is 11′C, 17′C or 2725′C” [4]. Caldarelli’s review calls this the oracle problem, quoting Curran’s definition: “the security, authenticity, and trust conflict between third-party oracles and the trustless execution of smart contracts” [5]. However decentralised the ledger, a fact from outside is exactly as reliable as the party or process that supplied it.</p>
+<p>The first anthology arrived at the same wall from a different direction. Its fifth volume, <em>What Cannot Be Helped</em>, found that each of the substrates it had proposed as a basis for value (agreement among models, thermodynamic order, dimensional integrity, capacity to act) failed at the same point: something had to vouch for the substrate, “a meter, an inspector, a certificate, a form; and every one of those is a place where the mechanism stops measuring and starts trusting” [31]. That volume located the wall at the attestation; this paper calls it the attestation wall, and asks how often failures actually happen at the wall, as against before it.</p>
+<h3 id="the-parts-of-an-oracle">2.2 The parts of an oracle</h3>
+<p>Eskandari, Salehi, Gu and Clark break an oracle into a sequence of modules: a ground truth in the world; data sources that observe it (people, sensors, websites and application interfaces, or other smart contracts); data feeders that relay what sources say; a way of selecting feeders; aggregation of their reports (by median, mode, or a time-weighted average); and a dispute phase in which a report can be challenged [12]. Each module carries an assumption, and each assumption can fail. Their decomposition is the frame used for the catalogue in §4.</p>
+<h3 id="terms-used-below">2.3 Terms used below</h3>
+<ul>
+<li><strong>Oracle.</strong> Any mechanism by which a fact from outside a ledger is accepted on it.</li>
+<li><strong>Source.</strong> Where the fact is observed: an exchange’s order book, a website, a sensor, a person.</li>
+<li><strong>Reporter.</strong> The party that puts the observation on the ledger, often after signing it.</li>
+<li><strong>Aggregation.</strong> Combining several reports into one, usually by taking the median.</li>
+<li><strong>Push and pull.</strong> In a push oracle, reporters write updates to the ledger on a schedule or when the price moves enough. In a pull oracle, the application fetches a signed update and submits it with its own transaction.</li>
+<li><strong>Optimistic oracle.</strong> An oracle that accepts a proposed answer unless someone disputes it within a set period, and settles disputes by a separate process.</li>
+<li><strong>Time-weighted average price (TWAP).</strong> The average of a market’s price over a window, used to make brief manipulation more expensive.</li>
+<li><strong>Depth.</strong> The value that must be traded to move a market’s price by a given amount. A thin market has little depth.</li>
+<li><strong>Loan-to-value (LTV).</strong> The fraction of collateral’s value that a lending protocol lets a borrower take out.</li>
+</ul>
+<h2 id="state-of-the-art">3. State of the art</h2>
+<h3 id="framings">3.1 Framings</h3>
+<p>Three framings recur in the literature. The first treats the oracle problem as one of <strong>trust</strong>: since the ledger cannot see the world, the question is whose word to accept, and the designer’s task is to spread that trust across many independent parties [5, 12]. The second treats it as one of <strong>incentives</strong>: reporters should be paid for agreeing with each other, so that truth becomes a focal point. Buterin’s SchellingCoin rewarded reporters whose answers fell between the 25th and 75th percentile, and conceded that an entity controlling more than half of the votes could set the answer to anything [4]. Augur extended the idea to a prediction-market platform whose token holders report outcomes and are penalised for disagreeing with the consensus [15]. Williams and Peterson gave conditions under which such mechanisms are incentive compatible for facts that are common knowledge after the event [30]. The third framing treats the problem as one of <strong>provenance</strong>: if the source is a website, cryptography can prove that the data came from that website without trusting a relay. Town Crier did so with trusted hardware [28]; DECO, without it, using zero-knowledge proofs over the web’s transport security protocol, TLS [29].</p>
+<p>All three framings agree that the ledger cannot escape the source. Spreading trust, paying for agreement and proving provenance each move the weak point; none removes it. A website proved to have said something has still only said it.</p>
+<h3 id="designs-in-use">3.2 Designs in use</h3>
+<p><strong>Signed committees (push).</strong> Chainlink’s price feeds aggregate in three layers: data aggregators combine exchange prices, each node operator takes the median across several aggregators, and the network takes the median of node reports once enough have responded [7]. The assumption is that most reporters are honest and that their sources reflect the market.</p>
+<p><strong>Pull feeds.</strong> Pyth’s model has the application fetch a signed update and submit it with its transaction, where it is verified on the spot [16]. The reporter’s signature is checked by the ledger; the freshness and choice of update are the application’s responsibility.</p>
+<p><strong>Prices read from on-chain markets.</strong> A protocol can read the price of a token directly from a decentralised exchange pool, either at the moment of use (spot) or as a time-weighted average. This needs no outside reporter at all, which is its appeal, but it makes the oracle exactly as strong as the pool. Mackinga, Nadahalli and Wattenhofer showed that time-weighted averages are cheaper to manipulate than was assumed, especially by an attacker who can produce two blocks in a row, which makes manipulation “orders of magnitude cheaper than previously known attacks” [14].</p>
+<p><strong>Optimistic oracles.</strong> UMA’s oracle accepts a proposed answer, backed by a bond, unless someone disputes it within a challenge period. A dispute goes to a vote of UMA token stakers, who commit and reveal votes over about 48 hours; an outcome needs 65 per cent of staked tokens, and voters in the minority or who abstain are penalised. UMA’s argument for security is that corrupting the vote would require so much stake that the token’s subsequent fall would make the attack a loss [27].</p>
+<p><strong>Delays.</strong> MakerDAO’s Oracle Security Module delays prices by one hour, so “that there is time to detect and react to an Oracle attack” [17]. A delay does not make a price true; it buys time for people to object.</p>
+<p><strong>Trusted hardware.</strong> A trusted execution environment (TEE) such as Intel’s SGX runs code in an enclave whose memory the host cannot read, and can attest to what code it ran. Town Crier used SGX to fetch website data [28]. The assumption is the vendor’s threat model. In September 2025, researchers at KU Leuven and the University of Birmingham showed that a memory interposer costing under $50 allows arbitrary reads of SGX enclave plaintext; the vendors responded that physical attacks are outside their products’ threat models [11].</p>
+<h3 id="what-is-measured">3.3 What is measured</h3>
+<p>Chainalysis counted 41 oracle-manipulation attacks in 2022, taking $386.2 million from decentralised-finance protocols [6]. TRM Labs counted 32 price-manipulation attacks in 2026 by the end of August, more than in any previous year, and estimated that price manipulation accounts for about one in eight hacks, against one in seventeen in 2022 [26]. Eskandari and colleagues’ taxonomy lists the attacks by module [12]. What these sources do not do is classify failures by which assumption broke, in a way that separates manipulated markets, unrepresentative sources, faulty code, and dishonest reporting. That is the gap §4 addresses.</p>
+<h2 id="investigation">4. Investigation</h2>
+<h3 id="method">4.1 Method</h3>
+<p>The catalogue includes sixteen cases from 2019 to 2026, chosen to cover each module of §2.2 and every major design of §3.2, and to include the largest cases reported by name. It is not a random sample. Cases are listed by date, with the one research demonstration last. Each case is coded by the first assumption in the chain from world to contract that failed:</p>
+<ul>
+<li><strong>A. The source reflects the world.</strong> Either a source reported wrongly (A, source error), or an honest source reported a price that was true on that venue but not representative of the market (A, one venue for the market).</li>
+<li><strong>B. The source cannot be cheaply moved.</strong> An attacker moved a market that the protocol read as its price.</li>
+<li><strong>C. The pipeline is correct.</strong> The oracle’s or the protocol’s code or configuration processed a correct input wrongly, or accepted an unauthenticated one.</li>
+<li><strong>D. Reporters are honest.</strong> The parties reporting a fact chose a false answer.</li>
+<li><strong>E. The hardware is sound.</strong> The trusted hardware behind an attestation can be subverted.</li>
+</ul>
+<p>Amounts are as reported by the cited sources, in nominal US dollars. They are not all the same kind of number: some are amounts taken net of returns, some are liquidations, some are compensation paid, and one is the size of a market. The script <code>code/13-outside-truth/oracles.py</code> holds the catalogue and totals amounts only within the same measure.</p>
+<h3 id="the-catalogue">4.2 The catalogue</h3>
+<p>Table 1. Sixteen oracle failures, coded by the assumption that broke</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Date</th>
+<th>Case</th>
+<th>What happened</th>
+<th>Amount</th>
+<th>Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I1</td>
+<td>Jun 2019</td>
+<td>Synthetix sKRW</td>
+<td>One of the commercial price interfaces “began to intermittently report a price 1000x higher than the current rate for Korean Won”; because of an earlier outage only two sources were live, so their average was wrong. A trading bot made “over $1b in profit in less than an hour” and reversed the trades for a bug bounty [18].</td>
+<td>reversed</td>
+<td>A (source error)</td>
+</tr>
+<tr class="even">
+<td>I2</td>
+<td>Feb 2020</td>
+<td>bZx (second attack)</td>
+<td>A flash loan bought sUSD on Kyber and Uniswap, pushing its price above $2; the inflated sUSD was posted as collateral; about 2,388 ETH (about $645,000) taken [19].</td>
+<td>$0.65m</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>I3</td>
+<td>Oct 2020</td>
+<td>Harvest Finance</td>
+<td>Repeated flash-loan manipulation of the Curve Y pool’s prices let the attacker drain $33.8 million, of which $2.5 million was returned [20].</td>
+<td>$31.3m net</td>
+<td>B</td>
+</tr>
+<tr class="even">
+<td>I4</td>
+<td>Nov 2020</td>
+<td>Compound DAI</td>
+<td>DAI rose about 30 per cent on Coinbase Pro, the source of Compound’s oracle, and $88.4 million of positions were liquidated [21].</td>
+<td>$88.4m liquidated</td>
+<td>A (one venue)</td>
+</tr>
+<tr class="odd">
+<td>I5</td>
+<td>Oct 2021</td>
+<td>Cream Finance</td>
+<td>The attacker doubled the yUSD vault’s price per share by sending its underlying tokens directly to the vault, then borrowed against the inflated yUSD; about $130 million taken [10].</td>
+<td>$130m</td>
+<td>B</td>
+</tr>
+<tr class="even">
+<td>I6</td>
+<td>Apr 2022</td>
+<td>Inverse Finance</td>
+<td>Trades in a thin SushiSwap pool, funded from 901 ETH withdrawn from Tornado Cash, pushed the time-weighted INV price to $20,926; a bug in one averaging window contributed; $15.6 million borrowed against it [13].</td>
+<td>$15.6m</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>I7</td>
+<td>May 2022</td>
+<td>Venus (LUNA)</td>
+<td>The LUNA feed held at its minimum price of about $0.10 while LUNA traded at about $0.01; about $11 million borrowed against LUNA valued at the floor [25].</td>
+<td>$11m</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td>I8</td>
+<td>Oct 2022</td>
+<td>Mango Markets</td>
+<td>MNGO spiked about 300 per cent in ten minutes on thin venues that the protocol referenced; $112.2 million borrowed against the inflated position [3]; the community voted to let the attacker keep about $47 million and return $67 million [32]. Criminal convictions were vacated in May 2025 and the government has appealed [23, 35].</td>
+<td>~$47m net ($112.2m borrowed)</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>I9</td>
+<td>Mar 2025</td>
+<td>Polymarket / UMA</td>
+<td>A $7 million market on whether Ukraine would agree to a minerals deal resolved “yes” by token-holder vote before any agreement; Polymarket declined refunds because it “wasn’t a market failure” [22].</td>
+<td>$7m market</td>
+<td>D</td>
+</tr>
+<tr class="even">
+<td>I10</td>
+<td>Apr 2025</td>
+<td>KiloEx</td>
+<td>The price could reportedly be set by anyone through a trusted forwarder that did not check the original caller; $7.5 million taken [8], all returned four days later for a 10 per cent bounty [33].</td>
+<td>$7.5m returned</td>
+<td>C</td>
+</tr>
+<tr class="odd">
+<td>I11</td>
+<td>Oct 2025</td>
+<td>Binance (USDe, wBETH, BNSOL)</td>
+<td>Collateral priced on Binance’s own markets; USDe fell below $0.66 on Binance, and Ethena’s chief executive said that “a single venue was out of line”; Binance paid about $283 million in compensation and said it would add redemption prices to its index [2].</td>
+<td>$283m compensated</td>
+<td>A (one venue)</td>
+</tr>
+<tr class="even">
+<td>I12</td>
+<td>Feb 2026</td>
+<td>Moonwell (cbETH)</td>
+<td>A configuration read cbETH’s value from the cbETH/ETH exchange rate without multiplying by the ether price, so cbETH was valued at about $1.12 instead of about $2,200; $1.78 million of bad debt [24].</td>
+<td>$1.78m bad debt</td>
+<td>C</td>
+</tr>
+<tr class="odd">
+<td>I13</td>
+<td>Jul 2026</td>
+<td>Bonzo Lend (Supra)</td>
+<td>The oracle’s verifier “accepted a manipulated SAUCE price carrying a zeroed signature”; about $9 million borrowed [9].</td>
+<td>$9m</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td>I14</td>
+<td>Aug 2026</td>
+<td>Moonwell (MAMO)</td>
+<td>An attacker “inflated the price of a thinly traded collateral token and borrowed against it”; about $8.7 million [34, 26].</td>
+<td>$8.7m</td>
+<td>B</td>
+</tr>
+<tr class="odd">
+<td>I15</td>
+<td>Aug 2026</td>
+<td>Tectonic</td>
+<td>The thinly traded TONIC token (about $18,000 of trading the day before) was pushed about 100-fold in twenty minutes and borrowed against; about $75 million, of which about $68.7 million was reversed when the Cronos chain was halted and rolled back [26].</td>
+<td>~$6.3m net ($75m gross)</td>
+<td>B</td>
+</tr>
+<tr class="even">
+<td>I16</td>
+<td>Sep 2025</td>
+<td>Battering RAM (research)</td>
+<td>A $50 memory interposer gives arbitrary reads of SGX enclave plaintext; no oracle loss recorded [11].</td>
+<td>none</td>
+<td>E</td>
+</tr>
+</tbody>
+</table>
+<h3 id="findings">4.3 Findings</h3>
+<p><strong>F1. Most of the money was lost by taking a manipulable or unrepresentative number for the truth.</strong> Ten of the sixteen cases (A and B) involve a price the protocol took from a market or from on-chain state. In seven (B), an attacker moved that price: in six by trading in a market, mostly thin ones, and in one (I5, Cream) by sending tokens to a vault so that its share price doubled. In two (I4, I11), a single venue’s price, honestly reported, diverged from the wider market; in one (I1), a source simply erred. Among the cases measured as amounts taken (net of returns and reversals), the seven B cases account for $239.5 million of $259.5 million, about 92 per cent. The figure is sensitive to one case: Cream alone is $130 million, and the six market cases are $109.5 million. The two single-venue cases add $88.4 million of liquidations and $283 million of compensation. The two single-venue cases add $88.4 million of liquidations and $283 million of compensation. In none of these did a reporter lie about the world. The sources reported what had happened on them. What failed was the assumption that what happened on them was the price.</p>
+<p><strong>F2. Code and configuration are the second source.</strong> Four cases (C) failed in the pipeline: a floor that held a price far above the market (I7), a missing multiplication (I12), a price setter anyone could call (I10), and a verifier that accepted an unsigned price (I13). In two of these the data was right and the protocol read it wrong; in the other two, the oracle accepted input it should have rejected. They total about $20 million taken, plus $7.5 million returned and $1.78 million of bad debt.</p>
+<p><strong>F3. The attestation wall appears, but rarely in the losses.</strong> One case (I9) is a failure at the wall in the full sense: the mechanism worked as designed and produced a false answer, because the reporters were the source and they chose the answer. Its cost, measured as the market’s size, was $7 million. One case (I16) shows that hardware attestation rests on a threat model that excludes a $50 attack; it has caused no recorded loss. The deep problem of outside truth is real and visible in the record, but in this catalogue it accounts for a small share of the money.</p>
+<p><strong>F4. The final oracle is institutional.</strong> In seven cases, the outcome was decided off the ledger, and in the others the loss simply stood. The Synthetix trades were reversed by agreement with the bot’s owner [18]. KiloEx’s funds and part of Harvest’s were returned, in KiloEx’s case for a bounty [33, 20]; most of Mango’s was returned under a community vote that let the attacker keep about $47 million [32]. Binance compensated users from its own funds [2]. The Cronos chain halted and rolled back most of the Tectonic loss [26]. Mango’s case went to a federal court, where the convictions were vacated in May 2025, the judge finding that prosecutors had not proved proper venue for two counts and acquitting on a third, wire-fraud, count [23]; prosecutors have appealed [35]. Polymarket declined to reverse its market [22]. When an oracle fails, the dispute phase of Eskandari’s modules turns out, in practice, to be a company’s discretion, a validator set’s willingness to roll back, or a court.</p>
+<p><strong>F5. The record shows failures, never safety.</strong> The catalogue lists what went wrong. It cannot show that any other oracle is sound, because, by the series’ third first principle, a finite record witnesses violations and never absences. It has no denominator: the many feeds that did not fail are not in it. §7 takes this up.</p>
+<h3 id="why-markets-fail-as-oracles-a-cost-model">4.4 Why markets fail as oracles: a cost model</h3>
+<p>F1 needs explaining. Why do market prices fail so often and so expensively? A short model shows that the problem is structural.</p>
+<p>Consider a token priced from a constant-product pool holding y dollars of a quote asset and an equal value of the token. Buying the token until its price is k times higher costs y(√k − 1) and yields tokens worth y(1 − 1/√k) at the original price. What the attack costs depends on whether the attacker can unwind before anyone else trades.</p>
+<p><em>Atomic attacks.</em> If the protocol reads the pool’s spot price and the attacker can push the price, borrow, and sell back into the same pool within one transaction, the purchase is recovered on the way out and the cost is only the pool’s fees, about 2f·y(√k − 1) for a fee f, plus any flash-loan fee. This is the bZx and Harvest pattern [19, 20], and it is why reading a spot price is now widely regarded as indefensible.</p>
+<p><em>Held attacks.</em> If the price must stay moved until a later block, because the protocol reads an average or because arbitrageurs restore the price before the attacker can sell, the attacker sells back at about the original price, and the round trip loses</p>
+<p>cost(k) = y (√k + 1/√k − 2).</p>
+<p>For a doubling (k = 2) that is 12 cents per dollar of depth; for a tenfold move, $1.48; for a hundredfold, $8.10 (<code>output.txt</code>, Part 2). The constant-product pricing formula behind these figures is the one analysed by Angeris and colleagues [1].</p>
+<p>Now suppose a lending protocol reads the token’s price from that pool, and lets borrowers take out a fraction λ (the loan-to-value) of collateral’s value. An attacker posts collateral worth V at the fair price, pushes the price up by k, borrows λkV, and walks away from the collateral. The profit is λkV − V − cost(k).</p>
+<p><strong>Proposition 1.</strong> If the protocol does not cap the amount that can be borrowed against the token, and has enough lendable funds, then for any pool depth y, any loan-to-value λ &gt; 0 and any collateral V &gt; 0, a large enough manipulation is profitable, whether atomic or held.</p>
+<p><em>Proof.</em> The borrowing gained grows in proportion to k, while the held cost grows asymptotically in proportion to √k and the atomic cost exactly so. So λkV − V − y(√k + 1/√k − 2) is positive for all sufficiently large k. ∎</p>
+<p>For held attacks the threshold can be small. With a loan-to-value of 0.75 and collateral equal to the pool’s depth, a 1.4-fold move is enough; with collateral of a tenth of the depth and a loan-to-value of 0.5, about a 324-fold move is needed, which is extreme, but Tectonic’s TONIC was moved about 100-fold [26]. The conclusion does not depend on the oracle’s design: a time-weighted average raises the cost by requiring the price to be held, but the cost still grows more slowly than the borrowing gained, and Mackinga and colleagues show that holding it can be cheaper than assumed [14].</p>
+<p><strong>What does protect a protocol is a cap.</strong> If at most B dollars can be borrowed against the token, the attacker’s profit is at most B − V − cost(k), and the attacker must choose k large enough that λkV reaches B. Maximising over k, the script finds the largest cap at which no held manipulation is profitable, as a multiple of the pool’s quote-side depth (Table 2). For atomic attacks on a 0.30 per cent pool, the safe cap is about 1 per cent of depth or less (0.012 of depth at a loan-to-value of 0.5, 0.005 at 0.9), which is to say that a spot price read within one transaction cannot safely support meaningful lending at all.</p>
+<p>Table 2. Largest safe borrow cap against a token priced from a single constant-product pool, for held attacks. The last column gives the price multiple the best attack uses when the cap is set 5 per cent above the safe level.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Loan-to-value</th>
+<th>Safe cap (multiple of quote-side depth)</th>
+<th>Best attack at a cap 5% above (price multiple)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.50</td>
+<td>0.93</td>
+<td>3.2</td>
+</tr>
+<tr class="even">
+<td>0.65</td>
+<td>0.52</td>
+<td>2.1</td>
+</tr>
+<tr class="odd">
+<td>0.75</td>
+<td>0.33</td>
+<td>1.7</td>
+</tr>
+<tr class="even">
+<td>0.90</td>
+<td>0.11</td>
+<td>1.2</td>
+</tr>
+</tbody>
+</table>
+<p>Two features matter. The safe cap falls steeply with the loan-to-value: generous lending against a token is affordable only if its market is deep. And the safe cap is a property of the market’s depth and the protocol’s terms, not of the oracle. The oracle reports the pool’s price faithfully in every case; the failure is in lending more against that price than the pool’s depth can defend.</p>
+<p>The model is conservative in one direction and generous in another. It ignores the fact that the tokens bought while pushing the price could themselves be posted as collateral, which makes attacks cheaper; and it ignores arbitrageurs who push the price back, and other pools that trade the same token, which make attacks dearer. It omits fees and the time over which an average is taken. It is meant to show the shape of the problem, not to set caps for a real protocol.</p>
+<p>The model applies, with changes, to the single-venue cases. In I4 and I11 no attacker was needed: a venue whose depth was small relative to the value it priced moved for its own reasons, and the protocols that read it acted on the move. The remedy Binance announced, adding redemption prices to its index, is a way of adding a second, deeper source [2].</p>
+<h3 id="reading-the-catalogue-by-design">4.5 Reading the catalogue by design</h3>
+<p>Set against the designs of §3.2, the catalogue says something about each:</p>
+<ul>
+<li><strong>On-chain market oracles</strong> (spot or time-weighted), and prices computed from other on-chain state such as a vault’s share price, carry the B failures directly. They need no reporter, so they cannot fail by reporter dishonesty; they fail instead by the cost of moving the market.</li>
+<li><strong>Single-source and exchange-internal oracles</strong> carry the A failures. An honest source is not enough if it is unrepresentative.</li>
+<li><strong>Signed committees</strong> appear in the catalogue through configuration (I7, I12) rather than reporter dishonesty. In I7 the floor was a deliberate design choice whose effect at the extreme was to stop reporting the market. In I12 the feeds were correct; the protocol combined them wrongly.</li>
+<li><strong>Pull oracles</strong> move verification to the application, and I13 shows what follows when the verifier is wrong.</li>
+<li><strong>Optimistic oracles with token votes</strong> carry the D failure. The mechanism worked as designed; the voters were the source.</li>
+<li><strong>Trusted hardware</strong> carries the E risk, which has been demonstrated but not, in this catalogue, exploited.</li>
+</ul>
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>On a technical reading, every oracle design relocates the trust it cannot remove. Committees move it to the majority of reporters and their sources; pull feeds to the application’s verifier; market oracles to the market’s depth; optimistic oracles to the token holders who vote on disputes; trusted hardware to the chip vendor; cryptographic provenance to the website that served the data. The catalogue suggests that the relocation most often fails at the least visible step: the protocol’s own reading of the oracle, its configuration, and the market it chose as its source. Defences that work in the record are unglamorous: several sources rather than two (I1), sanity bounds on how far a price can move between updates, refusing collateral whose market is thin, and caps (§4.4). Delays such as Maker’s one-hour module do not make a price true, but convert the impossibility of verifying it into a window in which people can object [17].</p>
+<h3 id="economic">5.2 Economic</h3>
+<p>The economic reading is the cost model. An oracle’s security is a comparison between the cost of corrupting it and the profit from doing so; UMA states its own security in exactly these terms [27]. For an oracle that reads a market, the cost of corruption is the cost of moving the market, which is bounded by the market’s depth; the profit from corruption is what the protocol lets the attacker take, which the protocol controls. Proposition 1 says that if the protocol does not bound the profit, no depth is enough. The B failures in the catalogue are, in these terms, protocols that let the profit from corruption grow past the cost. The pattern matches paper 3 of this series, which found that the security a blockchain buys must be compared with the value it secures: here the security is bought by liquidity providers, often without knowing that they are providing it.</p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>The institutional reading is F4. When an oracle fails, the remedy, where there was one, has been off-chain: negotiation, bounties, corporate compensation, a validator-coordinated rollback, a criminal prosecution. Each is a party outside the protocol acting as the final judge of what was true and what is owed. The Mango prosecution shows how unsettled that judgement is. The jury convicted; the judge vacated the convictions, on venue for two counts and, for the wire-fraud count, finding the conduct outside the statute’s reach since the platform had no rules against borrowing [23]. Whether manipulating an oracle is theft, fraud or a permitted trade remains unresolved in US law: the government’s appeal of the May 2025 ruling was pending in January 2026 [35]. The Polymarket case shows the reverse: a resolution widely regarded as false that no institution reversed [22]. A protocol that relies on an oracle is relying, at the last step, on whoever will intervene when the oracle is wrong, and should say who that is.</p>
+<h3 id="human">5.4 Human</h3>
+<p>The human reading is about questions. Prices are the easy case: they are numbers, observed continuously, and many parties see them. Most facts people want on a ledger are not like that. “Has Ukraine agreed to the deal?” required a judgement about what counts as agreement, and the voters made one that many participants disputed [22]. Insurance, supply-chain and credential applications all depend on facts reported by people or by sensors that people install and maintain. Williams and Peterson’s conditions hold for facts that are common knowledge after the event [30]; most of the world’s facts are neither common nor known by everyone. Here the attestation wall is the whole problem, and no catalogue of price exploits measures it.</p>
+<h2 id="synthesis">6. Synthesis</h2>
+<p>A ledger can verify who said something, never whether it is true. Every oracle design moves that limit to a different party; none removes it. Among sixteen catalogued failures, the deep form of the problem (a reporter deciding a fact falsely) appears in one case, a $7 million market, and a demonstrated break of trusted hardware has caused none. Most of the money was lost on a shallower problem: protocols that treated a market price or a manipulable on-chain value as the truth, and lent against it more than the market’s depth could defend. A simple model shows why this is structural. Moving a price costs in proportion to the square root of the move, and the borrowing gained grows in proportion to the move, so without a cap any exposure is attackable. Code and configuration errors are the second source of loss. And when an oracle fails, the final judgement has been made off the ledger, by companies, validators and courts.</p>
+<p>For builders the advice follows. Choose sources whose depth exceeds what you secure with them, not merely sources that are decentralised. Cap what can be borrowed against any asset in line with the depth of its market. Read several deep sources rather than one, and bound how far a price can move between updates. Test the configuration that combines feeds, because the feeds may be right and the combination wrong. And say who decides when the oracle is wrong, because someone will.</p>
+<p>Confidence in Proposition 1 is high: it is a comparison of growth rates. Confidence in the catalogue’s facts is moderate to high: each case rests on one or two reports, mostly from the crypto press and the projects themselves. Confidence in F1 as a general statement is moderate: the catalogue is not a random sample, and its largest single-venue case dominates one of the measures.</p>
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>The argument.</strong> The catalogue is a collection of failures with no denominator. Decentralised price feeds serve thousands of protocols and settle very large values every day without incident; a list of sixteen failures says nothing about how often oracles fail. Worse, most of the B cases are not oracle failures at all: the oracle reported the market price correctly, and the protocol made a bad lending decision. Calling them oracle failures inflates the problem and then claims to have found that it is shallow. Meanwhile, the deep problem is underrepresented by construction, since a false fact that nobody contests never appears in any record: a manipulated sensor reading or a bribed reporter that is never caught produces no incident report.</p>
+<p><strong>The answer.</strong> The first point is correct, and F5 says so. The catalogue claims nothing about frequency, only about which assumption broke in the failures that are known. The second point is largely accepted, and is the paper’s thesis restated. The B cases are oracle failures in the sense that matters to a builder, since a protocol acted on a false belief about the value of its collateral, but the falsehood came from the protocol’s choice of source and its lending terms, not from the reporter. That is the distinction F1 draws. The third point is the strongest. A failure of attestation that goes undetected leaves no trace, so the catalogue undercounts D and E by an unknown amount. That is the series’ third principle again: the record witnesses only what is caught.</p>
+<p><strong>What is conceded.</strong> The catalogue cannot show that attestation failures are rare, only that they are rare among the failures that were detected and reported. The shallow problem is where the reported money went; the deep problem may be where the unreported money goes.</p>
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>A large loss from reporter dishonesty in a committee or vote</strong>, comparable in size to the market-manipulation cases. That would weaken F1 and F3.</li>
+<li><strong>A real-world asset failure</strong>: a tokenised bond, commodity or property claim whose off-chain fact (a payment, a delivery, a title) was misreported on chain at scale. That would move the deep problem into the losses.</li>
+<li><strong>An exploited break of trusted hardware</strong> in a live oracle.</li>
+<li><strong>A protocol that lends without caps against a thin market and suffers no manipulation</strong> over a long period, under adversarial attention. That would count against Proposition 1’s practical force, though not against the proposition.</li>
+<li><strong>A settled legal rule</strong> that oracle manipulation is or is not fraud, which would change F4’s institutional picture.</li>
+</ul>
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li><strong>A frequency estimate.</strong> The catalogue has no denominator and claims none.</li>
+<li><strong>A ranking of oracle providers.</strong> Designs are discussed; providers are not compared.</li>
+<li><strong>Precise caps for any protocol.</strong> Table 2 comes from a single-pool, single-block model and shows a shape, not a parameter.</li>
+<li><strong>A legal view</strong> on whether any catalogued attack was a crime.</li>
+<li><strong>A complete list.</strong> Many smaller incidents, and many oracles that never failed, are omitted.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p>Paper 1 (<em>What a Blockchain Is For</em>) sets out what a ledger can guarantee. Paper 3 (<em>Who Pays for Security</em>) compares security bought with value secured, the comparison §5.2 applies to oracles. Paper 7 (<em>The Unit of Account and Its Failure</em>) studies the consistency of prices that oracles report. Paper 12 (<em>Contagion in Composable Finance</em>) follows how an oracle failure travels through dependent protocols. Paper 14 (<em>Markets That Predict</em>) examines the prediction markets whose resolution depends on oracles such as UMA’s. Paper 31 (<em>What Trust Is</em>) treats the general question of whose word to accept.</p>
+<h2 id="appendix-a.-coding-rules">Appendix A. Coding rules</h2>
+<ul>
+<li>A case is coded by the first assumption, in the order world → source → market depth → pipeline → reporters → hardware, whose failure was necessary for the loss.</li>
+<li><strong>A (source error)</strong> if a source reported a value that was false on its own terms.</li>
+<li><strong>A (one venue)</strong> if a source reported a value that was true on its venue, without an identified attacker, and the venue diverged from the wider market.</li>
+<li><strong>B</strong> if an identified attacker moved a market whose price the protocol used, directly or through an average, or moved on-chain state from which the protocol computed a price, such as a vault’s share price (I5). Where a code defect contributed (I6), the case is coded B if the manipulation was necessary in any case.</li>
+<li><strong>C</strong> if the oracle’s or protocol’s code or configuration turned correct inputs into a wrong value, or accepted an input it should have rejected.</li>
+<li><strong>D</strong> if the reporters chose an answer contrary to the fact as most observers understood it.</li>
+<li><strong>E</strong> if the integrity of trusted hardware was broken.</li>
+<li>Amounts are taken as reported, net of returned funds where the source gives them, and labelled by measure. Cases with mixed causes (I1: a source error that two-source aggregation failed to catch) are coded by the first failure.</li>
+</ul>
+<h2 id="appendix-b.-the-cost-model">Appendix B. The cost model</h2>
+<p>For a pool with reserves x of the token and y of the quote asset, price p = y/x and invariant xy = K. Raising the price to kp requires reserves x/√k and y√k, so the attacker pays y(√k − 1) and receives x(1 − 1/√k) tokens, worth y(1 − 1/√k) at the original price. The difference, y(√k + 1/√k − 2), is the cost of the move if the tokens are later sold at the original price. With a borrow cap B, collateral V and loan-to-value λ, the attacker sets V = B/(λk), and the profit B − B/(λk) − y(√k + 1/√k − 2) is maximised over k on a grid; the safe cap is found by bisection. Fees, other pools, arbitrage and the reuse of purchased tokens as collateral are omitted in the held case. In the atomic case, the cost is taken as 2f·y(√k − 1), fees paid on about y(√k − 1) of value each way.</p>
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A ledger verifies signatures, not truth (§2.1)</td>
+<td>established [4, 5, 12]</td>
+</tr>
+<tr class="even">
+<td>The designs and their assumptions (§3.2)</td>
+<td>established from documentation [7, 11, 14, 16, 17, 27, 28, 29]</td>
+</tr>
+<tr class="odd">
+<td>The sixteen cases (Table 1)</td>
+<td>established from reports, one or two sources each</td>
+</tr>
+<tr class="even">
+<td>The coding of each case</td>
+<td>judgement under Appendix A</td>
+</tr>
+<tr class="odd">
+<td>F1: most money lost by taking a manipulable or unrepresentative number as truth</td>
+<td>measured in the catalogue; sensitive to one case; not a frequency claim</td>
+</tr>
+<tr class="even">
+<td>F2: code and configuration second</td>
+<td>measured in the catalogue</td>
+</tr>
+<tr class="odd">
+<td>F3: attestation failures rare among reported losses</td>
+<td>measured in the catalogue; undercounted by construction (§7)</td>
+</tr>
+<tr class="even">
+<td>F4: the final oracle is institutional</td>
+<td>established for the cases; general claim a judgement</td>
+</tr>
+<tr class="odd">
+<td>Proposition 1: uncapped exposure is always attackable</td>
+<td>derived</td>
+</tr>
+<tr class="even">
+<td>Table 2 and the atomic safe caps</td>
+<td>derived from a stated model</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References</h2>
+<p>[1] Angeris, G., Kao, H.-T., Chiang, R., Noyes, C. and Chitra, T. (2019). An analysis of Uniswap markets. arXiv:1911.03380. https://arxiv.org/abs/1911.03380</p>
+<p>[2] The Block (2025). Binance pays $283 million in compensation following Friday’s depegs, covering user losses. 12 October 2025. https://www.theblock.co/news/markets/2025-10-12-binance-pays-283-million-in-compensation-following-fridays-depegs-covering-user-losses-374295</p>
+<p>[3] Blockworks (2022). Mango Markets mangled by oracle manipulation for $112M. October 2022. https://blockworks.co/news/mango-markets-mangled-by-oracle-manipulation-for-112m</p>
+<p>[4] Buterin, V. (2014). SchellingCoin: a minimal-trust universal data feed. <em>Ethereum Foundation Blog</em>, 28 March 2014. https://blog.ethereum.org/2014/03/28/schellingcoin-a-minimal-trust-universal-data-feed</p>
+<p>[5] Caldarelli, G. (2020). Understanding the blockchain oracle problem: a call for action. <em>Information</em>, 11(11), 509. doi:10.3390/info11110509</p>
+<p>[6] The Daily Hodl (2023). Crypto hackers stole $386,200,000 from DeFi protocols via oracle manipulation attacks in 2022: Chainalysis. 10 March 2023. https://dailyhodl.com/2023/03/10/crypto-hackers-stole-386200000-from-defi-protocols-via-oracle-manipulation-attacks-in-2022-chainalysis/</p>
+<p>[7] Chainlink. The 3 levels of data aggregation in Chainlink price feeds. Chainlink blog. https://chain.link/blog/levels-of-data-aggregation-in-chainlink-price-feeds</p>
+<p>[8] Cointelegraph (2025). KiloEx exploited: attacker used price oracle in $7.5 million hack. 15 April 2025. https://cointelegraph.com/news/kiloex-exploited-attacker-used-price-oracle-7-5-million</p>
+<p>[9] Cointelegraph (2026). Bonzo Lend reports $9M oracle exploit on Hedera. 11 July 2026. https://cointelegraph.com/news/bonzo-lend-9m-oracle-exploit-hedera</p>
+<p>[10] C.R.E.A.M. Finance (2021). Post-mortem: exploit Oct 27. https://medium.com/cream-finance/post-mortem-exploit-oct-27-507b12bb6f8e</p>
+<p>[11] The Hacker News (2025). $50 Battering RAM attack breaks Intel and AMD cloud security protections. 30 September 2025 (research by J. De Meulemeester, D. Oswald, I. Verbauwhede and J. Van Bulck). https://thehackernews.com/2025/10/50-battering-ram-attack-breaks-intel.html</p>
+<p>[12] Eskandari, S., Salehi, M., Gu, W. C. and Clark, J. (2021). SoK: oracles from the ground truth to market manipulation. <em>Proceedings of the 3rd ACM Conference on Advances in Financial Technologies (AFT ’21)</em>. https://arxiv.org/abs/2106.00667</p>
+<p>[13] Inverse Finance (2022). INV price manipulation incident. https://inverse.finance/blog/posts/en-US/inv-price-manipulation-incident</p>
+<p>[14] Mackinga, T., Nadahalli, T. and Wattenhofer, R. (2022). TWAP oracle attacks: easier done than said? <em>IEEE International Conference on Blockchain and Cryptocurrency (ICBC 2022)</em>. https://eprint.iacr.org/2022/445</p>
+<p>[15] Peterson, J., Krug, J., Zoltu, M., Williams, A. K. and Alexander, S. (2015, revised 2020). Augur: a decentralized oracle and prediction market platform. arXiv:1501.01042. https://arxiv.org/abs/1501.01042</p>
+<p>[16] Pyth Network. Why update prices. Developer documentation (accessed 8 December 2026). https://docs.pyth.network/price-feeds/core/why-update-prices</p>
+<p>[17] Sky (formerly MakerDAO). OSM (Oracle Security Module). Developer documentation (accessed 8 December 2026). https://developers.skyeco.com/protocol/core/osm</p>
+<p>[18] Synthetix (2019). Response to oracle incident. Synthetix blog, June 2019. https://blog.synthetix.io/response-to-oracle-incident/</p>
+<p>[19] The Block (2020). bZx attacked again, $645K in ETH estimated to be lost. 18 February 2020. https://www.theblock.co/post/56207/bzx-exploit-flash-loan</p>
+<p>[20] The Block (2020). DeFi protocol Harvest Finance exploited, attacker drained $33.8M and then returned $2.5M. 26 October 2020. https://www.theblock.co/post/82292/defi-protocol-harvest-finance-exploited</p>
+<p>[21] The Block (2020). DAI price increase led to a massive $88 million worth of liquidations at DeFi protocol Compound. 26 November 2020. https://www.theblock.co/news/defi/2020-11-26-dai-compound-dydx-liquidations-defi-85850</p>
+<p>[22] The Block (2025). Polymarket says governance attack by UMA whale to hijack a bet’s resolution is “unprecedented”. 26 March 2025. https://www.theblock.co/post/348171</p>
+<p>[23] The Block (2025). U.S. judge overturns fraud convictions of Mango Markets exploiter Eisenberg, determining improper venue. 24 May 2025. https://www.theblock.co/post/355666</p>
+<p>[24] The Block (2026). DeFi lending protocol Moonwell hit with $1.8 million bad debt after oracle misconfiguration. 18 February 2026. https://www.theblock.co/post/390302/defi-lending-protocol-moonwell-hit-with-1-8-million-bad-debt-after-oracle-misconfiguration</p>
+<p>[25] The Record (2022). Collapse of Luna cryptocurrency leads to $11 million exploit on Venus Protocol. May 2022. https://therecord.media/collapse-of-luna-cryptocurrency-leads-to-11-million-exploit-on-venus-protocol/</p>
+<p>[26] TRM Labs (2026). Number of price-manipulation attacks hits all-time high as USD 75 million is stolen from Tectonic. 31 August 2026. https://www.trmlabs.com/resources/blog/number-of-price-manipulation-attacks-hits-all-time-high-as-usd-75-million-is-stolen-from-tectonic</p>
+<p>[27] UMA. How does UMA’s oracle work? Documentation (accessed 8 December 2026). https://docs.uma.xyz/protocol-overview/how-does-umas-oracle-work</p>
+<p>[28] Zhang, F., Cecchetti, E., Croman, K., Juels, A. and Shi, E. (2016). Town Crier: an authenticated data feed for smart contracts. <em>Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS ’16)</em>. https://eprint.iacr.org/2016/168</p>
+<p>[29] Zhang, F., Maram, D., Malvai, H., Goldfeder, S. and Juels, A. (2020). DECO: liberating web data using decentralized oracles for TLS. <em>Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS ’20)</em>. https://arxiv.org/abs/1909.00938</p>
+<p>[30] Williams, A. K. and Peterson, J. (2019). Decentralized common knowledge oracles. <em>Ledger</em>, 4. doi:10.5195/ledger.2019.166</p>
+<p>[31] <em>What Cannot Be Helped</em> (2026). Derivation of Value, Volume V, first anthology. <code>anthology-2/dov-papers/what-cannot-be-helped.md</code>.</p>
+<p>[32] The Block (2022). Mango Markets exploiter comes clean, claims all actions were legal. 15 October 2022. https://www.theblock.co/news/regulation/2022-10-15-mango-markets-exploiter-comes-clean-claims-all-actions-were-legal-177424</p>
+<p>[33] CryptoSlate (2025). KiloEx recovers $7.5M after promising attacker 10% bounty. 18 April 2025. https://cryptoslate.com/kiloex-recovers-7-5m-after-promising-attacker-10-bounty/</p>
+<p>[34] The Defiant (2026). Moonwell loses $8.7 million to MAMO price manipulation on Base. 27 August 2026. https://thedefiant.io/news/hacks/moonwell-loses-8-7-million-to-mamo-price-manipulation-on-base</p>
+<p>[35] DL News (2026). Prosecutors appeal acquittal of Mango Markets exploiter Avraham Eisenberg. 7 January 2026. https://dlnews.com/articles/defi/prosecutors-appeal-acquittal-of-mango-markets-exploiter</p>
+<hr />
+<p><em>The Problem of Outside Truth, v0.2 draft, 8 December 2026. v0.2 applies the cold read and reference audit: Mango and Tectonic counted net of returns and reversals, so the B total falls from $373m to $240m (92 per cent of amounts taken) and its sensitivity to Cream is stated; Cream’s share-price manipulation brought explicitly within B; the cost model split into atomic attacks (fees only) and held attacks; F4 counted (seven cases); sources added for the Mango return, the KiloEx recovery, the Moonwell MAMO mechanism and the pending Mango appeal; the Inverse funding detail and the first anthology’s substrates corrected. Corrections will be made in place and logged in the series errata.</em></p>
+</article>
+<nav class="pager"><a class="prev" href="12-contagion-in-composable-finance.html">← 12. Contagion in Composable Finance</a><a class="next" href="14-markets-that-predict.html">14. Markets That Predict →</a></nav>
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

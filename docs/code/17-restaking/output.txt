@@ -1,0 +1,77 @@
+==============================================================================
+1. ROBUSTNESS vs OVERCOLLATERALIZATION gamma (24 operators, 10 services, each operator on 4, alpha = 1/2)
+   Shock: the largest operator's stake is lost. Bound (Durvasula-Roughgarden): total loss <= (1 + 1/gamma) * shock
+   total stake 100; largest operator 32.85; operators per service 8-13
+   gamma 1.00: total loss  32.85 ( 1.00x the shock) in 0 attack round(s); bound   65.71
+   gamma 0.50: total loss  59.68 ( 1.82x the shock) in 1 attack round(s); bound   98.56
+   gamma 0.25: total loss  70.32 ( 2.14x the shock) in 1 attack round(s); bound  164.27
+   gamma 0.10: total loss  70.32 ( 2.14x the shock) in 1 attack round(s); bound  361.39
+   gamma 0.05: total loss  70.32 ( 2.14x the shock) in 1 attack round(s); bound  689.92
+   gamma 0.00: total loss  70.32 ( 2.14x the shock) in 1 attack round(s); bound     inf
+==============================================================================
+2. REUSE: services per operator (gamma = 0.1, same shock)
+   reuse 1: shock 32.85, total loss  32.85 ( 1.00x), rounds 0, bound 361.39
+   reuse 2: shock 32.85, total loss  32.85 ( 1.00x), rounds 0, bound 361.39
+   reuse 4: shock 32.85, total loss  70.32 ( 2.14x), rounds 1, bound 361.39
+   reuse 6: shock 32.85, total loss  66.96 ( 2.04x), rounds 1, bound 361.39
+   reuse 8: shock 32.85, total loss  70.65 ( 2.15x), rounds 1, bound 361.39
+==============================================================================
+3. SHOCK SIZE: lose the k largest operators (gamma = 0.1, reuse 4)
+   1 largest lost (32.85): total  70.32 ( 2.14x), rounds 1, bound 361.39
+   2 largest lost (39.09): total  69.47 ( 1.78x), rounds 1, bound 430.02
+   3 largest lost (44.41): total  74.15 ( 1.67x), rounds 1, bound 488.55
+   5 largest lost (54.05): total  83.04 ( 1.54x), rounds 1, bound 594.59
+==============================================================================
+4. CONCENTRATION: operator stake inequality (Pareto shape; lower = more concentrated), gamma = 0.1
+   shape 3.0: largest operator 12.93%, total loss  53.87 ( 4.17x), rounds 1
+   shape 1.5: largest operator 32.85%, total loss  70.32 ( 2.14x), rounds 1
+   shape 1.0: largest operator 60.75%, total loss  83.38 ( 1.37x), rounds 1
+   shape 0.7: largest operator 86.47%, total loss  94.45 ( 1.09x), rounds 1
+==============================================================================
+5. PUBLISHED FIGURES
+   DefiLlama: EigenCloud (EigenLayer) TVL $4.18bn on 2 Dec 2026 (headline, retrieved 8 Dec); all-time high $22.06bn on 14 Aug 2025
+   Durvasula-Roughgarden example: gamma = 0.10, shock 0.1% -> bound 1.1%
+==============================================================================
+6. SMALL SHOCKS: every operator loses the same fraction psi of its stake (a correlated fault, e.g. a shared client
+   bug), reuse 4. Total loss as % of total stake, by psi. A uniform cut scales every attack cost by (1 - psi)
+   and leaves profits alone, so an attack opens exactly when (1 + gamma)(1 - psi) < 1, i.e. psi > gamma/(1 + gamma).
+   gamma 0.50 (threshold gamma/(1+gamma) = 33.3%):  2%:  2.0  4%:  4.0  6%:  6.0  9%:  9.0 12%: 12.0 18%: 18.0 22%: 22.0 30%: 30.0
+   gamma 0.25 (threshold gamma/(1+gamma) = 20.0%):  2%:  2.0  4%:  4.0  6%:  6.0  9%:  9.0 12%: 12.0 18%: 18.0 22%: 50.9 30%: 55.9
+   gamma 0.10 (threshold gamma/(1+gamma) =  9.1%):  2%:  2.0  4%:  4.0  6%:  6.0  9%:  9.0 12%: 44.6 18%: 48.4 22%: 50.9 30%: 55.9
+   gamma 0.05 (threshold gamma/(1+gamma) =  4.8%):  2%:  2.0  4%:  4.0  6%: 40.8  9%: 42.7 12%: 44.6 18%: 48.4 22%: 50.9 30%: 55.9
+   Single mid-sized operator removed (median stake), by gamma:
+   gamma 0.50: shock 2.54, total loss   2.54 ( 1.00x), rounds 0
+   gamma 0.25: shock 2.54, total loss   2.54 ( 1.00x), rounds 0
+   gamma 0.10: shock 2.54, total loss   2.54 ( 1.00x), rounds 0
+   gamma 0.05: shock 2.54, total loss  37.27 (14.65x), rounds 1
+   gamma 0.00: shock 2.54, total loss  37.27 (14.65x), rounds 1
+==============================================================================
+7. ROBUSTNESS ACROSS 20 RANDOM GRAPHS (largest operator lost, reuse 4): share of graphs that cascade, mean multiple
+   gamma 0.50: cascades in 6/20; multiple mean 1.25, max 2.12, bound   3.0
+   gamma 0.25: cascades in 10/20; multiple mean 1.58, max 3.19, bound   5.0
+   gamma 0.10: cascades in 19/20; multiple mean 3.12, max 5.38, bound  11.0
+   reuse 1 (gamma 0.10): cascades in 8/20; multiple mean 1.13, max 1.70
+   reuse 2 (gamma 0.10): cascades in 19/20; multiple mean 2.11, max 5.00
+   reuse 3 (gamma 0.10): cascades in 18/20; multiple mean 2.59, max 5.29
+   reuse 4 (gamma 0.10): cascades in 19/20; multiple mean 3.12, max 5.38
+   reuse 6 (gamma 0.10): cascades in 16/20; multiple mean 2.79, max 7.35
+==============================================================================
+8. THE LIQUIDITY CHANNEL: a looped liquid-restaking-token position (deposit LRT, borrow ETH, buy LRT, repeat)
+   Loan-to-value per loop l gives leverage L = 1/(1-l). With liquidation threshold LT (LRT priced in ETH),
+   the position is liquidated when the LRT/ETH price falls by more than d* = 1 - l/LT = 1 - (1 - 1/L)/LT.
+   LT 0.93: L= 3x d*= 28.3%  L= 4x d*= 19.4%  L= 6x d*= 10.4%  L= 8x d*=  5.9%  L=10x d*=  3.2%  L=15x d*= -0.4%
+   LT 0.95: L= 3x d*= 29.8%  L= 4x d*= 21.1%  L= 6x d*= 12.3%  L= 8x d*=  7.9%  L=10x d*=  5.3%  L=15x d*=  1.8%
+   Renzo ezETH, 24 Apr 2024: fell ~18% on aggregate markets (The Block), far more on thin DEX pools.
+   Leverage above which a 7% fall liquidates: LT 0.93: L >  7.4x, LT 0.95: L >  8.6x
+   Leverage above which a 18% fall liquidates: LT 0.93: L >  4.2x, LT 0.95: L >  4.5x
+   The depeg came from redemptions not being live, not from slashing: no slashing occurred.
+==============================================================================
+9. UNIQUE STAKE vs SHARED COLLATERAL (20 random graphs, reuse 4, largest operator lost)
+   Unique stake (EigenLayer since April 2025): each operator splits its stake evenly across its services and each
+   slice is slashable by one service only. Services are then independent: an attack on s costs the cheapest
+   coalition holding alpha of s's slices, and slashes only those slices. Profits proportional to each service's
+   stake, scaled so the network's gamma (the tightest service or set) is the target, as in sections 1-7.
+   Under unique stake there is no propagation: any loss beyond the shock is a direct attack on a weakened service.
+   gamma 0.50: unique stake cascades 14/20, mean 1.25x, max 1.65x | shared  6/20, mean 1.25x, max 2.12x
+   gamma 0.25: unique stake cascades 20/20, mean 1.60x, max 2.06x | shared 10/20, mean 1.58x, max 3.19x
+   gamma 0.10: unique stake cascades 20/20, mean 1.91x, max 2.69x | shared 19/20, mean 3.12x, max 5.38x

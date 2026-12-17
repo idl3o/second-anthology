@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20-smart-contracts/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/20-smart-contracts</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. Major code-level exploits: class and cheapest catching method
+========================================================================
+15 incidents: gross $2,457m, recovered/returned/frozen $1,339m, net $1,118m
+  The DAO            2016    50.0     0.0 reentrancy    S generic=True  audited=False
+  Parity multisig    2017   150.0   150.0 access/init   T generic=True  audited=True
+  Poly Network       2021   611.0     0.0 access/init   V generic=True  audited=True
+  Cream (Oct 2021)   2021   130.0   130.0 oracle        E generic=False audited=True
+  Wormhole           2022   326.0   186.0 verification  T generic=True  audited=True
+  Beanstalk          2022   182.0   182.0 governance    E generic=False audited=True
+  Nomad              2022   190.0   151.2 access/init   T generic=True  audited=True
+  Mango Markets      2022   114.0    47.0 oracle        E generic=False audited=False
+  Euler              2023   197.0    20.0 accounting    F generic=True  audited=True
+  Curve/Vyper        2023    70.0    18.0 compiler      C generic=False audited=True
+  KyberSwap Elastic  2023    48.0    43.3 arithmetic    F generic=True  audited=True
+  Cetus              2025   223.0    61.0 arithmetic    V generic=True  audited=True
+  Balancer v2        2025   128.0   100.0 arithmetic    F generic=True  audited=True
+  Truebit            2026    26.4    26.4 arithmetic    F generic=True  audited=False
+  Verus              2026    11.6     3.1 accounting    F generic=True  audited=False
+
+By cheapest catching method:
+  C             n= 1 gross    70.0 ( 2.8%) net    18.0 ( 1.6%)
+  E             n= 3 gross   426.0 (17.3%) net   359.0 (32.1%)
+  F             n= 5 gross   411.0 (16.7%) net   192.8 (17.2%)
+  S             n= 1 gross    50.0 ( 2.0%) net     0.0 ( 0.0%)
+  T             n= 3 gross   666.0 (27.1%) net   487.2 (43.6%)
+  V             n= 2 gross   834.0 (33.9%) net    61.0 ( 5.5%)
+
+By bug class:
+  access/init   n= 3 gross   951.0 (38.7%) net   301.2 (26.9%)
+  accounting    n= 2 gross   208.6 ( 8.5%) net    23.1 ( 2.1%)
+  arithmetic    n= 4 gross   425.4 (17.3%) net   230.7 (20.6%)
+  compiler      n= 1 gross    70.0 ( 2.8%) net    18.0 ( 1.6%)
+  governance    n= 1 gross   182.0 ( 7.4%) net   182.0 (16.3%)
+  oracle        n= 2 gross   244.0 ( 9.9%) net   177.0 (15.8%)
+  reentrancy    n= 1 gross    50.0 ( 2.0%) net     0.0 ( 0.0%)
+  verification  n= 1 gross   326.0 (13.3%) net   186.0 (16.6%)
+
+By generic invariant suffices:
+  False         n= 4 gross   496.0 (20.2%) net   377.0 (33.7%)
+  True          n=11 gross  1961.0 (79.8%) net   741.0 (66.3%)
+
+By audited before:
+  False         n= 4 gross   202.0 ( 8.2%) net    76.5 ( 6.8%)
+  True          n=11 gross  2255.0 (91.8%) net  1041.5 (93.2%)
+
+Caught by code-level methods given a stated property (S/T/F/V): n=11, net share 66.3%
+Sensitivity, adding Liquid Network: net $1,165m, generic share 67.6%, code-level share 67.6%
+Sensitivity, recoding as generic: Mango 70.5%, Cream 77.9%, both 82.1%
+Sensitivity, Wormhole as static analysis: S share 16.6% moves from T
+Outside the contract&#39;s own code (economic E, compiler C): n=4, net share 33.7%
+
+========================================================================
+2. Unseen bugs: beta-binomial detection model
+========================================================================
+Target: 54% of detected bugs found by exactly one auditor.
+   n     a  b solving   mean p  undetected
+  10   0.1       4.04   0.0241       87.6%
+  10   0.3       5.45   0.0522       72.2%
+  10   1.0      10.57   0.0865       51.4%
+  10   3.0      25.63   0.1048       38.4%
+  10  30.0     231.42   0.1148       30.2%
+  30   0.1      12.28   0.0081       88.1%
+  30   0.3      16.98   0.0174       73.4%
+  30   1.0      34.04   0.0285       53.2%
+  30   3.0      84.18   0.0344       40.4%
+  30  30.0     768.43   0.0376       32.4%
+ 100   0.1      41.08   0.0024       88.3%
+ 100   0.3      57.30   0.0052       73.8%
+ 100   1.0     116.22   0.0085       53.8%
+ 100   3.0     289.13   0.0103       41.1%
+ 100  30.0    2648.45   0.0112       33.1%
+Good-Turing check: with f1 singletons among N found and sample size large, missing mass
+is of the order f1/(total detections); singleton-heavy samples imply much unfound.
+
+========================================================================
+3. Bug-bounty discovery curve (Immunefi, programs by age)
+========================================================================
+F(t) = pi (1 - exp(-h t)): pi = 0.934, h = 0.950/yr (half-life 0.73 yr), SSE 0.00524
+  age 1+ yr: observed 0.614, fitted 0.573
+  age 2+ yr: observed 0.739, fitted 0.794
+  age 3+ yr: observed 0.872, fitted 0.880
+  age 4+ yr: observed 0.929, fitted 0.913
+  age 5+ yr: observed 0.939, fitted 0.926
+Median critical payout $20,000; mean $114,355; total $107.3m over 593 programs (Immunefi 2026).
+  mean/median = 5.7: heavy right tail
+
+========================================================================
+4. Containment: loss bound under an outflow cap
+========================================================================
+Max loss &lt;= min(exploitable value, c * tau * TVL), c = cap per hour as share of TVL,
+tau = hours from first malicious outflow to effective pause.
+  c = 2%/h: tau=0.25h -&gt;  0.5%  tau=   1h -&gt;  2.0%  tau=   6h -&gt; 12.0%
+  c = 5%/h: tau=0.25h -&gt;  1.2%  tau=   1h -&gt;  5.0%  tau=   6h -&gt; 30.0%
+  c = 10%/h: tau=0.25h -&gt;  2.5%  tau=   1h -&gt; 10.0%  tau=   6h -&gt; 60.0%
+Observed drain durations (reported): Drift ~12 min of withdrawals; Kelp paused after 46 min;
+Cetus and Balancer drained within minutes to hours. A cap binds only if it is set below the
+drain rate and the response is faster than (exploitable value)/(c*TVL).
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

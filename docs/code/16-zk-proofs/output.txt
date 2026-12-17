@@ -1,0 +1,177 @@
+========================================================================
+1. Implied annual decline factors from published benchmarks
+========================================================================
+claim                                   total x  years per year x
+Ethproofs single-GPU block proof           16.0   0.85       25.7
+EF latency headline                        60.0   0.89      101.0
+EF cost headline (x45)                     45.0   0.89       73.1
+Ethproofs latency (x5)                      5.0   0.85        6.6
+Ethproofs cost (x15)                       15.0   0.85       23.8
+Ethproofs $/proof 1.69 -> 0.01            169.0   0.85      405.6
+Single GPU, Dec 2025 -> zkDTVM Dec 2026     14.0   1.00       14.1
+Zcash shielded spend                       16.1   2.00        4.0
+Note: the 28 Jan 2025 start date is Ethproofs' launch; the EF and Ethproofs
+headlines do not state baselines, so the start date is an assumption.
+
+GPU-seconds per mainnet block (work, not latency):
+  SP1 Hypercube, 20 May 2025          160 x RTX 4090  latency  10.3 s  ->    1648 GPU-s
+  SP1 Hypercube, 18 Nov 2025           16 x RTX 5090  latency  10.0 s  ->     160 GPU-s
+  Ethproofs single GPU, Dec 2025        1 x RTX 5090  latency  60.0 s  ->      60 GPU-s
+  AntChain zkDTVM, 5 Dec 2026 (avg)     1 x RTX 5090  latency   4.3 s  ->       4 GPU-s
+  Cluster work fell >= 10x in six months (and 4090 -> 5090 is ~1.3-2x of it).
+  Parallel clusters spend 2-3x more GPU-s per block than one GPU: latency costs work.
+
+========================================================================
+2. Per-block cost and energy of proving Ethereum L1
+========================================================================
+blocks per year (12 s slots, all filled): 2,629,800
+  G =     4 GPU-s/block: cost $0.0004-0.0006/block, $1k-1k/yr; energy 0.7 Wh/block, 1.8 MWh/yr (GPU board only)
+  G =    60 GPU-s/block: cost $0.0062-0.0078/block, $16k-21k/yr; energy 9.6 Wh/block, 25.2 MWh/yr (GPU board only)
+  G =   160 GPU-s/block: cost $0.0164-0.0209/block, $43k-55k/yr; energy 25.6 Wh/block, 67.2 MWh/yr (GPU board only)
+  G=  4.29, k=1:     1.8 MWh/yr =  0.07% of CCRI 2022,  0.02% of CCAF 2026
+  G=  4.29, k=5:     9.0 MWh/yr =  0.35% of CCRI 2022,  0.11% of CCAF 2026
+  G= 60.00, k=1:    25.2 MWh/yr =  0.97% of CCRI 2022,  0.32% of CCAF 2026
+  G= 60.00, k=5:   126.0 MWh/yr =  4.85% of CCRI 2022,  1.60% of CCAF 2026
+  G=160.00, k=1:    67.2 MWh/yr =  2.58% of CCRI 2022,  0.85% of CCAF 2026
+  G=160.00, k=5:   336.0 MWh/yr = 12.92% of CCRI 2022,  4.27% of CCAF 2026
+
+Latency constraint (Proposition 1): N = W g L / T GPUs; L_max = (P/p) T / (W g)
+  10 kW cap admits at most 17 RTX 5090 boards (GPU power alone)
+  Nov 2025 (16 GPUs, <=10 s): 160.0 GPU-s over 20 Mgas used -> g = 8.000 GPU-s/Mgas
+  Nov 2025 (16 GPUs, <=10 s): 160.0 GPU-s over 30 Mgas used -> g = 5.333 GPU-s/Mgas
+  Dec 2026 (1 GPU, 4.29 s avg): 4.29 GPU-s over 20 Mgas used -> g = 0.214 GPU-s/Mgas
+  Dec 2026 (1 GPU, 4.29 s avg): 4.29 GPU-s over 30 Mgas used -> g = 0.143 GPU-s/Mgas
+
+  Calibration Nov 2025 (16 GPUs, <=10 s), central g = 6.400 GPU-s/Mgas
+  limit Mgas     W=1     W=3    W=10   (GPUs for a full block in 10 s)
+          45    28.8    86.4   288.0
+          60    38.4   115.2   384.0
+         150    96.0   288.0   960.0
+         600   384.0  1152.0  3840.0
+         680   435.2  1305.6  4352.0
+  L_max inside 10 kW, W= 1:      27 Mgas
+  L_max inside 10 kW, W= 3:       9 Mgas
+  L_max inside 10 kW, W=10:       3 Mgas
+
+  Calibration Dec 2026 (1 GPU, 4.29 s avg), central g = 0.172 GPU-s/Mgas
+  limit Mgas     W=1     W=3    W=10   (GPUs for a full block in 10 s)
+          45     0.8     2.3     7.7
+          60     1.0     3.1    10.3
+         150     2.6     7.7    25.7
+         600    10.3    30.9   103.0
+         680    11.7    35.0   116.7
+  L_max inside 10 kW, W= 1:     991 Mgas
+  L_max inside 10 kW, W= 3:     330 Mgas
+  L_max inside 10 kW, W=10:      99 Mgas
+
+  Nov 2025 calibration: years until a full block fits in 10 kW, if g falls f-fold
+  a year while the limit grows 1x / 2x / 3x a year from 60 Mgas:
+    W=1, f=   2: Lmax0   27 Mgas -> 1.2 yr, never, never
+    W=1, f=   5: Lmax0   27 Mgas -> 0.5 yr, 0.9 yr, 1.6 yr
+    W=1, f=  15: Lmax0   27 Mgas -> 0.3 yr, 0.4 yr, 0.5 yr
+    W=3, f=   2: Lmax0    9 Mgas -> 2.8 yr, never, never
+    W=3, f=   5: Lmax0    9 Mgas -> 1.2 yr, 2.1 yr, 3.7 yr
+    W=3, f=  15: Lmax0    9 Mgas -> 0.7 yr, 0.9 yr, 1.2 yr
+  Realised: single-GPU work fell ~14x between Dec 2025 and Dec 2026 (section 1).
+
+========================================================================
+3. Provable vs conjectured FRI security
+========================================================================
+  rate   unique  Johnson  capacity   bits per query (eta -> 0)
+0.5000    0.415    0.500     1.000
+0.2500    0.678    1.000     2.000
+0.1250    0.830    1.500     3.000
+0.0625    0.913    2.000     4.000
+
+Queries for 128 bits (query phase only), with grinding of z bits:
+  rate   z  unique  Johnson  capacity   J/C
+0.5000   0     309      256       128  2.00
+0.5000  16     270      224       112  2.00
+0.5000  20     261      216       108  2.00
+0.2500   0     189      128        64  2.00
+0.2500  16     166      112        56  2.00
+0.2500  20     160      108        54  2.00
+0.1250   0     155       86        43  2.00
+0.1250  16     135       75        38  1.97
+0.1250  20     131       72        36  2.00
+0.0625   0     141       64        32  2.00
+0.0625  16     123       56        28  2.00
+0.0625  20     119       54        27  2.00
+
+Commit-phase (proximity-gap) bits under the BCIKS Johnson bound, KoalaBear^e, rate 1/2, m=3:
+ log2 n     e=4     e=5     e=6     e=8
+     20    71.4   102.4   133.4   195.3
+ (O(n))    91.4   122.4   153.4   215.3
+     22    67.4    98.4   129.4   191.3
+ (O(n))    89.4   120.4   151.4   213.3
+     24    63.4    94.4   125.4   187.3
+ (O(n))    87.4   118.4   149.4   211.3
+  (coefficient 2 instead of 3 changes each entry by 0.6 bits; batching L functions
+   multiplies the error by ~L, costing log2 L bits)
+
+Joint optimum over regimes (z = 16 grinding, target 128 bits):
+  unique-decoding regime: commit error ~ n/|F| (BCIKS)
+  Johnson regime: BCIKS error above, m chosen to minimise queries, delta > (1-rho)/2
+  rate 0.5, e=4: field 124 bits: no regime reaches 128 bits
+  rate 0.5, e=5: field 155 bits: best = unique, 270 queries, commit 133 bits
+  rate 0.5, e=6: field 186 bits: best = unique, 270 queries, commit 164 bits
+  rate 0.5, e=8: field 248 bits: best = Johnson, m=325, 225 queries, commit 146 bits
+    [O(n) Johnson variant] rate 0.5, e=4: no regime reaches 128 bits
+    [O(n) Johnson variant] rate 0.5, e=5: best = unique, 270 queries, commit 133 bits
+    [O(n) Johnson variant] rate 0.5, e=6: best = Johnson, m=34, 234 queries, commit 128 bits
+    [O(n) Johnson variant] rate 0.5, e=8: best = Johnson, m=325, 225 queries, commit 168 bits
+  rate 0.5: conjectured (capacity) regime, field large enough: 112 queries
+  rate 0.25, e=4: field 124 bits: no regime reaches 128 bits
+  rate 0.25, e=5: field 155 bits: best = unique, 166 queries, commit 132 bits
+  rate 0.25, e=6: field 186 bits: best = unique, 166 queries, commit 163 bits
+  rate 0.25, e=8: field 248 bits: best = Johnson, m=82, 113 queries, commit 156 bits
+    [O(n) Johnson variant] rate 0.25, e=4: no regime reaches 128 bits
+    [O(n) Johnson variant] rate 0.25, e=5: best = unique, 166 queries, commit 132 bits
+    [O(n) Johnson variant] rate 0.25, e=6: best = Johnson, m=21, 116 queries, commit 131 bits
+    [O(n) Johnson variant] rate 0.25, e=8: best = Johnson, m=82, 113 queries, commit 179 bits
+  rate 0.25: conjectured (capacity) regime, field large enough: 56 queries
+
+Illustrative proof size (bytes) for a FRI proof, by query count:
+  conjectured (capacity), rate 1/2 q= 112 large layer    :    804 KiB
+  conjectured (capacity), rate 1/2 q= 112 recursion layer:    619 KiB
+  proven, rate 1/2, e=5            q= 270 large layer    :   1975 KiB
+  proven, rate 1/2, e=5            q= 270 recursion layer:   1524 KiB
+  proven, rate 1/2, e=8            q= 225 large layer    :   1742 KiB
+  proven, rate 1/2, e=8            q= 225 recursion layer:   1355 KiB
+  proven, rate 1/4, e=8            q= 113 large layer    :    918 KiB
+  proven, rate 1/4, e=8            q= 113 recursion layer:    720 KiB
+  (no Merkle path sharing; real systems dedupe ~20-40%. Read ratios, not levels.)
+  EF targets: <= 600 KiB at 100-bit (M2), <= 300 KiB at 128-bit (M3)
+
+========================================================================
+4. Trusted-setup failure: participants vs shared-code term
+========================================================================
+P(fail) = s + (1 - s) * p^N; p = chance a participant is compromised or colludes,
+s = chance of a flaw common to all contributions (scheme, client code, verifier).
+       N        p=0.5        p=0.9       p=0.99   (s = 0)
+       1    5.000e-01    9.000e-01    9.900e-01
+       6    1.562e-02    5.314e-01    9.415e-01
+      90    8.078e-28    7.618e-05    4.047e-01
+    1000   9.333e-302    1.748e-46    4.317e-05
+  141416    0.000e+00    0.000e+00    0.000e+00
+  s=1e-03, p=0.9, N=     6: P(fail) = 5.319e-01
+  s=1e-03, p=0.9, N=    90: P(fail) = 1.076e-03
+  s=1e-03, p=0.9, N=141416: P(fail) = 1.000e-03
+  s=1e-02, p=0.9, N=     6: P(fail) = 5.361e-01
+  s=1e-02, p=0.9, N=    90: P(fail) = 1.008e-02
+  s=1e-02, p=0.9, N=141416: P(fail) = 1.000e-02
+  N beyond which the shared term is >= the collusion term (p=0.5, s=1e-03):      10
+  N beyond which the shared term is >= the collusion term (p=0.5, s=1e-02):       7
+  N beyond which the shared term is >= the collusion term (p=0.9, s=1e-03):      66
+  N beyond which the shared term is >= the collusion term (p=0.9, s=1e-02):      44
+  N beyond which the shared term is >= the collusion term (p=0.99, s=1e-03):     687
+  N beyond which the shared term is >= the collusion term (p=0.99, s=1e-02):     458
+
+========================================================================
+5. L1 verification: native hash-based proof vs wrapped pairing proof
+========================================================================
+Groth16 pairing check (4 pairings, EIP-1108): 181,000 gas; proof 256 bytes (uncompressed BN254)
+  100 KiB native proof as calldata:  1.64M gas at 16/byte,  4.10M at the EIP-7623 floor of 40/byte (data alone, before hashing)
+  300 KiB native proof as calldata:  4.92M gas at 16/byte, 12.29M at the EIP-7623 floor of 40/byte (data alone, before hashing)
+  600 KiB native proof as calldata:  9.83M gas at 16/byte, 24.58M at the EIP-7623 floor of 40/byte (data alone, before hashing)
+  ratio of 300 KiB calldata (16/byte) to the Groth16 check: 27x

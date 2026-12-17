@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33-social-protocols/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/33-social-protocols</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. Hosting concentration
+========================================================================
+  Bluesky accounts end 2025 (transparency report): 41.4m; on independent PDSes 98,337 (excl. bridge) = 0.24%; incl. bridge 0.36%
+  Bluesky accounts Aug 2026 (estimate): 47.0m; on independent PDSes 98,337 (excl. bridge) = 0.21%; incl. bridge 0.32%
+    against MAU 12m (independent list counts only accounts that posted): 0.82%
+    against MAU 27m (independent list counts only accounts that posted): 0.36%
+  Top 10 independent PDSes hold 68,410 = 70% of non-bridge independent accounts (4,283 PDSes excl. bridge)
+  Mastodon: mastodon.social &gt;=1m of ~10.5m registered (&gt;=~10%); MAU &lt;1m network-wide
+  Farcaster: one client ~90% share (2025); protocol, clients sold to Neynar Jan 2026; MAU &lt;250k
+
+========================================================================
+2. Prop 1: reach of a bad server in a federated network
+========================================================================
+  Zipf exponent s = 0.995 puts the largest of 10,000 servers at 10.0% of accounts
+  top 10 servers 29.4%, top 100 52.4%, top 1000 76.0%
+  Reach = share of accounts on servers that federate with the bad server
+    top   0 block,   0% of the rest on a shared blocklist: median reach 100.0%
+    top   0 block,  25% of the rest on a shared blocklist: median reach 75.9%
+    top   0 block,  50% of the rest on a shared blocklist: median reach 50.9%
+    top   0 block,  90% of the rest on a shared blocklist: median reach 8.6%
+    top   1 block,   0% of the rest on a shared blocklist: median reach 90.0%
+    top   1 block,  25% of the rest on a shared blocklist: median reach 68.3%
+    top   1 block,  50% of the rest on a shared blocklist: median reach 44.9%
+    top   1 block,  90% of the rest on a shared blocklist: median reach 8.0%
+    top  10 block,   0% of the rest on a shared blocklist: median reach 70.6%
+    top  10 block,  25% of the rest on a shared blocklist: median reach 52.9%
+    top  10 block,  50% of the rest on a shared blocklist: median reach 35.1%
+    top  10 block,  90% of the rest on a shared blocklist: median reach 7.0%
+    top 100 block,   0% of the rest on a shared blocklist: median reach 47.6%
+    top 100 block,  25% of the rest on a shared blocklist: median reach 35.7%
+    top 100 block,  50% of the rest on a shared blocklist: median reach 23.8%
+    top 100 block,  90% of the rest on a shared blocklist: median reach 4.8%
+  Every server can enforce its own rules while the network as a whole still carries the content.
+
+========================================================================
+3. Prop 2: what survives an exit
+========================================================================
+  AT Protocol (Bluesky)    moves: DID kept; repo and followers move; posts move with repo
+                           needs: old PDS cooperates, or user holds a rotation key
+                           identity root: PLC directory (Swiss association since Sep 2026)
+  ActivityPub (Mastodon)   moves: followers redirected; follows exported; posts stay behind
+                           needs: old server online and cooperating
+                           identity root: each server&#39;s domain
+  Nostr                    moves: key is the identity; posts republishable to any relay
+                           needs: user keeps the private key (no rotation in base protocol)
+                           identity root: none
+  Farcaster                moves: FID on chain with recovery address; data replicated
+                           needs: custody or recovery key
+                           identity root: ID registry contract on OP Mainnet
+
+========================================================================
+4. Prop 3: cost of shared layers (illustrative)
+========================================================================
+  Full-network relay: $34.0/month = $408/yr = $9.85 per million accounts per year
+  2025 moderation volume: 9.97m reports (0.24 per account), 2.45m removals, 16.5m labels
+    at $0.10 per report handled: $1.0m/yr = 2,444x the relay
+    at $0.50 per report handled: $5.0m/yr = 12,218x the relay
+    at $2.00 per report handled: $19.9m/yr = 48,873x the relay
+  Farcaster: $180m raised (returned); protocol revenue incl. Clanker Q1-Q3 2026 $32.01m
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

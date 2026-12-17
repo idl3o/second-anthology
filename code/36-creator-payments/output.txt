@@ -1,0 +1,92 @@
+=== 1. Settlement interval: fee share <= s needs accrued amount rT >= f/(s - rho) ===
+sat = $0.000473
+
+US card ($0.30 + 2.9%): min accrued amount (fee floor) = $4.2254
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every     3521.1 min (   58.69 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every      893.3 min (   14.89 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every       67.6 min (    1.13 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every      760.6 min (   12.68 h)
+
+Ethereum L1 transfer (~$0.035): min accrued amount (fee floor) = $0.3500
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every      291.7 min (    4.86 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every       74.0 min (    1.23 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every        5.6 min (    0.09 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every       63.0 min (    1.05 h)
+
+Base stablecoin + facilitator (~$0.002): min accrued amount (fee floor) = $0.0200
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every       16.7 min (    0.28 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every        4.2 min (    0.07 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every        0.3 min (    0.01 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every        3.6 min (    0.06 h)
+
+Base stablecoin (~$0.001): min accrued amount (fee floor) = $0.0100
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every        8.3 min (    0.14 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every        2.1 min (    0.04 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every        0.2 min (    0.00 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every        1.8 min (    0.03 h)
+
+Solana stablecoin (~$0.00025): min accrued amount (fee floor) = $0.0025
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every        2.1 min (    0.03 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every        0.5 min (    0.01 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every        0.0 min (    0.00 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every        0.5 min (    0.01 h)
+
+Lightning, 3 hops (1 sat base + 143 ppm each): min accrued amount (fee floor) = $0.0143
+   music, $0.004 per 200 s play                         r=$0.0720/h  settle every       11.9 min (    0.20 h)
+   podcast, 10 sats/min (illustrative)                  r=$0.2838/h  settle every        3.0 min (    0.05 h)
+   news, $0.25 per 4-min article                        r=$3.7500/h  settle every        0.2 min (    0.00 h)
+   subscription-equivalent, $10/month over 30 h use     r=$0.3333/h  settle every        2.6 min (    0.04 h)
+
+=== 1b. Flow protocol: one transaction per change of recipient ===
+Fixed fee per switch must be <= (s - rho) * r * dwell
+music track, 200 s           value per dwell $0.00400; max fee per switch $0.000400; rails that pass: ['Solana stablecoin']
+podcast episode, 45 min      value per dwell $0.21285; max fee per switch $0.021285; rails that pass: ['Base stablecoin + facilitator', 'Base stablecoin', 'Solana stablecoin', 'Lightning, 3 hops']
+monthly patronage, 30 days   value per dwell $5.00000; max fee per switch $0.500000; rails that pass: ['US card', 'Ethereum L1 transfer', 'Base stablecoin + facilitator', 'Base stablecoin', 'Solana stablecoin', 'Lightning, 3 hops']
+Superfluid 4h buffer for music, $0.004 per 200 s play: $0.2880
+Superfluid 4h buffer for podcast, 10 sats/min (illustrative): $1.1352
+Superfluid 4h buffer for news, $0.25 per 4-min article: $15.0000
+Superfluid 4h buffer for subscription-equivalent, $10/month over 30 h use: $1.3333
+
+=== 2. Metering vs bundling (N goods, zero marginal cost) ===
+-- valuations uniform, per item mean 0.5 --
+N=    1 m=0.0: metered p=0.51 rev/fb=0.499 welfare/fb=0.739 | bundle rev/fb=0.499 welfare/fb=0.739 part=0.489 | usage bundle/metered=1.00
+N=    1 m=0.1: metered p=0.45 rev/fb=0.401 welfare/fb=0.601 | bundle rev/fb=0.497 welfare/fb=0.742 part=0.489 | usage bundle/metered=1.11
+N=   10 m=0.0: metered p=0.50 rev/fb=0.500 welfare/fb=0.750 | bundle rev/fb=0.688 welfare/fb=0.912 part=0.874 | usage bundle/metered=1.75
+N=   10 m=0.1: metered p=0.45 rev/fb=0.405 welfare/fb=0.607 | bundle rev/fb=0.691 welfare/fb=0.921 part=0.886 | usage bundle/metered=1.98
+N=  100 m=0.0: metered p=0.50 rev/fb=0.500 welfare/fb=0.750 | bundle rev/fb=0.865 welfare/fb=0.977 part=0.974 | usage bundle/metered=1.95
+N=  100 m=0.1: metered p=0.45 rev/fb=0.405 welfare/fb=0.607 | bundle rev/fb=0.866 welfare/fb=0.975 part=0.971 | usage bundle/metered=2.16
+N= 1000 m=0.0: metered p=0.50 rev/fb=0.500 welfare/fb=0.750 | bundle rev/fb=0.948 welfare/fb=0.992 part=0.992 | usage bundle/metered=1.98
+N= 1000 m=0.1: metered p=0.45 rev/fb=0.405 welfare/fb=0.608 | bundle rev/fb=0.949 welfare/fb=0.992 part=0.992 | usage bundle/metered=2.20
+-- valuations lognormal, per item mean 0.5 --
+N=    1 m=0.0: metered p=0.41 rev/fb=0.311 welfare/fb=0.758 | bundle rev/fb=0.311 welfare/fb=0.757 part=0.379 | usage bundle/metered=1.00
+N=    1 m=0.1: metered p=0.44 rev/fb=0.248 welfare/fb=0.596 | bundle rev/fb=0.315 welfare/fb=0.763 part=0.394 | usage bundle/metered=1.43
+N=   10 m=0.0: metered p=0.42 rev/fb=0.313 welfare/fb=0.749 | bundle rev/fb=0.541 welfare/fb=0.881 part=0.791 | usage bundle/metered=2.13
+N=   10 m=0.1: metered p=0.45 rev/fb=0.248 welfare/fb=0.602 | bundle rev/fb=0.542 welfare/fb=0.884 part=0.794 | usage bundle/metered=2.89
+N=  100 m=0.0: metered p=0.41 rev/fb=0.313 welfare/fb=0.758 | bundle rev/fb=0.767 welfare/fb=0.959 part=0.946 | usage bundle/metered=2.48
+N=  100 m=0.1: metered p=0.45 rev/fb=0.249 welfare/fb=0.603 | bundle rev/fb=0.766 welfare/fb=0.951 part=0.936 | usage bundle/metered=3.39
+N= 1000 m=0.0: metered p=0.41 rev/fb=0.313 welfare/fb=0.757 | bundle rev/fb=0.901 welfare/fb=0.988 part=0.987 | usage bundle/metered=2.59
+N= 1000 m=0.1: metered p=0.46 rev/fb=0.248 welfare/fb=0.596 | bundle rev/fb=0.901 welfare/fb=0.992 part=0.992 | usage bundle/metered=3.67
+
+=== 2b. Niche buyer: values only k of N items (others 0) ===
+N=100 k=5 m=0.0: metered rev 1.249, bundle rev 1.551, ratio bundle/metered 1.24, first best 2.500
+N=100 k=5 m=0.05: metered rev 1.130, bundle rev 1.551, ratio bundle/metered 1.37, first best 2.500
+N=100 k=50 m=0.0: metered rev 12.503, bundle rev 20.637, ratio bundle/metered 1.65, first best 25.014
+N=100 k=50 m=0.05: metered rev 11.289, bundle rev 20.637, ratio bundle/metered 1.83, first best 25.014
+N=1000 k=10 m=0.0: metered rev 2.533, bundle rev 3.495, ratio bundle/metered 1.38, first best 5.041
+N=1000 k=10 m=0.05: metered rev 2.286, bundle rev 3.495, ratio bundle/metered 1.53, first best 5.041
+
+=== 3. Pro-rata vs user-centric payout ===
+kappa=0.00: top-10 change -0.0%, share of pool that moves 0.0%, mean change for artists ranked >10,000 -0.0%
+kappa=0.25: top-10 change -11.1%, share of pool that moves 6.3%, mean change for artists ranked >10,000 +14.3%
+kappa=0.50: top-10 change -20.0%, share of pool that moves 12.5%, mean change for artists ranked >10,000 +33.4%
+kappa=1.00: top-10 change -30.5%, share of pool that moves 22.0%, mean change for artists ranked >10,000 +78.5%
+calibrated to CNM Spotify -12.5%: kappa=0.285; median over 5 draws: top-10 -12.5%, pool moved 7.1%, ranked >10,000 +16.6%
+calibrated to CNM Deezer -17.2%: kappa=0.414; median over 5 draws: top-10 -17.1%, pool moved 10.3%, ranked >10,000 +26.1%
+Note: in this toy, every head artist outranks every tail artist, so 'ranked >10,000' is tail-only;
+CNM's absolute per-artist gain beyond rank 10,000 was 'a few euros a year' because those artists' base is tiny.
+
+=== 3b. Streaming fraud: account paying c, streaming S plays/month ===
+S=   500: pro-rata gain $   2.00 vs cost $11.00 -> loss; user-centric gain <= $7.70 -> loss always
+S=  2000: pro-rata gain $   8.00 vs cost $11.00 -> loss; user-centric gain <= $7.70 -> loss always
+S= 12960: pro-rata gain $  51.84 vs cost $11.00 -> profit; user-centric gain <= $7.70 -> loss always
+Pro-rata break-even plays/month at $0.004: 2750  (24/7 bot: 12960)

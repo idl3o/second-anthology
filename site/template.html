@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$ · The Second Anthology</title>
+$if(subtitle)$<meta name="description" content="$subtitle$">$endif$
+<link rel="stylesheet" href="$root$style.css">
+$if(highlighting-css)$<style>
+$highlighting-css$
+</style>$endif$
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="$root$index.html">The Second Anthology</a>
+<span class="navlinks"><a href="$root$index.html#papers">Papers</a><a href="$root$plan.html">Plan</a><a href="$root$errata.html">Errata</a><a href="$root$code/index.html">Code</a></span>
+</div></nav>
+$if(rawbody)$
+<main class="wrap page"><!--RAWBODY--></main>
+$else$
+<div class="wrap layout$if(toc)$ has-toc$endif$">
+$if(toc)$<aside class="toc"><details open><summary>Contents</summary>
+$table-of-contents$
+</details></aside>$endif$
+<main class="paper$if(wide)$ wide$endif$">
+$if(crumbs)$<p class="crumbs">$crumbs$</p>$endif$
+$if(paperlinks)$<p class="paperlinks">$paperlinks$</p>$endif$
+<article>
+$body$
+</article>
+$if(pager)$<nav class="pager">$pager$</nav>$endif$
+</main>
+</div>
+$endif$
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="$root$errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

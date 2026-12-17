@@ -1,0 +1,52 @@
+==============================================================================
+1. VALUE BY STAGE (ETHBEAT rollups table, 7-day TVS, retrieved 8 Dec 2026; sums over the 22 listed rollups)
+  Stage 0: $  2.2000bn  ( 9.03%)
+  Stage 1: $ 22.1700bn  (90.97%)
+  Stage 2: $  0.0001bn  ( 0.00%)
+  Top 10 by TVS: 24.18bn; top 3 share of all rollup TVS 86.3%
+==============================================================================
+2. WHO CAN CHANGE THE RULES: minimum signers for an instant (emergency) upgrade, and value behind them
+  Base          stage 1  $12.28bn   8/11 (73%) + 3 of 6 Coinbase signers    value per required signer $  1116m
+  Arbitrum One  stage 1  $ 7.50bn   9/12 (75%)                              value per required signer $   833m
+  OP Mainnet    stage 1  $ 1.25bn  10/13 (77%)                              value per required signer $   125m
+  Mantle        stage 0  $ 0.88bn   6/14 (43%)                              value per required signer $   147m
+  Starknet      stage 1  $ 0.36bn   9/12 (75%)                              value per required signer $    40m
+  Linea         stage 0  $ 0.22bn   5/9  (56%)                              value per required signer $    44m
+  All six: $22.49bn; every one can be upgraded with no delay by its council or multisig (emergency path).
+==============================================================================
+3. EXIT-WINDOW CONDITION: a total upgrade delay U protects a user against an unwanted regular upgrade only if
+   U > F + D + rho, where F = forced-inclusion delay (if the sequencer censors), D = withdrawal finality, rho = reaction time.
+   The usable exit window (ETHBEAT's 'exit window') is W = U - F - D, the time left to react.
+  Base          U = 0 (no delay on upgrades) -> no exit window; users rely on the council
+  Arbitrum One  U = 17.33d, F = 1.0d, D = 6.33d -> W = 10.00d to react (8.00d if a challenge adds 2d)
+  OP Mainnet    U = 0 (no delay on upgrades) -> no exit window; users rely on the council
+  Mantle        U = 0 (no delay on upgrades) -> no exit window; users rely on the council
+  Starknet      U = 7.0d, D ~ 0 (validity), no user-callable forced inclusion -> W = 7.0d only if the operator does not censor; otherwise depends on a council minority
+  Linea         U = 0 (no delay on upgrades) -> no exit window; users rely on the council
+==============================================================================
+4. CENSORSHIP AND LIVENESS: forced-inclusion delay and proposer openness
+  Base          forced inclusion 12 h                                       anyone can propose
+  Arbitrum One  forced inclusion 24 h                                       anyone can propose
+  OP Mainnet    forced inclusion 12 h                                       anyone can propose
+  Mantle        forced inclusion 12 h                                       whitelisted proposer: withdrawals freeze if it fails
+  Starknet      forced inclusion none (no user-callable forced inclusion)   whitelisted proposer: withdrawals freeze if it fails
+  Linea         forced inclusion none (no user-callable forced inclusion)   whitelisted proposer: withdrawals freeze if it fails
+==============================================================================
+5. VALUE RELYING ON TRUST BEYOND THE ROLLUP (externally bridged or natively minted tokens), ETHBEAT's share
+  Base          37.0% of TVS ($4.54bn)
+  Arbitrum One  50.3% of TVS ($3.77bn)
+  OP Mainnet    29.2% of TVS ($0.36bn)
+  Mantle        54.6% of TVS ($0.48bn)
+  Starknet      18.3% of TVS ($0.07bn)
+  Linea         63.4% of TVS ($0.14bn)
+  Six rollups: $9.37bn of $22.49bn (41.6%) carry additional trust assumptions
+==============================================================================
+6. DATA AVAILABILITY SAMPLING: chance a single node is fooled by withholding, after k random samples
+   If data is erasure-coded so that any fraction q of it reconstructs the whole, an adversary must withhold more than 1-q;
+   each uniform sample then hits withheld data with probability > 1-q, so P(fooled) < q^k.
+  1D extension x2 (PeerDAS-style: any 50% reconstructs)
+    k=8: 3.9e-03  k=16: 1.5e-05  k=30: 9.3e-10  k=75: 2.6e-23
+  2D extension (Al-Bassam et al.: an unrecoverable pattern withholds >~25% of the square)
+    k=8: 1.0e-01  k=16: 1.0e-02  k=30: 1.8e-04  k=75: 4.3e-10
+  (Bounds are per node. Across nodes they do not simply multiply: a withholder can answer early requests
+   selectively, so independence across nodes cannot be assumed.)

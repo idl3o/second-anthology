@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18-bridges/bridges.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/18-bridges</a> / bridges.py · <a href="bridges.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 18, Crossing Between Chains: investigation script.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">1. Losses by trust model and failure layer, gross and net of returns/recoveries.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">2. Effective threshold: correlated custody and common-mode failure in k-of-n verification.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">3. Honeypot size by design: stock (lock-and-mint vault) vs flow x settlement time (intents).</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">4. Optimistic window: capital cost of a challenge period vs the attack it deters.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">numpy only. Amounts are USD millions at time of incident, as reported (sources in paper).&quot;&quot;&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> comb</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1. Bridge losses by trust model and failure layer&quot;</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># name, date, gross, recovered/returned to users or protocol, trust model, failure layer, k_eff note</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># trust: EXT = external committee/multisig/MPC; CFG = app-configured verifier set (1-of-1 here);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">#        LC = light-client / native proof verification; OPT = optimistic; APP = app-level contract logic</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># layer: KEY = keys/operators compromised or controlled; VER = message/proof verification bug;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">#        OBS = verifier&#39;s view of source chain poisoned; INIT = initialisation/upgrade bug; LOGIC = deposit/event logic</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> [</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Poly Network&quot;</span>,      <span class="st">&quot;2021-08&quot;</span>, <span class="fl">611.0</span>, <span class="fl">611.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;VER&quot;</span>,   <span class="st">&quot;keeper set replaced via crafted call&quot;</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Qubit&quot;</span>,             <span class="st">&quot;2022-01&quot;</span>,  <span class="fl">80.0</span>,   <span class="fl">0.0</span>, <span class="st">&quot;APP&quot;</span>, <span class="st">&quot;LOGIC&quot;</span>, <span class="st">&quot;legacy deposit accepted zero address&quot;</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Wormhole&quot;</span>,          <span class="st">&quot;2022-02&quot;</span>, <span class="fl">326.0</span>,   <span class="fl">0.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;VER&quot;</span>,   <span class="st">&quot;signature check bypassed; backer replenished&quot;</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Ronin&quot;</span>,             <span class="st">&quot;2022-03&quot;</span>, <span class="fl">624.0</span>,  <span class="fl">30.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;KEY&quot;</span>,   <span class="st">&quot;5 of 9 keys; 4 + 1 delegated at one firm&quot;</span>),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Harmony Horizon&quot;</span>,   <span class="st">&quot;2022-06&quot;</span>, <span class="fl">100.0</span>,   <span class="fl">0.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;KEY&quot;</span>,   <span class="st">&quot;2 of 5 multisig keys&quot;</span>),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Nomad&quot;</span>,             <span class="st">&quot;2022-08&quot;</span>, <span class="fl">190.0</span>,  <span class="fl">38.8</span>, <span class="st">&quot;OPT&quot;</span>, <span class="st">&quot;INIT&quot;</span>,  <span class="st">&quot;upgrade made zero root valid&quot;</span>),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;BNB Token Hub&quot;</span>,     <span class="st">&quot;2022-10&quot;</span>, <span class="fl">560.0</span>, <span class="fl">433.0</span>, <span class="st">&quot;LC&quot;</span>,  <span class="st">&quot;VER&quot;</span>,   <span class="st">&quot;proof forged; ~$127m left chain, rest stayed&quot;</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Multichain&quot;</span>,        <span class="st">&quot;2023-07&quot;</span>, <span class="fl">126.0</span>,   <span class="fl">0.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;KEY&quot;</span>,   <span class="st">&quot;MPC keys held by CEO and family&quot;</span>),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Orbit&quot;</span>,             <span class="st">&quot;2023-12&quot;</span>,  <span class="fl">81.5</span>,   <span class="fl">0.0</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;KEY&quot;</span>,   <span class="st">&quot;multisig keys compromised&quot;</span>),</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Hyperbridge&quot;</span>,       <span class="st">&quot;2026-04&quot;</span>,   <span class="fl">2.5</span>,   <span class="fl">0.0</span>, <span class="st">&quot;LC&quot;</span>,  <span class="st">&quot;VER&quot;</span>,   <span class="st">&quot;forged message accepted&quot;</span>),</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Kelp rsETH (LZ)&quot;</span>,   <span class="st">&quot;2026-04&quot;</span>, <span class="fl">292.0</span>,  <span class="fl">71.0</span>, <span class="st">&quot;CFG&quot;</span>, <span class="st">&quot;OBS&quot;</span>,   <span class="st">&quot;1-of-1 DVN fed by poisoned RPCs&quot;</span>),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;Verus&quot;</span>,             <span class="st">&quot;2026-05&quot;</span>,  <span class="fl">11.6</span>,   <span class="fl">8.5</span>, <span class="st">&quot;EXT&quot;</span>, <span class="st">&quot;LOGIC&quot;</span>, <span class="st">&quot;payout amount unchecked; notaries signed; 4,052 ETH returned&quot;</span>),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>gross <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">2</span>] <span class="cf">for</span> d <span class="kw">in</span> D)<span class="op">;</span> rec <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">3</span>] <span class="cf">for</span> d <span class="kw">in</span> D)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="bu">len</span>(D)<span class="sc">}</span><span class="ss"> incidents: gross $</span><span class="sc">{</span>gross<span class="sc">:,.0f}</span><span class="ss">m, recovered $</span><span class="sc">{</span>rec<span class="sc">:,.0f}</span><span class="ss">m, net $</span><span class="sc">{</span>gross<span class="op">-</span>rec<span class="sc">:,.0f}</span><span class="ss">m&quot;</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;name&#39;</span><span class="sc">:18s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;date&#39;</span><span class="sc">:8s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;gross&#39;</span><span class="sc">:&gt;7s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;net&#39;</span><span class="sc">:&gt;7s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;trust&#39;</span><span class="sc">:5s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;layer&#39;</span><span class="sc">:5s}</span><span class="ss">  note&quot;</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n, dt, g, r, t, l, note <span class="kw">in</span> D:</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>n<span class="sc">:18s}</span><span class="ss"> </span><span class="sc">{</span>dt<span class="sc">:8s}</span><span class="ss"> </span><span class="sc">{</span>g<span class="sc">:7.1f}</span><span class="ss"> </span><span class="sc">{</span>g<span class="op">-</span>r<span class="sc">:7.1f}</span><span class="ss"> </span><span class="sc">{</span>t<span class="sc">:5s}</span><span class="ss"> </span><span class="sc">{</span>l<span class="sc">:5s}</span><span class="ss">  </span><span class="sc">{</span>note<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tab(idx, label):</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">set</span>(d[idx] <span class="cf">for</span> d <span class="kw">in</span> D))</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="ch">\n</span><span class="ss">By </span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">:&quot;</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span><span class="st">&#39;&#39;</span><span class="sc">:6s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;n&#39;</span><span class="sc">:&gt;3s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;gross&#39;</span><span class="sc">:&gt;8s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;share&#39;</span><span class="sc">:&gt;6s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;net&#39;</span><span class="sc">:&gt;8s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;share&#39;</span><span class="sc">:&gt;6s}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> keys:</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">2</span>] <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[idx] <span class="op">==</span> k)<span class="op">;</span> r <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">3</span>] <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[idx] <span class="op">==</span> k)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">1</span> <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[idx] <span class="op">==</span> k)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>k<span class="sc">:6s}</span><span class="ss"> </span><span class="sc">{</span>n<span class="sc">:3d}</span><span class="ss"> </span><span class="sc">{</span>g<span class="sc">:8.1f}</span><span class="ss"> </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>g<span class="op">/</span>gross<span class="sc">:5.1f}</span><span class="ss">% </span><span class="sc">{</span>g<span class="op">-</span>r<span class="sc">:8.1f}</span><span class="ss"> </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>(g<span class="op">-</span>r)<span class="op">/</span>(gross<span class="op">-</span>rec)<span class="sc">:5.1f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>tab(<span class="dv">4</span>, <span class="st">&quot;trust model&quot;</span>)<span class="op">;</span> tab(<span class="dv">5</span>, <span class="st">&quot;failure layer&quot;</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Sensitivity: Wormhole&#39;s loss was made good by a backer; count it as recovered</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">Sensitivity: treat Wormhole as recovered (backer replenished):&quot;</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>net2 <span class="op">=</span> gross <span class="op">-</span> rec <span class="op">-</span> <span class="fl">326.0</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>key_net <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">2</span>]<span class="op">-</span>d[<span class="dv">3</span>] <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[<span class="dv">5</span>] <span class="op">==</span> <span class="st">&quot;KEY&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  net $</span><span class="sc">{</span>net2<span class="sc">:,.0f}</span><span class="ss">m; KEY share of net </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>key_net<span class="op">/</span>net2<span class="sc">:.1f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="co"># keys + config/observation (single point of trust)</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>sp <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">2</span>]<span class="op">-</span>d[<span class="dv">3</span>] <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[<span class="dv">5</span>] <span class="kw">in</span> (<span class="st">&quot;KEY&quot;</span>, <span class="st">&quot;OBS&quot;</span>))</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  single-party trust (KEY + OBS) share of net: </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>sp<span class="op">/</span>(gross<span class="op">-</span>rec)<span class="sc">:.1f}</span><span class="ss">% (base), </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>sp<span class="op">/</span>net2<span class="sc">:.1f}</span><span class="ss">% (sensitivity)&quot;</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>code <span class="op">=</span> <span class="bu">sum</span>(d[<span class="dv">2</span>]<span class="op">-</span>d[<span class="dv">3</span>] <span class="cf">for</span> d <span class="kw">in</span> D <span class="cf">if</span> d[<span class="dv">5</span>] <span class="kw">in</span> (<span class="st">&quot;VER&quot;</span>, <span class="st">&quot;INIT&quot;</span>, <span class="st">&quot;LOGIC&quot;</span>))</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  code (VER + INIT + LOGIC) share of net: </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>code<span class="op">/</span>(gross<span class="op">-</span>rec)<span class="sc">:.1f}</span><span class="ss">% (base)&quot;</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;2. Effective threshold under correlated custody and common-mode failure&quot;</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tail(k, n, q):</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(comb(n, j) <span class="op">*</span> q<span class="op">**</span>j <span class="op">*</span> (<span class="dv">1</span><span class="op">-</span>q)<span class="op">**</span>(n<span class="op">-</span>j) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(k, n<span class="op">+</span><span class="dv">1</span>))</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;P(breach per year) = s + (1-s) * P[&gt;= k of n independent custodians compromised]&quot;</span>)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;q = annual compromise probability per independent custodian; s = common-mode term&quot;</span>)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> [(<span class="st">&quot;1-of-1 (Kelp DVN, Multichain)&quot;</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>         (<span class="st">&quot;2-of-5 (Harmony)&quot;</span>, <span class="dv">2</span>, <span class="dv">5</span>),</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>         (<span class="st">&quot;5-of-9 nominal (Ronin)&quot;</span>, <span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>         (<span class="st">&quot;Ronin effective: 1 firm&quot;</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>         (<span class="st">&quot;13-of-19 (Wormhole guardians)&quot;</span>, <span class="dv">13</span>, <span class="dv">19</span>),</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>         (<span class="st">&quot;7-of-10&quot;</span>, <span class="dv">7</span>, <span class="dv">10</span>)]</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;configuration&#39;</span><span class="sc">:32s}</span><span class="ss"> &quot;</span> <span class="op">+</span> <span class="st">&quot; &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;q=&#39;</span><span class="op">+</span><span class="bu">str</span>(q)<span class="sc">:&gt;10s}</span><span class="ss">&quot;</span> <span class="cf">for</span> q <span class="kw">in</span> (<span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.10</span>)))</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lab, k, n <span class="kw">in</span> cases:</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>lab<span class="sc">:32s}</span><span class="ss"> &quot;</span> <span class="op">+</span> <span class="st">&quot; &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>tail(k,n,q)<span class="sc">:10.2e}</span><span class="ss">&quot;</span> <span class="cf">for</span> q <span class="kw">in</span> (<span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.10</span>)))</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">With a common-mode term s (shared RPC, client, signing software, operator):&quot;</span>)</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.005</span>, <span class="fl">0.02</span>):</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    vals <span class="op">=</span> [s <span class="op">+</span> (<span class="dv">1</span><span class="op">-</span>s)<span class="op">*</span>tail(k, n, <span class="fl">0.05</span>) <span class="cf">for</span> _, k, n <span class="kw">in</span> cases]</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  s=</span><span class="sc">{</span>s<span class="sc">:5.3f}</span><span class="ss">: &quot;</span> <span class="op">+</span> <span class="st">&quot;  &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>v<span class="sc">:8.2e}</span><span class="ss">&quot;</span> <span class="cf">for</span> v <span class="kw">in</span> vals))</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  (columns in the order of the configurations above, q = 0.05)&quot;</span>)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">Effective threshold: custodians controlling m keys each count once.&quot;</span>)</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  Ronin: 9 keys, 5 needed; Sky Mavis held 4 and could sign for Axie DAO (1):&quot;</span>)</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  compromising one organisation gave 5 signatures -&gt; k_eff = 1.&quot;</span>)</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">Expected annual loss per $1bn locked, q=0.05:&quot;</span>)</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lab, k, n <span class="kw">in</span> cases:</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.02</span>):</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> s <span class="op">+</span> (<span class="dv">1</span><span class="op">-</span>s)<span class="op">*</span>tail(k, n, <span class="fl">0.05</span>)</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>lab<span class="sc">:32s}</span><span class="ss"> s=</span><span class="sc">{</span>s<span class="sc">:4.2f}</span><span class="ss">: $</span><span class="sc">{</span>p<span class="op">*</span><span class="dv">1000</span><span class="sc">:8.2f}</span><span class="ss">m&quot;</span>)</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;3. Honeypot: stock vs flow x settlement time (Little&#39;s law)&quot;</span>)</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Intent volumes, 1 Jun - 1 Nov 2025 (Augusto et al. 2026): Across 3.61bn, deBridge 4.78bn, Mayan Swift 0.852bn over 153 days</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> <span class="dv">153</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, vol <span class="kw">in</span> ((<span class="st">&quot;Across&quot;</span>, <span class="fl">3610.0</span>), (<span class="st">&quot;deBridge&quot;</span>, <span class="fl">4780.0</span>), (<span class="st">&quot;Mayan Swift&quot;</span>, <span class="fl">852.0</span>)):</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>    lam <span class="op">=</span> vol <span class="op">/</span> days</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tau_h <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">2.0</span>, <span class="fl">24.0</span>):</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>name<span class="sc">:11s}</span><span class="ss"> flow $</span><span class="sc">{</span>lam<span class="sc">:6.1f}</span><span class="ss">m/day, settlement </span><span class="sc">{</span>tau_h<span class="sc">:5.1f}</span><span class="ss"> h -&gt; in flight $</span><span class="sc">{</span>lam<span class="op">*</span>tau_h<span class="op">/</span><span class="dv">24</span><span class="sc">:7.2f}</span><span class="ss">m&quot;</span>)</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  Compare a lock-and-mint vault: the whole stock is at risk (Kelp adapter: $292m in one message).&quot;</span>)</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  Ratio for Across at 2 h vs a $292m vault: &quot;</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;</span><span class="sc">{</span><span class="fl">292.0</span><span class="op">/</span>(<span class="fl">3610.0</span><span class="op">/</span>days<span class="op">*</span><span class="dv">2</span><span class="op">/</span><span class="dv">24</span>)<span class="sc">:.0f}</span><span class="ss">x smaller exposure&quot;</span>)</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;4. Optimistic bridges: what a challenge window costs and buys&quot;</span>)</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Cost of delay to a user = value x r x w; a liquidity provider who fronts the funds charges ~ this.&quot;</span>)</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> (<span class="fl">0.04</span>, <span class="fl">0.10</span>):</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> w_days <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">7.0</span>):</span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  r=</span><span class="sc">{</span>r<span class="sc">:.2f}</span><span class="ss">, window </span><span class="sc">{</span>w_days<span class="sc">:4.1f}</span><span class="ss"> d: </span><span class="sc">{</span><span class="fl">1e4</span><span class="op">*</span>r<span class="op">*</span>w_days<span class="op">/</span><span class="dv">365</span><span class="sc">:6.1f}</span><span class="ss"> bp of value&quot;</span>)</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Security: one honest watcher who sees the fraud and gets a challenge included within w.&quot;</span>)</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Probability no watcher acts, N independent watchers each failing with prob f:&quot;</span>)</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> N <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">10</span>):</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  N=</span><span class="sc">{</span>N<span class="sc">:2d}</span><span class="ss">: &quot;</span> <span class="op">+</span> <span class="st">&quot;  &quot;</span>.join(<span class="ss">f&quot;f=</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>f<span class="op">**</span>N<span class="sc">:.1e}</span><span class="ss">&quot;</span> <span class="cf">for</span> f <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="fl">0.5</span>)))</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

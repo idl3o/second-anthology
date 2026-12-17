@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13-outside-truth/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/13-outside-truth</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>PART 1. Catalogue of oracle failures, by assumption broken
+
+id   date     case                           assumption                   measure           $m
+I1   2019-06  Synthetix sKRW                 A source error               reversed        0.00
+I2   2020-02  bZx (second attack)            B market moved               net taken       0.65
+I3   2020-10  Harvest Finance                B market moved               net taken      31.30
+I4   2020-11  Compound DAI                   A one venue for the market   liquidated     88.40
+I5   2021-10  Cream Finance                  B value moved                net taken     130.00
+I6   2022-04  Inverse Finance                B market moved               net taken      15.60
+I7   2022-05  Venus (LUNA)                   C pipeline                   net taken      11.00
+I8   2022-10  Mango Markets                  B market moved               net taken      47.00
+I9   2025-03  Polymarket / UMA vote          D reporters                  market size     7.00
+I10  2025-04  KiloEx                         C pipeline                   returned        7.50
+I11  2025-10  Binance (USDe, wBETH, BNSOL)   A one venue for the market   compensated   283.00
+I12  2026-02  Moonwell (cbETH)               C pipeline                   bad debt        1.78
+I13  2026-07  Bonzo Lend (Supra)             C pipeline                   net taken       9.00
+I14  2026-08  Moonwell (MAMO)                B market moved               net taken       8.70
+I15  2026-08  Tectonic                       B market moved               net taken       6.30
+I16  2025-09  Battering RAM (research)       E hardware                   none            0.00
+
+A one venue for the market   cases  2   amounts by measure ($m): compensated 283.0, liquidated 88.4
+A source error               cases  1   amounts by measure ($m): reversed 0.0
+B market moved               cases  6   amounts by measure ($m): net taken 109.5
+B value moved                cases  1   amounts by measure ($m): net taken 130.0
+C pipeline                   cases  4   amounts by measure ($m): bad debt 1.8, net taken 20.0, returned 7.5
+D reporters                  cases  1   amounts by measure ($m): market size 7.0
+E hardware                   cases  1   amounts by measure ($m): none 0.0
+
+&#39;Net taken&#39; only (same measure): total $259.5m
+   B market moved               $ 109.5m  (42.2%)
+   B value moved                $ 130.0m  (50.1%)
+   C pipeline                   $  20.0m  ( 7.7%)
+
+Cases where a market price or manipulable on-chain value was taken as the truth (A or B): 10 of 16
+
+PART 2. Manipulating a constant-product price source
+
+Cost to multiply the price by k, per $1 of quote-side depth:
+   k=   1.1: cost $0.002 per $1 of depth (buy $0.049, recover $0.047)
+   k=   1.5: cost $0.041 per $1 of depth (buy $0.225, recover $0.184)
+   k=     2: cost $0.121 per $1 of depth (buy $0.414, recover $0.293)
+   k=     5: cost $0.683 per $1 of depth (buy $1.236, recover $0.553)
+   k=    10: cost $1.479 per $1 of depth (buy $2.162, recover $0.684)
+   k=   100: cost $8.100 per $1 of depth (buy $9.000, recover $0.900)
+
+Without a cap: borrowing power ltv*k*V grows like k, cost like sqrt(k).
+   ltv 0.50, collateral $0.1 per $1 depth: profitable from k ~ 324.1
+   ltv 0.50, collateral $1.0 per $1 depth: profitable from k ~ 2.4
+   ltv 0.75, collateral $0.1 per $1 depth: profitable from k ~ 125.9
+   ltv 0.75, collateral $1.0 per $1 depth: profitable from k ~ 1.4
+
+Largest borrow cap with no profitable attack, as a multiple of quote-side depth:
+   ltv 0.50: cap &lt;= 0.926 x depth  (5% above it, best attack pumps k ~ 3.19)
+   ltv 0.65: cap &lt;= 0.521 x depth  (5% above it, best attack pumps k ~ 2.14)
+   ltv 0.75: cap &lt;= 0.328 x depth  (5% above it, best attack pumps k ~ 1.69)
+   ltv 0.90: cap &lt;= 0.111 x depth  (5% above it, best attack pumps k ~ 1.23)
+
+Same, if the attacker unwinds in the same pool within one transaction (0.30% fee each way):
+   ltv 0.50: cap &lt;= 0.0120 x depth
+   ltv 0.65: cap &lt;= 0.0090 x depth
+   ltv 0.75: cap &lt;= 0.0074 x depth
+   ltv 0.90: cap &lt;= 0.0052 x depth
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

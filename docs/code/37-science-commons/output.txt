@@ -1,0 +1,38 @@
+=== 1. Pool with floor eligibility and redeemer's choice ===
+eligible supply mean value $3.43/t; median $1.83; min $1.00
+fees dep/red (0, 0): start p=$6.50 -> after 10 rounds p=$1.31, after 60 p=$1.00; pool size 1; share of pool < $2/t 1.00
+fees dep/red (0.05, 0.05): start p=$6.50 -> after 10 rounds p=$1.34, after 60 p=$1.05; pool size 1828; share of pool < $2/t 1.00
+fees dep/red (0.2, 0.2): start p=$6.50 -> after 10 rounds p=$1.42, after 60 p=$1.22; pool size 6916; share of pool < $2/t 1.00
+allow-list pool (only $6-15 credits): floor $6.00, mean $10.52: pool converges to the band's floor, not the market's
+CarbonPlan (Apr 2022): >21.6m Verra credits bridged since Oct 2021; 84.8% pre-2013 registration; 28% 'zombie'; BCT $5-8 at launch -> $3-4
+
+=== 2. Reward per artifact and spam ===
+count of packages                    cost/spam $   0.01: one spammer x*=      990000, gain $    980100; free-entry spam share 1.000
+count of packages                    cost/spam $   1.00: one spammer x*=       90000, gain $    810000; free-entry spam share 0.990
+count of packages                    cost/spam $  10.00: one spammer x*=       21623, gain $    467544; free-entry spam share 0.900
+count of packages                    cost/spam $ 100.00: one spammer x*=           0, gain $         0; free-entry spam share 0.000
+real dependents (spam earns 1/100)   cost/spam $   0.01: one spammer x*=     9000000, gain $    810000; free-entry spam share 0.990
+real dependents (spam earns 1/100)   cost/spam $   1.00: one spammer x*=           0, gain $         0; free-entry spam share 0.000
+real dependents (spam earns 1/100)   cost/spam $  10.00: one spammer x*=           0, gain $         0; free-entry spam share 0.000
+real dependents (spam earns 1/100)   cost/spam $ 100.00: one spammer x*=           0, gain $         0; free-entry spam share 0.000
+Spam pays iff R/(H*wh) > c/ws: reward per honest metric unit exceeds cost per spam metric unit.
+Threshold check at count metric: R/H = $100 per package vs cost c.
+Observed: ~15,000 spam npm packages (Apr 2024, rewards shut off after ~3 weeks); 281,512 overnight (Jul 2024); >150,000 (Nov 2025); >1% of npm
+
+=== 3. Scale ===
+VitaDAO deployed $4.7m over 31 projects; NIH FY2025 $47.035bn; ratio 1:10,007
+BCT on-chain market cap ~$13,019 at ~$0.00083 => ~15.7m tokens (from DefiLlama)
+ICVCM (Aug 2024): ~236m unretired renewable credits (32% of market) fail CCP additionality
+West et al. (2023): 5.4m of 89m potential REDD credits (6%) linked to additional reductions
+
+=== 4. Raising c with a slashable stake ===
+detection prob 0.05: stake per artifact needed $2,000 (reward per artifact $100); honest capital lock for 10 packages $20,000
+detection prob 0.10: stake per artifact needed $1,000 (reward per artifact $100); honest capital lock for 10 packages $10,000
+detection prob 0.25: stake per artifact needed $400 (reward per artifact $100); honest capital lock for 10 packages $4,000
+detection prob 0.50: stake per artifact needed $200 (reward per artifact $100); honest capital lock for 10 packages $2,000
+
+=== 5. Offsetting with credits of low additionality ===
+additionality 0.06: 1,000 tokens retired -> 60 t verified reduction; tokens needed for 1,000 t real: 16,667
+additionality 0.25: 1,000 tokens retired -> 250 t verified reduction; tokens needed for 1,000 t real: 4,000
+additionality 0.50: 1,000 tokens retired -> 500 t verified reduction; tokens needed for 1,000 t real: 2,000
+additionality 1.00: 1,000 tokens retired -> 1000 t verified reduction; tokens needed for 1,000 t real: 1,000

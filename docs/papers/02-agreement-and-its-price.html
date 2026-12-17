@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement and Its Price · The Second Anthology</title>
+<meta name="description" content="What consensus among strangers costs, in theory and on three live chains">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#agreement-and-its-price" id="toc-agreement-and-its-price">Agreement and Its Price</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art-the-theorems-as-prices" id="toc-state-of-the-art-the-theorems-as-prices">3. State of the art: the theorems as prices</a></li>
+<li><a href="#investigation" id="toc-investigation">4. Investigation</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#appendix-a.-computation" id="toc-appendix-a.-computation">Appendix A. Computation</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Paper 2 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="../code/02-agreement-and-its-price/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/papers/02-agreement-and-its-price.md">Markdown source</a></p>
+<article>
+<h1 id="agreement-and-its-price">Agreement and Its Price</h1>
+<p><em>What consensus among strangers costs, in theory and on three live chains</em></p>
+<p>The Second Anthology · Paper 2 · v0.2 draft · 8 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Every blockchain runs a consensus protocol, and every consensus protocol pays for agreement with something. This paper collects the main impossibility results of distributed computing, from the Byzantine generals bound of 1982 to the permissionless-consensus results of 2023 and 2024, and reads each one as a price. Together they define a menu with five entries: replicas, timing assumptions, the trade between finality and availability, identity against resources, and whether the cost of security is a flow or a stock. The paper places six families of protocol on that menu: classical Byzantine fault tolerance, Nakamoto proof of work, longest-chain proof of stake, finality-gadget hybrids, DAG-based BFT, and metastable sampling. It then measures the price of a safety attack on three live chains as of 7 December 2026. On Bitcoin, security is a flow: miners earned about $0.91 million an hour, so one hour of majority hashing costs roughly that, against a market value near $970 billion. On Ethereum, security is a stock that a safety attack destroys: an attacker who causes conflicting finality by double-signing loses at least a third of the staked ether, about $21.6 billion. On Solana, whose new Alpenglow protocol tolerates a fifth of the stake acting maliciously, security is a stock that the protocol does not destroy, because automatic slashing was not live in any source found: a fifth of the stake is worth about $5.3 billion, and an attacker loses it only if the attack crashes the price. The finding is that the decisive design choice is not the protocol family but whether a safety violation leaves evidence that can be punished. Evidence turns security from a rent paid forever into a bond forfeited once, but only for attacks that require double-signing. A theorem of 2024 shows that, when the network can be partitioned, some safety attacks leave no such evidence, and the paper locates that gap in Ethereum’s design.</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>For strangers to agree on one record, they need a way to settle disputes about what happened first. Computer scientists proved decades ago that this cannot be done for free: you need enough honest participants, some assumptions about how fast messages travel, and a way to stop one person from pretending to be many. Blockchains pay these costs in different ways. Bitcoin pays miners continuously, like rent, so an attacker can buy security for an hour at roughly the hourly rent. Ethereum asks validators to put up a deposit that is destroyed if they are caught signing two contradictory things, so an attacker who cheats that way must be willing to lose about $21.6 billion. Solana also uses deposits but does not yet destroy them automatically. The paper argues that this difference, whether cheating leaves proof that can be punished, matters more than any other feature of the design.</p>
+<hr />
+<h2 id="the-question">1. The question</h2>
+<p>What does it cost a set of parties who do not trust each other to agree on one ordered history, and what does each way of paying buy?</p>
+<p>Paper 1 of this series found that the one thing a blockchain offers that cheaper tools do not is open admission: no gatekeeper decides who takes part. This paper asks what open admission, and agreement in general, costs. The answer has two parts. Theory says what cannot be had at any price, and what must be given up to get the rest. Measurement says what the price is today on live systems. Both are needed: theory without prices does not say whether a design is affordable, and prices without theory do not say what they buy.</p>
+<h2 id="background">2. Background</h2>
+<h3 id="the-problem">2.1 The problem</h3>
+<p>A blockchain is an instance of <strong>state machine replication</strong>: many computers each hold a copy of a state (balances, contracts) and apply the same ordered list of commands to it, so that all copies stay identical. The hard part is agreeing on the order. That problem is called <strong>consensus</strong>.</p>
+<p>A consensus protocol is judged on two properties, named in the sense of Alpern and Schneider [1]:</p>
+<ul>
+<li><strong>Safety</strong>: nothing bad ever happens. Two honest participants never accept conflicting histories. A safety violation can be shown by a finite record: the two conflicting histories.</li>
+<li><strong>Liveness</strong>: something good eventually happens. Every valid command is eventually added. A liveness failure can never be shown by a finite record, because the command might still be added later.</li>
+</ul>
+<p><strong>Finality</strong> is the point after which an entry cannot be reversed. It is <strong>deterministic</strong> if the protocol guarantees it absolutely, given its assumptions. It is <strong>probabilistic</strong> if reversal becomes less likely with time but never impossible.</p>
+<h3 id="who-might-misbehave-and-how">2.2 Who might misbehave, and how</h3>
+<ul>
+<li>A <strong>crash fault</strong> is a participant that stops. A <strong>Byzantine fault</strong> is a participant that does anything at all, including lying and sending different messages to different peers [26].</li>
+<li>The <strong>threshold</strong> is the largest share of faulty participants (or faulty resources) a protocol tolerates, usually written f out of n.</li>
+</ul>
+<h3 id="how-fast-messages-travel">2.3 How fast messages travel</h3>
+<ul>
+<li><strong>Synchronous</strong>: every message arrives within a known time bound Δ.</li>
+<li><strong>Asynchronous</strong>: messages arrive eventually, with no bound.</li>
+<li><strong>Partially synchronous</strong>: the network may be asynchronous for a while, but after some unknown time (the “global stabilisation time”) it behaves synchronously [17].</li>
+</ul>
+<p>Real networks are best described as partially synchronous: usually fast, occasionally partitioned.</p>
+<h3 id="who-takes-part">2.4 Who takes part</h3>
+<p>Lewis-Pye and Roughgarden give a hierarchy that is now standard [25]:</p>
+<ul>
+<li><strong>Permissioned</strong>: the participants are fixed and known in advance.</li>
+<li><strong>Quasi-permissionless</strong>: anyone can join by acquiring a resource that the protocol records (such as stake), and every holder of the resource is assumed to be active.</li>
+<li><strong>Dynamically available</strong>: anyone can join by acquiring a recorded resource, but holders may come and go without notice.</li>
+<li><strong>Fully permissionless</strong>: the protocol has no record of who holds the resource, and participants come and go freely. Proof of work is the main example: the protocol does not know who the miners are.</li>
+</ul>
+<h3 id="paying-with-resources">2.5 Paying with resources</h3>
+<p>Where there is no gatekeeper, one party could pretend to be many (a <strong>Sybil attack</strong>). Permissionless protocols prevent this by tying influence to a scarce resource [18]. In <strong>proof of work</strong>, the resource is computation: the right to propose a block goes to whoever first finds a number whose hash meets a target. In <strong>proof of stake</strong>, the resource is the protocol’s own token, locked as a deposit. <strong>Slashing</strong> is the destruction of part or all of a deposit when its owner provably breaks the rules.</p>
+<h2 id="state-of-the-art-the-theorems-as-prices">3. State of the art: the theorems as prices</h2>
+<p>The results below are well established. Each is stated with the price it imposes.</p>
+<h3 id="the-classical-results">3.1 The classical results</h3>
+<p><strong>Byzantine generals (Lamport, Shostak and Pease, 1982).</strong> With unsigned messages, agreement among n participants is possible only if fewer than a third are Byzantine: n ≥ 3f + 1 [26]. <em>Price: replicas.</em> To tolerate one liar you need four participants, not two.</p>
+<p><strong>Signatures (Dolev and Strong, 1983).</strong> With digital signatures and a synchronous network, one sender can broadcast a value that all honest participants agree on, however many others are faulty, in f + 1 rounds [16]. Full consensus, where every participant proposes a value, still needs an honest majority. <em>Price: timing.</em> Signatures relax the one-third bound only if message delay is known.</p>
+<p><strong>FLP (Fischer, Lynch and Paterson, 1985).</strong> In an asynchronous network, no deterministic protocol can guarantee agreement if even one participant may crash [20]. <em>Price: timing or randomness.</em> Every practical protocol either assumes some synchrony or uses randomness. Ben-Or showed in 1983 that randomised protocols escape FLP with probability one [5].</p>
+<p><strong>Partial synchrony (Dwork, Lynch and Stockmeyer, 1988).</strong> Under partial synchrony, agreement with Byzantine faults is possible exactly when fewer than a third are faulty, and safety then holds even while the network is asynchronous [17]. <em>Price: liveness during bad periods.</em> The protocol stays safe but may stall until the network recovers.</p>
+<p><strong>CAP (Brewer, 2000; Gilbert and Lynch, 2002).</strong> A replicated store cannot be both consistent and available during a network partition [10, 22]. <em>Price: a choice.</em> Under partition, either some participants stop accepting writes, or different sides accept conflicting ones.</p>
+<h3 id="protocols-that-pay-these-prices">3.2 Protocols that pay these prices</h3>
+<p><strong>PBFT</strong> (Castro and Liskov, 1999) made Byzantine agreement practical for a known set of n ≥ 3f + 1 replicas under partial synchrony, with deterministic finality [12]. <strong>Tendermint</strong> (Buchman, Kwon and Milosevic, 2018) adapted the same approach to a weighted, changing validator set and is the basis of the Cosmos ecosystem [11]. <strong>HotStuff</strong> (Yin and colleagues, 2019) reduced the communication cost so that it grows linearly with the number of validators [37]. <strong>Narwhal and Tusk</strong> and <strong>Bullshark</strong> (Danezis, Spiegelman and colleagues, 2022) separate the dissemination of transactions, arranged as a directed acyclic graph (DAG) of batches, from the ordering of them, which raises throughput [15, 33].</p>
+<p><strong>Nakamoto consensus</strong> (2008) takes a different route: the longest chain of proof-of-work blocks is the history, and finality is probabilistic [27]. Garay, Kiayias and Leonardos proved its safety and liveness in a synchronous model when honest participants hold a majority of computation [21]. Pass, Seeman and shelat extended the proof to networks with bounded delay, and showed that the honest majority needed grows as the delay grows relative to the block interval [29]. Eyal and Sirer showed that the majority bound is not incentive-compatible: a miner can earn more than its share by withholding blocks once its share of computation passes a threshold that depends on γ, the fraction of honest miners who build on the withholder’s block when two blocks tie. The threshold is a third when γ = 0, a quarter when γ = 1/2, and zero when γ = 1 [19].</p>
+<p><strong>Longest-chain proof of stake</strong> replaces computation with stake. Ouroboros (Kiayias and colleagues, 2017) was the first such protocol with a proof of security [24]; its successors Praos and Genesis tolerate adaptive adversaries and, in Genesis, participants who come and go [42, 43]. Cardano runs this family, without slashing. Algorand (Gilad and colleagues, 2017) takes the other path: a randomly sampled committee runs a BFT protocol, with deterministic finality [23]. <strong>Metastable</strong> protocols such as Avalanche (Team Rocket, 2018) let each participant repeatedly sample a few others and adopt the majority view, converging with high probability [35].</p>
+<h3 id="the-permissionless-results">3.3 The permissionless results</h3>
+<p>Three recent lines of work state the price of open admission precisely.</p>
+<p><strong>The availability–finality dilemma (Neu, Tas and Tse, 2021).</strong> Restating the CAP theorem for blockchains, Neu, Tas and Tse put it this way: “no blockchain can be live under dynamic participation and safe under temporary network partitions” [28]. Longest-chain protocols choose liveness: they keep producing blocks however many participants are online, but a partition can produce conflicting chains. BFT protocols choose safety: they stop when too few participants are online. Neu, Tas and Tse proposed <strong>ebb-and-flow</strong> protocols that run both: a dynamically available chain, and a finalised prefix of it that is safe under partition. Ethereum’s Gasper, which combines a longest-chain rule (LMD-GHOST) with a finality gadget (Casper FFG), has this structure [6, 7].</p>
+<p><strong>The permissionless hierarchy (Lewis-Pye and Roughgarden, 2023).</strong> In the fully permissionless setting, every deterministic protocol for Byzantine agreement has a non-terminating execution, even with severe limits on the adversary. In the dynamically available setting under partial synchrony, no protocol solves Byzantine agreement with high probability, even with no Byzantine participants at all. In the quasi-permissionless setting, deterministic protocols exist. And proof-of-stake protocols that use only what they call “time-malleable” cryptographic primitives, which include all standard signature schemes, are vulnerable to <strong>long-range attacks</strong>, in which keys that once held stake are used to forge an alternative history from far back [25].</p>
+<p><strong>The economic limits (Budish, 2025; Budish, Lewis-Pye and Roughgarden, 2024).</strong> Budish shows that for Nakamoto-style blockchains the recurring payment to miners must be large relative to the value an attacker could gain, so that the cost of trust scales with the value secured, and that this trust becomes more attractive only if an attacker also loses the value of their capital, which requires either the system’s collapse or the rule of law [13]. Budish, Lewis-Pye and Roughgarden then ask which protocols can be <strong>EAAC</strong>, “expensive to attack in the absence of collapse”: a protocol where a safety attack costs the attacker heavily, without harming honest participants, even if the system survives. They show that no protocol can be EAAC against an adversary with half the resources in the dynamically available setting, or a third in the partially synchronous quasi-permissionless setting, and that proof of stake can be EAAC in the synchronous quasi-permissionless setting against an adversary with less than two-thirds of the stake. All three results are optimal [14]. The second result matters below: under partial synchrony, which is the model Ethereum’s finality rule is designed for, no protocol can make every safety attack by a third of the stake expensive without collapse.</p>
+<h3 id="two-things-that-are-often-called-theorems-and-are-not">3.4 Two things that are often called theorems and are not</h3>
+<p>The <strong>scalability trilemma</strong>, that a blockchain cannot be decentralised, secure and scalable at once, is a widely used design heuristic from the Ethereum community. It has no formal statement or proof. Abadi and Brunnermeier prove a different <strong>blockchain trilemma</strong> in an economic model: no ledger can be fully correct, fully decentralised and cost-efficient at once [2]. That result is about the cost of honesty, not about throughput, and it belongs with the economic limits above.</p>
+<p><strong>“Nothing at stake”</strong>, the claim that proof-of-stake validators can vote on every fork at no cost, was a real flaw in early proof-of-stake designs. Slashing for equivocation answers it for any validator whose two votes are both seen. It does not answer long-range attacks with old keys, which require <strong>weak subjectivity</strong>: a new participant must obtain a recent trusted checkpoint from somewhere outside the protocol [8].</p>
+<h2 id="investigation">4. Investigation</h2>
+<h3 id="the-menu">4.1 The menu</h3>
+<p>Reading §3 as a list of prices gives five entries. Every consensus protocol pays something under each.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>What must be paid</th>
+<th>Source</th>
+<th>Ways to pay</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1</td>
+<td><strong>Replicas</strong></td>
+<td>Lamport–Shostak–Pease; Dolev–Strong</td>
+<td>n ≥ 3f + 1, or signatures plus synchrony</td>
+</tr>
+<tr class="even">
+<td>M2</td>
+<td><strong>Timing</strong></td>
+<td>FLP; Dwork–Lynch–Stockmeyer</td>
+<td>assume synchrony, assume partial synchrony, or use randomness</td>
+</tr>
+<tr class="odd">
+<td>M3</td>
+<td><strong>Finality or availability</strong></td>
+<td>CAP; Neu–Tas–Tse</td>
+<td>stall under partition (BFT), fork under partition (longest chain), or run both (ebb-and-flow)</td>
+</tr>
+<tr class="even">
+<td>M4</td>
+<td><strong>Identity or resource</strong></td>
+<td>Douceur; Lewis-Pye–Roughgarden</td>
+<td>a gatekeeper admits participants, or influence is tied to a recorded resource (stake), or to an unrecorded one (work)</td>
+</tr>
+<tr class="odd">
+<td>M5</td>
+<td><strong>Flow or stock</strong></td>
+<td>Budish; Budish–Lewis-Pye–Roughgarden</td>
+<td>security is rent paid every block, or a deposit forfeited on attack, or a deposit kept</td>
+</tr>
+</tbody>
+</table>
+<p><em>Status: M1 to M4 are established results arranged here. M5 is this paper’s framing of [13] and [14].</em></p>
+<p>M5 needs a word. In proof of work, the protocol pays miners every block, and an attacker can match the honest miners by paying the same rate for as long as the attack lasts. Security is therefore a <strong>flow</strong>. In proof of stake with slashing, an attacker must hold stake, and a provable safety violation destroys it. Security is then a <strong>stock</strong> that is forfeited. In proof of stake without slashing, an attacker must hold stake but keeps it, losing value only if the attack makes the token worthless. Security is a stock that is merely <strong>at risk</strong>.</p>
+<h3 id="the-six-families-on-the-menu">4.2 The six families on the menu</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>Examples</th>
+<th>Participation (M4)</th>
+<th>Network (M2)</th>
+<th>Fault threshold (M1)</th>
+<th>Under partition (M3)</th>
+<th>Finality</th>
+<th>Safety violation leaves evidence?</th>
+<th>Security (M5)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Classical BFT</td>
+<td>PBFT, HotStuff, permissioned ledgers</td>
+<td>permissioned</td>
+<td>partial synchrony</td>
+<td>&lt; 1/3 of replicas</td>
+<td>stalls</td>
+<td>deterministic</td>
+<td>yes, if votes are signed [32]</td>
+<td>identity and law</td>
+</tr>
+<tr class="even">
+<td>Nakamoto proof of work</td>
+<td>Bitcoin</td>
+<td>fully permissionless</td>
+<td>synchrony, with delay ≪ block time</td>
+<td>&lt; 1/2 of hash; 0 to 1/3 for incentive-compatibility, depending on γ (1/4 at γ = 1/2) [19]</td>
+<td>forks</td>
+<td>probabilistic</td>
+<td>no: a longer chain is not misbehaviour</td>
+<td>flow</td>
+</tr>
+<tr class="odd">
+<td>Longest-chain proof of stake</td>
+<td>Ouroboros Praos/Genesis (Cardano)</td>
+<td>dynamically available (Genesis)</td>
+<td>synchrony</td>
+<td>&lt; 1/2 of stake</td>
+<td>forks</td>
+<td>probabilistic</td>
+<td>equivocation is signed, but not punished on Cardano</td>
+<td>stock, at risk</td>
+</tr>
+<tr class="even">
+<td>BFT proof of stake</td>
+<td>Tendermint (Cosmos); Algorand</td>
+<td>quasi-permissionless</td>
+<td>partial synchrony</td>
+<td>&lt; 1/3 of stake</td>
+<td>stalls</td>
+<td>deterministic</td>
+<td>Tendermint: yes [32]; Algorand: no [32]</td>
+<td>Cosmos: forfeited by slashing; Algorand: at risk (no slashing)</td>
+</tr>
+<tr class="odd">
+<td>Ebb-and-flow hybrid</td>
+<td>Ethereum (Gasper)</td>
+<td>dynamically available chain, quasi-permissionless finality</td>
+<td>synchrony for the chain, partial synchrony for finality</td>
+<td>&lt; 1/2 for the chain; &lt; 1/3 for finality</td>
+<td>chain forks, finality stalls</td>
+<td>probabilistic, then deterministic</td>
+<td>yes, for finality [6, 32]</td>
+<td>stock, forfeited</td>
+</tr>
+<tr class="even">
+<td>DAG BFT</td>
+<td>Narwhal/Bullshark and successors</td>
+<td>quasi-permissionless</td>
+<td>partial synchrony (or asynchrony with randomness)</td>
+<td>&lt; 1/3 of stake</td>
+<td>stalls</td>
+<td>deterministic</td>
+<td>yes where votes are signed (not separately analysed in [32])</td>
+<td>stock; at risk on chains that do not slash principal</td>
+</tr>
+<tr class="odd">
+<td>Metastable sampling</td>
+<td>Avalanche</td>
+<td>quasi-permissionless</td>
+<td>synchrony for its guarantees</td>
+<td>parameter-dependent [35]</td>
+<td>may stall</td>
+<td>probabilistic</td>
+<td>not analysed; no slashing</td>
+<td>stock, at risk</td>
+</tr>
+</tbody>
+</table>
+<p><em>Status: established from the cited protocol papers; the arrangement is this paper’s. Solana sits outside the rows. Its original design combined a proof-of-stake leader schedule, a verifiable delay function for timekeeping (“proof of history”) and a BFT voting rule called Tower BFT [36]. Since 21 October 2026 its voting layer is Alpenglow, which aims at finality in about 150 milliseconds and tolerates 20 per cent of stake acting maliciously plus a further 20 per cent offline [41]. That is a different point on M1: a lower malicious threshold bought in exchange for tolerance of absent validators and speed.</em></p>
+<p>Three observations follow directly from the table.</p>
+<p>First, <strong>nearly every family pays M1 and M2 in one of two standard ways.</strong> Either more than two-thirds must be honest and the network partially synchronous, or more than half must be honest and the network synchronous relative to block time. The exceptions move to stricter thresholds, not looser ones: Alpenglow accepts a fifth malicious in return for speed and tolerance of absence, and Avalanche’s threshold depends on parameters. No deployed protocol escapes both prices.</p>
+<p>Second, <strong>M3 divides the families cleanly.</strong> Longest-chain designs keep going and risk forks; BFT designs stop and keep their history. Ethereum and Polkadot, which pairs a block-production rule with the GRANDPA finality gadget [44], run both, as the availability–finality dilemma recommends [28].</p>
+<p>Third, <strong>the column that varies most is the evidence column.</strong> Whether a safety violation leaves proof depends on the design. In BFT protocols, two conflicting decisions mean some validators signed both, and the signatures are evidence: Sheng and colleagues show that this “forensic” property can identify about a third of the participants as culpable in the signed variants of PBFT and HotStuff, when no more than two-thirds are Byzantine. Variants that authenticate messages without signatures, and Algorand, have no such property [32]. In Nakamoto proof of work, a conflicting history is just a longer chain. Nobody signed anything contradictory, so there is no one to punish. That difference determines M5.</p>
+<h3 id="the-price-of-a-safety-attack-on-three-chains-7-december-2026">4.3 The price of a safety attack on three chains, 7 December 2026</h3>
+<p>This section measures what a safety attack, causing honest participants to accept conflicting histories, would cost on Bitcoin, Ethereum and Solana. The inputs, all cited, and the script are in <code>code/02-agreement-and-its-price/attack_cost.py</code>, whose output is reproduced in Appendix A.</p>
+<p><strong>Inputs.</strong> Prices on 7 December 2026: bitcoin $48,284, ether $1,466, SOL $61.41 [30]. Bitcoin: block subsidy 3.125 BTC since the April 2024 halving; fees averaged 0.0229 BTC per block in mid-November 2026; difficulty 134.82 trillion after the 14 November adjustment, with a rise of about 8.5 per cent projected for late November [31]. Ethereum: 44,190,774 ETH staked on 9 November 2026 [34]. Solana: 434.15 million SOL staked on 8 November 2026 [4]. Ethereum’s correlation penalty multiplier is 3 [9]. Staked ether was 35.38 per cent of supply [34]. Alpenglow’s malicious-stake threshold is 20 per cent [41]. Bitcoin’s circulating supply, about 20.12 million, is derived from the issuance schedule (Appendix A).</p>
+<p><strong>Bitcoin: a flow.</strong> Miners earned 6 × (3.125 + 0.0229) ≈ 18.9 BTC an hour, about <strong>$0.91 million an hour</strong>, or about $8.0 billion a year. Fees were 0.73 per cent of that. The implied network hash rate is about 965 exahashes per second at the 14 November difficulty; at the projected late-November difficulty it would be about 1,050. In a competitive mining market, the cost of producing hash roughly equals the revenue it earns, so an attacker who could obtain a majority of hash would pay roughly the honest miners’ hourly revenue for each hour of attack [13]. A six-block reorganisation, the conventional threshold for treating a Bitcoin payment as final, costs at least about one hour’s revenue: about 0.0001 per cent of Bitcoin’s market value of roughly $970 billion. This is a floor. To replace six honest blocks within an hour the attacker must mine about seven in that time, which needs roughly 54 per cent of total hash; an attacker with barely half would need much longer. <em>Status: measured from cited inputs; the equation of attack cost with revenue is Budish’s model [13], and §7 states its main qualification.</em></p>
+<p><strong>Ethereum: a stock, forfeited.</strong> Staked ether was worth about $64.8 billion. Under Gasper, if two conflicting checkpoints are finalised while the validator set is roughly constant, at least a third of the stake must have signed both, and that third is provably slashable [6, 32]. The correlation penalty takes from each slashed validator a fraction of its effective balance equal to three times the share of total active stake slashed in a window of 8,192 epochs (about 36 days), capped at all of it, applied about 18 days after the slashing; the evidence must be submitted on chain [9]. At one third slashed, the fraction is 3 × 1/3 = 1: the whole deposit. A double-signing attack on Ethereum’s finality therefore destroys at least <strong>$21.6 billion</strong> of the attacker’s stake, whether or not the price of ether falls.</p>
+<p>That guarantee has a gap, and it is the one Budish, Lewis-Pye and Roughgarden’s partial-synchrony result predicts [14]. If the network is partitioned for long enough, the inactivity leak (see F4) drains the stake of the validators each side cannot hear from, until each side holds two-thirds of what remains and can finalise on its own. Two conflicting histories can then be finalised without anyone signing both, and no one is slashable. An attacker who can split the network for weeks, and who holds a large minority of stake, can exploit this. The $21.6 billion is therefore the price of a safety attack by equivocation, not of every safety attack. <em>Status: derived from the specification and the cited stake figure; the gap is established in general by [14] and identified here in Ethereum’s mechanism. Reorganising the unfinalised tip of the chain is much cheaper.</em></p>
+<p><strong>Solana: a stock, at risk.</strong> Staked SOL was worth about $26.7 billion. Under Alpenglow, safety holds while malicious stake is below 20 per cent [41], so an attacker needs about a fifth of the stake, about <strong>$5.3 billion</strong>. A conflicting finalisation would require signed votes for both sides, so evidence could in principle be recorded. But slashing on Solana is still a proposal: SIMD-0204 creates a program to record reports of duplicate blocks, and SIMD-0212 proposes penalties, both described by Solana’s core developers as under discussion [3]. A staking provider’s guide updated in October 2026 also describes slashing as not active [45]. If that is still the case, an attacker keeps the stake after the attack and loses value only to the extent that the attack lowers the price of SOL. <em>Status: the stake figure is measured from cited inputs; the slashing status is established as of the latest source found and should be rechecked.</em></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Chain</th>
+<th>What an attacker needs</th>
+<th>Kind of cost</th>
+<th>Price, 7 Dec 2026</th>
+<th>Relative to value secured</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bitcoin</td>
+<td>&gt; 1/2 of hash for the attack’s duration</td>
+<td>flow</td>
+<td>≥ ~$0.91m per hour</td>
+<td>0.0001% of market value per hour</td>
+</tr>
+<tr class="even">
+<td>Ethereum (finality, by equivocation)</td>
+<td>≥ 1/3 of stake, provably slashed</td>
+<td>stock, forfeited</td>
+<td>≥ $21.6bn</td>
+<td>about 12% of ether’s market value</td>
+</tr>
+<tr class="odd">
+<td>Solana (Alpenglow)</td>
+<td>≥ 1/5 of stake, not slashed</td>
+<td>stock, at risk</td>
+<td>~$5.3bn held, $0 destroyed by rule</td>
+<td>depends on the price fall</td>
+</tr>
+</tbody>
+</table>
+<p>The ether share uses a supply of about 124.9 million ETH, implied by the staked amount being 35.38 per cent of supply [34]: $21.6 billion against about $183 billion is 11.8 per cent.</p>
+<h3 id="what-the-measurement-shows">4.4 What the measurement shows</h3>
+<p><strong>F1. Agreement among strangers is paid for in one of three currencies.</strong> Permissioned protocols pay with identity: a gatekeeper admits a known set, and misbehaviour is answered by law and reputation. Proof of work pays with a flow of resources. Proof of stake pays with a stock of the protocol’s own token. Every protocol in §4.2 is one of these, or a combination. <em>Status: derived.</em></p>
+<p>The first anthology arrived at a version of this from a different direction. Its paper <em>Key and Census</em> argued that every mechanism it had built to secure a record, followed to its limit, became either a preimage check, the kind of hash puzzle proof of work uses, or a signature, the kind proof of stake and permissioned protocols use [38]. F1 is the same observation stated for consensus: work and keys are the only two currencies, and permissioned systems are keys whose holders are known by name.</p>
+<p><strong>F2. The theorems set a menu, not a ranking.</strong> No family dominates. Longest-chain protocols buy availability and pay with forks under partition. BFT protocols buy finality and pay with stalls. Permissionless protocols buy open admission and pay with either a flow or a stock. A design is good or bad only relative to what its users need: a payment network that must never reverse a settled payment should choose finality; a network that must keep accepting transactions through outages should choose availability. <em>Status: derived from §3.</em></p>
+<p><strong>F3. Evidence is what turns a rent into a bond.</strong> The difference between Bitcoin’s $0.91 million an hour and Ethereum’s $21.6 billion is not mainly the size of the networks. It is that a safety violation on Ethereum leaves signed evidence that the protocol can act on, and a safety violation on Bitcoin does not. With evidence, a protocol can confiscate the attacker’s deposit, and the cost of attack is a stock that is lost once. Without evidence, the protocol can only pay honest participants enough that renting their share is expensive, and the cost of attack is a flow that must be paid for as long as security is wanted. This is the mechanism behind Budish, Lewis-Pye and Roughgarden’s result that proof of stake can be expensive to attack in the absence of collapse where proof of work cannot [14]. The same paper sets the limit: the bond binds only attacks that require equivocation. Under partial synchrony, an attacker who can partition the network has a route to conflicting histories that leaves no double signature, and §4.3 identifies that route in Ethereum’s inactivity leak. <em>Status: derived; the theorem and its limit are established [14].</em></p>
+<p><strong>F4. Lying can be proven; withholding cannot be attributed.</strong> A safety violation is two conflicting finalised histories, which is a finite record and can be proven, and equivocation is a signed act that names its author. A liveness attack, such as censoring a transaction or halting finality, is never proven by a finite record, because the transaction might yet be included [1]. A protocol can observe that a validator’s vote is missing, but cannot tell deliberate withholding from a network failure. Protocols therefore cannot slash for liveness attacks the way they slash for equivocation. Ethereum’s answer is the <strong>inactivity leak</strong>, which gradually drains the deposits of validators whose votes are missing while finality is stalled, whatever the cause, until the remaining active validators hold two-thirds and finality resumes [9]. The leak is slow by design, so an attacker with a third of the stake can halt finality for days at a cost far below $21.6 billion, and honest validators cut off by an outage pay the same penalty as the attacker. <em>Status: the safety/liveness asymmetry is established [1]; its application to slashing is derived.</em></p>
+<p>The first anthology’s closing synthesis reached the same asymmetry for its own mechanisms: a finite record can witness that something went wrong, but can never witness that nothing will [39]. F4 is that observation applied to consensus. It is why a blockchain can punish lying precisely and can punish silence only bluntly, by penalising every absence alike.</p>
+<p><strong>F5. A stock not forfeited is a weaker bond than it looks.</strong> Solana’s $5.3 billion is larger than Bitcoin’s hourly cost by nearly four orders of magnitude, but an attacker does not lose it by rule. Whether they lose it in practice depends on how far the price falls, which is Budish’s “collapse” condition [13]. A protocol with the evidence but no slashing has paid for the forensic property and not collected on it. <em>Status: derived, conditional on the slashing status in §4.3.</em></p>
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>The technical constraints are tight and old. Nearly every deployed protocol accepts either a one-third bound with partial synchrony or a one-half bound with synchrony, and the exceptions accept stricter bounds. Differences between protocols of the same family, such as the communication savings of HotStuff or the throughput of DAG-based ordering, are real engineering gains, but they move along the menu rather than off it. The one recent conceptual advance that has reached production at scale is the ebb-and-flow structure, which lets a single system offer both a fast available chain and a slower final prefix.</p>
+<h3 id="economic">5.2 Economic</h3>
+<p>The economic lens explains most of the difference between designs. Proof of work’s security is a rent. With the subsidy now at 3.125 BTC and fees under one per cent of miner revenue in November 2026, the rent depends almost entirely on new issuance, which halves every four years. Budish’s analysis implies that if the value secured grows and issuance falls, the ratio of attack cost to attack gain falls unless fees rise to replace the subsidy [13]. Paper 8 of this series examines that schedule. Proof of stake’s security is a bond. Its weakness is different: the bond is denominated in the protocol’s own token, so a successful attack that crashes the token also shrinks the bond, and Budish’s argument applies to it too, at the second order.</p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>Every design leans on institutions at some point. Permissioned BFT leans on them openly: the validators are known, and misconduct is a matter for contracts and courts. Proof of stake leans on them for weak subjectivity: a new node must obtain a recent checkpoint from a source it trusts, such as a client release or a block explorer, and Lewis-Pye and Roughgarden’s long-range result shows this cannot be avoided with time-malleable cryptography, which includes all standard signatures [25]. Proof of work leans on them in crises. When a bug in 2010 let someone create 184 billion bitcoin [40], the fix was a software release that developers wrote and miners chose to run, which is a social decision made outside the protocol. In each case the protocol reduces the role of institutions without eliminating it.</p>
+<h3 id="human-and-ecological">5.4 Human and ecological</h3>
+<p>Who participates in consensus is concentrated in every family. Bitcoin mining is dominated by a few pools, and on Ethereum a few staking services and exchanges control large shares of stake. Concentration does not by itself violate the threshold assumptions, but it makes collusion easier to coordinate, and it means the “strangers” who agree are fewer than the user count suggests. The ecological cost differs by currency: proof of work converts electricity into security directly, at about $8 billion a year of miner revenue in late 2026, most of it spent on energy and hardware, while proof of stake’s cost is mainly the opportunity cost of locked capital. Paper 25 of this series measures the energy side.</p>
+<h2 id="synthesis">6. Synthesis</h2>
+<p>Agreement among strangers has a price that theory fixes in kind and markets fix in amount. Theory says what must be paid: enough honest participants, some bound on message delay, a choice between stopping and forking under partition, and either a gatekeeper or a scarce resource. Markets say how much: on 7 December 2026, about $0.91 million an hour to rent Bitcoin’s majority, at least $21.6 billion forfeited to break Ethereum’s finality by double-signing, and about $5.3 billion held but not forfeited to break Solana’s.</p>
+<p>The most consequential design choice is not which family a protocol belongs to but whether a safety violation leaves evidence the protocol can punish. With evidence and slashing, security is a bond that an attacker loses once. Without them, it is a rent that honest participants must be paid forever. The bond is also limited: it binds only attacks that need equivocation, so a long network partition can route around it; it cannot punish liveness attacks precisely; and it is denominated in a token whose value the attack may destroy.</p>
+<p>Confidence in the menu (§4.1) and the family table (§4.2) is high, because they restate established results. Confidence in the dollar figures is high for their inputs and moderate for their meaning, because each depends on a model of how an attack would be carried out. Confidence in the Solana slashing status is moderate, because it rests on the latest source found rather than on a confirmed absence.</p>
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>The argument.</strong> The paper understates proof of work and overstates proof of stake. Bitcoin’s attack cost is not an hour’s revenue, because majority hash cannot be rented: there is no market deep enough, and the specialised machines that produce it are owned by miners whose investment would become worthless if Bitcoin were attacked. So the real cost of attack is the capital cost of the machines, a stock of many billions, which is destroyed by the attack’s success through the price collapse. Proof of stake’s $21.6 billion, meanwhile, is circular: the stake is valued in a token secured by the same stake, and the long-range problem means a new user must trust someone for a checkpoint, which is the very trust a blockchain was meant to remove. Proof of work’s cost is external and objective, and needs no checkpoint.</p>
+<p><strong>The answer.</strong> The first point is substantially right, and Budish makes it himself: the specificity of mining hardware turns part of proof of work’s flow into a stock, which is lost if the attack causes Bitcoin’s collapse [13]. But that is exactly the collapse condition. The machines are lost only if the attack destroys confidence in Bitcoin. An attack small enough not to do so, such as a single large double spend, faces only the flow cost, plus the cost of acquiring hash, which is not lost. Ethereum’s deposit, by contrast, is lost whether or not the attack causes a collapse. That is the EAAC distinction, and it survives the objection. The second point is conceded in part: weak subjectivity is a real dependence on outside trust (§5.3), and the bond’s value is endogenous to the system (§5.2). Neither changes the measurement. Both are reasons the bond is worth less than its face value.</p>
+<p><strong>What is conceded.</strong> The hourly figure for Bitcoin should be read as a lower bound on the cost of attack under Budish’s rental model, not as an estimate of what an attacker would actually pay, which depends on hardware markets that this paper does not measure.</p>
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>Automatic slashing enabled on Solana.</strong> That would move Solana from “at risk” to “forfeited” and strengthen F3 by adding a second case.</li>
+<li><strong>A proof-of-work design with attributable safety violations</strong>, where a reorganisation could be tied to identifiable parties and punished. That would refute F3’s claim that evidence is absent for proof of work in general. Lewis-Pye and Roughgarden’s results suggest this is impossible in the fully permissionless setting [25].</li>
+<li><strong>A sustained rise in Bitcoin fees</strong> to a large share of miner revenue, which would change the flow figure and the analysis in §5.2.</li>
+<li><strong>A successful long-range attack on a major proof-of-stake chain</strong>, which would show the institutional dependence of §5.3 to be a practical weakness rather than a theoretical one.</li>
+<li><strong>A safety violation on a slashing chain where the slashed stake was less than a third, outside a long partition</strong>, which would contradict the forensic bound [32] as implemented.</li>
+<li><strong>A finality design that closes the partition gap of §4.3</strong> under partial synchrony. Budish, Lewis-Pye and Roughgarden’s result says this is impossible in their model [14], so such a design would have to change the model, for instance by assuming a bound on how long partitions last.</li>
+</ul>
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li><strong>That any family is best.</strong> F2 argues the reverse.</li>
+<li><strong>That the dollar figures are what an attack would cost.</strong> They are prices of the resource an attack requires, under stated models.</li>
+<li><strong>That proof of stake is secure because a deposit is large.</strong> The deposit is in the protocol’s own token, it does not cover liveness, and long-range attacks need outside checkpoints.</li>
+<li><strong>That the six families are exhaustive.</strong> Many hybrids exist. The families were chosen because they cover the deployed systems with the most value.</li>
+<li><strong>That the $21.6 billion prices every attack on Ethereum’s finality.</strong> It prices attacks by equivocation; §4.3 describes the route that avoids it.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p>Paper 1 (<em>What a Blockchain Is For</em>) explains why open admission is the one guarantee worth this price. Paper 3 (<em>Who Pays for Security</em>) extends §4.3 to more chains and to the value each secures. Paper 4 (<em>One Person, One Key?</em>) takes up M4. Paper 8 (<em>Monetary Policy by Code</em>) takes up the falling subsidy. Paper 17 (<em>Borrowed Security</em>) applies F3 to restaking.</p>
+<h2 id="appendix-a.-computation">Appendix A. Computation</h2>
+<p>Script: <code>second-anthology/code/02-agreement-and-its-price/attack_cost.py</code>. Output (<code>output.txt</code>):</p>
+<pre><code>Bitcoin implied hashrate: 965 EH/s
+Bitcoin miner revenue: 18.887 BTC/h = $0.91m/h; $7.99bn/yr; fee share 0.73%
+Bitcoin market value ~$971.47bn; annual security spend / market value = 0.82%
+Bitcoin: one hour of majority hash at revenue-equivalent cost ~$0.91m; six-block attack (1h) / market value = 0.000094%
+Ethereum staked value $64.78bn; one third $21.59bn; burn fraction at 1/3 = 100%; destroyed on safety attack $21.59bn
+Ethereum market value ~$183.11bn; destroyed stake / market value = 11.8%
+Solana staked value $26.66bn; Alpenglow 20% = $5.33bn (one third would be $8.89bn); destroyed by protocol rule: $0 (no live slashing found)
+Bitcoin hashrate at projected late-Nov difficulty 146.24T: 1,047 EH/s
+Six-block reorg in one hour needs attacker share q with 7/q = 6/(1-q): q = 53.8%</code></pre>
+<p>Derived inputs: implied hash rate = difficulty × 2³² / 600 seconds. Bitcoin supply ≈ 19.69 million at the April 2024 halving plus 450 BTC a day for about 961 days. Ethereum’s slashed fraction at one third = min(3 × 1/3, 1) = 1. Ether supply = staked amount / 0.3538. Solana’s Alpenglow threshold = 20 per cent of stake. The six-block attacker share solves 7/q = 6/(1 − q).</p>
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The impossibility results of §3</td>
+<td>established [16, 17, 20, 22, 25, 26, 28]</td>
+</tr>
+<tr class="even">
+<td>The five-entry menu M1–M5</td>
+<td>M1–M4 established and arranged; M5 this paper’s framing of [13, 14]</td>
+</tr>
+<tr class="odd">
+<td>The family table (§4.2)</td>
+<td>established from the protocol papers; arrangement original</td>
+</tr>
+<tr class="even">
+<td>Attack prices on three chains (§4.3)</td>
+<td>measured from cited inputs</td>
+</tr>
+<tr class="odd">
+<td>F1: three currencies</td>
+<td>derived</td>
+</tr>
+<tr class="even">
+<td>F2: a menu, not a ranking</td>
+<td>derived</td>
+</tr>
+<tr class="odd">
+<td>F3: evidence turns a rent into a bond</td>
+<td>derived; underlying theorem established [14]</td>
+</tr>
+<tr class="even">
+<td>F4: lying can be proven, withholding cannot be attributed</td>
+<td>established principle [1], derived application</td>
+</tr>
+<tr class="odd">
+<td>F5: a stock not forfeited is a weak bond</td>
+<td>derived, conditional on Solana’s slashing status</td>
+</tr>
+<tr class="even">
+<td>The partition gap in Ethereum’s bond (§4.3)</td>
+<td>general result established [14]; mechanism identified here (derived)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References</h2>
+<p>[1] Alpern, B. and Schneider, F. B. (1985). Defining liveness. <em>Information Processing Letters</em> 21(4), 181–185.</p>
+<p>[2] Abadi, J. and Brunnermeier, M. (2018). <em>Blockchain Economics.</em> NBER Working Paper 25407. https://www.nber.org/papers/w25407</p>
+<p>[3] Anza (2024–2025). SIMD-0204 and SIMD-0212: the first steps to slashing on Solana. https://www.anza.xyz/blog/simd-0204-the-first-step-to-slashing-on-solana ; https://anza.xyz/blog/simd-0212-slashing-on-solana</p>
+<p>[4] Bitcoinist (2026). Solana staking holds near 69% even as SOL price crashes, 15 November 2026 (434.15 million SOL staked, 8 November 2026). https://bitcoinist.com/solana-staking-holds-near-69-even-as-sol-price-crashes-to-67-on-breakpoint-day</p>
+<p>[5] Ben-Or, M. (1983). Another advantage of free choice: completely asynchronous agreement protocols. <em>Proceedings of PODC ’83</em>, 27–30.</p>
+<p>[6] Buterin, V., Hernandez, D., Kamphefner, T., Pham, K., Qiao, Z., Ryan, D., Sin, J., Wang, Y. and Zhang, Y. X. (2020). Combining GHOST and Casper. arXiv:2003.03052.</p>
+<p>[7] Buterin, V. and Griffith, V. (2017). Casper the friendly finality gadget. arXiv:1710.09437.</p>
+<p>[8] Buterin, V. (2014). Proof of stake: how I learned to love weak subjectivity. <em>Ethereum Blog</em>, 25 November 2014.</p>
+<p>[9] Ethereum consensus specifications: <code>process_slashings</code> and <code>PROPORTIONAL_SLASHING_MULTIPLIER_BELLATRIX = 3</code>; inactivity leak. https://github.com/ethereum/consensus-specs ; and Chorus One (2025), <em>Ethereum’s Pectra upgrade: slashing explained</em>. https://chorus.one/reports-research/ethereums-pectra-upgrade-slashing-explained</p>
+<p>[10] Brewer, E. (2000). Towards robust distributed systems. Keynote, <em>PODC 2000</em>.</p>
+<p>[11] Buchman, E., Kwon, J. and Milosevic, Z. (2018). The latest gossip on BFT consensus. arXiv:1807.04938.</p>
+<p>[12] Castro, M. and Liskov, B. (1999). Practical Byzantine fault tolerance. <em>Proceedings of OSDI ’99</em>, 173–186.</p>
+<p>[13] Budish, E. (2025). Trust at scale: the economic limits of cryptocurrencies and blockchains. <em>Quarterly Journal of Economics</em> 140(1), 1–62. Earlier version: NBER Working Paper 24717 (2018).</p>
+<p>[14] Budish, E., Lewis-Pye, A. and Roughgarden, T. (2024). The economic limits of permissionless consensus. arXiv:2405.09173.</p>
+<p>[15] Danezis, G., Kokoris-Kogias, L., Sonnino, A. and Spiegelman, A. (2022). Narwhal and Tusk: a DAG-based mempool and efficient BFT consensus. <em>Proceedings of EuroSys ’22</em>.</p>
+<p>[16] Dolev, D. and Strong, H. R. (1983). Authenticated algorithms for Byzantine agreement. <em>SIAM Journal on Computing</em> 12(4), 656–666.</p>
+<p>[17] Dwork, C., Lynch, N. and Stockmeyer, L. (1988). Consensus in the presence of partial synchrony. <em>Journal of the ACM</em> 35(2), 288–323.</p>
+<p>[18] Douceur, J. R. (2002). The Sybil attack. <em>IPTPS 2002</em>, LNCS 2429, 251–260.</p>
+<p>[19] Eyal, I. and Sirer, E. G. (2014). Majority is not enough: Bitcoin mining is vulnerable. <em>Financial Cryptography 2014</em>, LNCS 8437, 436–454.</p>
+<p>[20] Fischer, M. J., Lynch, N. A. and Paterson, M. S. (1985). Impossibility of distributed consensus with one faulty process. <em>Journal of the ACM</em> 32(2), 374–382.</p>
+<p>[21] Garay, J., Kiayias, A. and Leonardos, N. (2015). The Bitcoin backbone protocol: analysis and applications. <em>EUROCRYPT 2015</em>, LNCS 9057, 281–310.</p>
+<p>[22] Gilbert, S. and Lynch, N. (2002). Brewer’s conjecture and the feasibility of consistent, available, partition-tolerant web services. <em>ACM SIGACT News</em> 33(2), 51–59.</p>
+<p>[23] Gilad, Y., Hemo, R., Micali, S., Vlachos, G. and Zeldovich, N. (2017). Algorand: scaling Byzantine agreements for cryptocurrencies. <em>Proceedings of SOSP ’17</em>, 51–68.</p>
+<p>[24] Kiayias, A., Russell, A., David, B. and Oliynykov, R. (2017). Ouroboros: a provably secure proof-of-stake blockchain protocol. <em>CRYPTO 2017</em>, LNCS 10401, 357–388.</p>
+<p>[25] Lewis-Pye, A. and Roughgarden, T. (2023). Permissionless consensus. arXiv:2304.14701 (v5, March 2024).</p>
+<p>[26] Lamport, L., Shostak, R. and Pease, M. (1982). The Byzantine generals problem. <em>ACM Transactions on Programming Languages and Systems</em> 4(3), 382–401.</p>
+<p>[27] Nakamoto, S. (2008). <em>Bitcoin: A Peer-to-Peer Electronic Cash System.</em> https://bitcoin.org/bitcoin.pdf</p>
+<p>[28] Neu, J., Tas, E. N. and Tse, D. (2021). Ebb-and-flow protocols: a resolution of the availability-finality dilemma. <em>IEEE Symposium on Security and Privacy 2021</em>. IACR ePrint 2020/1091. https://eprint.iacr.org/2020/1091</p>
+<p>[29] Pass, R., Seeman, L. and shelat, a. (2017). Analysis of the blockchain protocol in asynchronous networks. <em>EUROCRYPT 2017</em>, LNCS 10211, 643–673.</p>
+<p>[30] Cryptoticker (2026). Crypto market December 7, 2026 (CoinGecko prices: BTC $48,284 at 06:51 UTC; ETH $1,466 and SOL $61.41 at 03:48 UTC). https://cryptoticker.io/en/crypto-market-december-7-2026/</p>
+<p>[31] CryptoSlate (2026). Bitcoin miners face a new profitability cliff as difficulty heads for an 8.5% jump (difficulty 134.82T after 14 November; fees 0.0229 BTC per block, Luxor, 16 November). https://cryptoslate.com/bitcoin-miners-face-shrinking-revenue-and-tighter-electricity-margins-as-a-projected-difficulty-increase-threatens-less-efficient-machines/</p>
+<p>[32] Sheng, P., Wang, G., Nayak, K., Kannan, S. and Viswanath, P. (2021). BFT protocol forensics. <em>Proceedings of ACM CCS 2021</em>, 1722–1743.</p>
+<p>[33] Spiegelman, A., Giridharan, N., Sonnino, A. and Kokoris-Kogias, L. (2022). Bullshark: DAG BFT protocols made practical. <em>Proceedings of ACM CCS 2022</em>.</p>
+<p>[34] TokenPost (2026). Staking weekly: ether staked reaches 44.19 million ETH; APR at 2.45%, 16 November 2026. https://www.tokenpost.com/news/investing/58350</p>
+<p>[35] Team Rocket (2018). Snowflake to Avalanche: a novel metastable consensus protocol family for cryptocurrencies. Revised as Rocket, T., Yin, M., Sekniqi, K., van Renesse, R. and Sirer, E. G. (2019), Scalable and probabilistic leaderless BFT consensus through metastability, arXiv:1906.08936.</p>
+<p>[36] Yakovenko, A. (2018). <em>Solana: a new architecture for a high performance blockchain</em>, v0.8.13. https://solana.com/solana-whitepaper.pdf</p>
+<p>[37] Yin, M., Malkhi, D., Reiter, M. K., Gueta, G. G. and Abraham, I. (2019). HotStuff: BFT consensus with linearity and responsiveness. <em>Proceedings of PODC ’19</em>, 347–356.</p>
+<p>[38] <em>Key and Census</em> (2026). Derivation of Value anthology (the first anthology of this project; held in the project’s files, not published), <code>anthology-2/dov-papers/key-and-census.md</code>.</p>
+<p>[39] <em>The Loop and the Key</em> (2026). Master synthesis of the first anthology (held in the project’s files, not published), §7 S6. <code>anthology-2/synthesis/the-loop-and-the-key.md</code>.</p>
+<p>[40] Bitcoin Wiki. <em>Value overflow incident</em> (15 August 2010; CVE-2010-5139). https://en.bitcoin.it/wiki/Value_overflow_incident</p>
+<p>[41] Solana Foundation. <em>Alpenglow</em> (live on mainnet from epoch 1064, 21 October 2026; Votor “tolerates 20% of adversarial stake plus 20% of offline stake”). https://solana.com/upgrades/alpenglow</p>
+<p>[42] David, B., Gaži, P., Kiayias, A. and Russell, A. (2018). Ouroboros Praos: an adaptively-secure, semi-synchronous proof-of-stake blockchain. <em>EUROCRYPT 2018</em>, LNCS 10821, 66–98.</p>
+<p>[43] Badertscher, C., Gaži, P., Kiayias, A., Russell, A. and Zikas, V. (2018). Ouroboros Genesis: composable proof-of-stake blockchains with dynamic availability. <em>Proceedings of ACM CCS 2018</em>, 913–930.</p>
+<p>[44] Stewart, A. and Kokoris-Kogias, E. (2020). GRANDPA: a Byzantine finality gadget. arXiv:2007.01560.</p>
+<p>[45] Everstake (2026). Solana slashing: what validators and delegators need to know (updated October 2026). https://everstake.com/resources/blog/solana-slashing-validators-delegators</p>
+<hr />
+<p><em>Agreement and Its Price, v0.2 draft, 8 December 2026. v0.2 applies the cold read and reference audit: Solana updated for Alpenglow (20% threshold, $5.3bn); the partition gap in Ethereum’s slashing bond added from Budish, Lewis-Pye and Roughgarden; the family table corrected for Algorand, Cardano, Avalanche and DAG chains; Eyal–Sirer’s threshold stated with γ; Dolev–Strong restated for broadcast; F4 restated. Corrections will be made in place and logged in the series errata.</em></p>
+</article>
+<nav class="pager"><a class="prev" href="01-what-a-blockchain-is-for.html">← 1. What a Blockchain Is For</a><a class="next" href="03-who-pays-for-security.html">3. Who Pays for Security →</a></nav>
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

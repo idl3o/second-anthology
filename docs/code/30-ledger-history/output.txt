@@ -1,0 +1,60 @@
+========================================================================
+1. Netting through history
+========================================================================
+  check n=100: simulated E|net|/gross 0.0791 vs formula 0.0798
+  check n=1000: simulated E|net|/gross 0.0252 vs formula 0.0252
+system                                      settled/gross  implied n_eff
+London clearing, 1810 (Bullion Report)             4.681%            291
+New York Clearing House, 1880                      4.050%            388
+US clearing houses, cumulative period to 1881 (Bailey)         6.761%            139
+NSCC, 2024 (DTCC)                                  1.523%           2746
+Gold weight, New York 1880: 598 tons paid vs ~74,000 tons gross -> ratio 0.81% (below 4.1%: most balances paid in certificates, not coin)
+
+========================================================================
+2. Topology: links and messages as parties grow
+========================================================================
+     n  bilateral pairs  hub links  replicated: copies  broadcast msgs/entry
+    10               45         10                  10                    90
+    52            1,326         52                  52                 2,652
+   100            4,950        100                 100                 9,900
+  1000          499,500      1,000               1,000               999,000
+ 10000       49,995,000     10,000              10,000            99,990,000
+NY 1853: 52 banks -> 1,326 bilateral pairs, 2,652 directed deliveries; clearing reduced the round from 6-8 h to ~10 min
+  per-party validation cost     1 vs hub trust+fee    10: replicate
+  per-party validation cost    10 vs hub trust+fee    10: hub
+  per-party validation cost   100 vs hub trust+fee    10: hub
+  per-party validation cost   100 vs hub trust+fee  1000: replicate
+
+========================================================================
+3. Coded record systems and failures
+========================================================================
+  Clay tokens and envelopes (Near East)     -7500--3100  ~ 4400 yrs  trusts: temple/administrator         | sealed envelope impressed with contents
+  Cuneiform accounts                        -3100-   75  ~ 3175 yrs  trusts: scribe and seal              | seals, witnesses, duplicates
+  Exchequer tallies (England)                1100- 1826  ~  726 yrs  trusts: Exchequer                    | split stick: stock and foil must match
+  Double-entry bookkeeping                   1340-  now  ~  686 yrs  trusts: bookkeeper, later auditor    | every entry twice; trial balance
+  Notarial protocols (civil law)             1200-  now  ~  826 yrs  trusts: notary                       | public official's protocol book
+  Bank of Amsterdam ledger                   1609- 1820  ~  211 yrs  trusts: city-guaranteed bank         | public ledger of accounts; city oversight
+  London clearing                            1775-  now  ~  251 yrs  trusts: clearing members             | daily settlement of balances
+  New York Clearing House                    1853-  now  ~  173 yrs  trusts: association of banks         | daily settlement; examinations
+  Torrens land registration                  1858-  now  ~  168 yrs  trusts: state registrar              | title by registration; state guarantee
+  Yap stone money (rai), observed c.1900    origin undated              trusts: community memory             | common knowledge of ownership
+  Central securities depository (DTC)        1973-  now  ~   53 yrs  trusts: depository                   | book entry; immobilised certificates
+  Hash-chained timestamping (Surety)         1995-  now  ~   31 yrs  trusts: publication in a newspaper   | weekly hash in NYT classifieds
+  Bitcoin                                    2009-  now  ~   17 yrs  trusts: majority of hash power       | proof of work over a hash chain
+(Convenience sample of well-documented cases, not a random sample: the share is illustrative, not a rate.)
+
+Coded failures: 13; boundary 10 (77%), inside 3
+  pre-1968 cases: 2 ; all inside failures are on public blockchains
+  [B] Bank of Amsterdam, hidden VOC lending (to 1790s)
+  [B] Bicknor, treasurer of Ireland 1307-14: payments without tallies, forged authorisations (audit 1325)
+  [B] Paperwork crisis, Wall Street 1968-70 (brokers' books diverged from certificates held)
+  [B] Enron 2001 (off-balance-sheet entities)
+  [B] Parmalat 2003 (EUR 3.95bn non-existent bank account)
+  [B] Lehman Repo 105, 2008 (temporary removal of assets)
+  [B] Madoff 2008 (fictitious trades and statements)
+  [B] Wirecard 2020 (EUR 1.9bn non-existent trust cash)
+  [B] FTX 2022 (customer assets not where ledger said)
+  [B] Mt Gox 2014 (exchange ledger vs wallets)
+  [I] Bitcoin value-overflow bug, Aug 2010 (184bn BTC created; patched chain overtook it)
+  [I] Bitcoin Gold 51% attack, May 2018 (history rewritten, >=$18m double-spent)
+  [I] Ethereum Classic 51% attacks, Aug 2020 (history rewritten, >$5m)

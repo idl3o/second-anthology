@@ -1,0 +1,76 @@
+========================================================================
+1. THREE ESTIMATES OF BITCOIN'S ELECTRICITY
+  survey   CCAF 2025 report (mid-2024)         138.0 TWh  =  15.8 GW; implied fleet J/TH at 1,033 EH/s:  15.3
+  survey   CCAF prelim. (Dec 2025 rate)        190.0 TWh  =  21.7 GW; implied fleet J/TH at 1,033 EH/s:  21.0
+  bottom-up all S23-class (9.5 J/TH)            94.6 TWh  ( 10.8 GW, PUE 1.10)
+  bottom-up all S21-class (17.5 J/TH)          174.2 TWh  ( 19.9 GW, PUE 1.10)
+  bottom-up fleet mean 25 J/TH                 248.8 TWh  ( 28.4 GW, PUE 1.10)
+  top-down (Proposition 1): E = phi * R / p
+    phi=0.5 p=$ 45.0/MWh  R=$7.99bn -> 88.8 TWh
+    phi=0.5 p=$ 55.5/MWh  R=$7.99bn -> 72.0 TWh
+    phi=0.6 p=$ 45.0/MWh  R=$7.99bn -> 106.5 TWh
+    phi=0.6 p=$ 55.5/MWh  R=$7.99bn -> 86.4 TWh
+    phi=0.8 p=$ 45.0/MWh  R=$7.99bn -> 142.0 TWh
+    phi=0.8 p=$ 55.5/MWh  R=$7.99bn -> 115.2 TWh
+    phi=1.0 p=$ 45.0/MWh  R=$7.99bn -> 177.6 TWh
+    phi=1.0 p=$ 55.5/MWh  R=$7.99bn -> 144.0 TWh
+  revenue at 7 Dec price would pay for at most 178 TWh at the median price;
+  the 190 TWh rate would cost $8.55bn a year at $45/MWh, 107% of 7 Dec revenue
+  after the 2028 halving (same price, fees):  phi=0.6: 53.6 TWh, phi=1.0: 89.3 TWh
+========================================================================
+2. ENERGY PER UNIT OF SECURITY
+  chain                   energy/yr  value secured  Wh per $ secured per yr
+  Bitcoin (190 TWh)        190.0000        971.5bn                 195.5799
+  Bitcoin (138 TWh)        138.0000        971.5bn                 142.0528
+  Ethereum                   0.0079        307.6bn                   0.0256
+  Solana                     0.0135         52.4bn                   0.2571
+  ratio Bitcoin(190)/Ethereum per $ secured: 7,645x
+  ratio Bitcoin(138)/Ethereum per $ secured: 5,553x
+  ratio Solana/Ethereum per $ secured:        10.0x
+  Bitcoin 138 TWh:  15.8 GWh per hour of honest mining vs attack floor $0.91m/h ->  17.3 kWh per $ of hourly attack cost
+  Bitcoin 190 TWh:  21.7 GWh per hour of honest mining vs attack floor $0.91m/h ->  23.8 kWh per $ of hourly attack cost
+  Proposition 2 check: phi/p = 0.6/45.0 $/MWh =  13.3 kWh per $
+  Proposition 2 check: phi/p = 1.0/45.0 $/MWh =  22.2 kWh per $
+  Ethereum: 0.365 Wh per $ of slashable stake per year
+  Solana:   2.529 Wh per $ of threshold stake (20%) per year
+  Ethereum pre-Merge 23.0 TWh -> post 7.87 GWh: reduction 99.9658%
+  emissions per $bn secured per yr: BTC 41.0 ktCO2e; ETH 0.0077 ktCO2e
+========================================================================
+3. THE LANDAUER FLOOR AGAINST REAL HARDWARE
+  kT ln 2 at 300 K = 2.871e-21 J per erased bit
+     1e+05 bit-ops/hash -> floor 2.87e-04 J/TH; S23 gap     33090x; S21 gap     60955x; network at floor   0.30 MW
+     3e+05 bit-ops/hash -> floor 8.61e-04 J/TH; S23 gap     11030x; S21 gap     20318x; network at floor   0.89 MW
+     1e+06 bit-ops/hash -> floor 2.87e-03 J/TH; S23 gap      3309x; S21 gap      6095x; network at floor   2.97 MW
+  Ethereum, all of it: 0.90 MW
+  doublings of efficiency left to the floor (central): 13.4
+========================================================================
+4. HARDWARE MASS AND TURNOVER (e-waste reconciliation)
+  installed fleet if S21-equivalent: 5.17m units, 79.5 kt
+    economic life 1.3 yr -> retired   61.2 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   8.0 kt/yr
+    economic life 2.0 yr -> retired   39.8 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   5.2 kt/yr
+    economic life 3.0 yr -> retired   26.5 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   3.5 kt/yr
+    economic life 4.0 yr -> retired   19.9 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   2.6 kt/yr
+    economic life 5.0 yr -> retired   15.9 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   2.1 kt/yr
+    economic life 6.0 yr -> retired   13.3 kt/yr; if 86.9% resold/repurposed/recycled -> landfill-bound   1.7 kt/yr
+  published: de Vries & Stoll 30.7 kt (May 2021; life < 1.29 yr, all retirements counted)
+             CCAF 2.3 kt (2024; 61.8 EH/s = 11.1% of hash rate phased out, 86.9% repurposed/recycled, remainder counted)
+  same 2026 fleet, de Vries convention (1.29 yr, all counted):  61.7 kt/yr
+  same 2026 fleet, CCAF convention (11.1%/yr retired, 13.1% counted):  1.16 kt/yr
+  ratio of conventions on one fleet:    53x  (life factor  7.0x, counting factor  7.6x); published ratio 13.3x
+========================================================================
+5. FLEXIBILITY
+  CCAF: 888 GWh curtailed in 2023 = 0.64% of 138 TWh (network); 1.34% of respondents' implied use (48% of activity)
+  Riot Aug 2023: $31.7m credits vs 333 BTC (~$8.9m) mined: credits 3.6x mining revenue
+========================================================================
+6. HASHPRICE CHECK (Hashrate Index, 23 Nov 2026: $29.36 per PH/s per day)
+    9.5 J/TH at $45.0/MWh: electricity   38% of revenue
+    9.5 J/TH at $55.5/MWh: electricity   47% of revenue
+   17.5 J/TH at $45.0/MWh: electricity   71% of revenue
+   17.5 J/TH at $55.5/MWh: electricity   87% of revenue
+   25.0 J/TH at $45.0/MWh: electricity  101% of revenue
+   25.0 J/TH at $55.5/MWh: electricity  125% of revenue
+   30.0 J/TH at $45.0/MWh: electricity  121% of revenue
+   30.0 J/TH at $55.5/MWh: electricity  150% of revenue
+  hashprice x hashrate, annualised: $11.07bn at 23 Nov price; scaled to 7 Dec price $8.68bn (paper 3: $7.99bn)
+  at 7 Dec price, 17.5 J/TH at $45/MWh: electricity   90% of revenue
+  at 7 Dec price, 25.0 J/TH at $45/MWh: electricity  129% of revenue

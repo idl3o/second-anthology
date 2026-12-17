@@ -1,0 +1,86 @@
+========================================================================
+1. Smallest coalition over each threshold
+========================================================================
+Matched-date check: Lido 30 Jun 2026 21.18% + Bitmine mid-2026 11.5% = 32.68 % (below 33.3)
+Bitcoin pools, month to 8 Dec 2026
+  >  25.0%: 2 entities (45.6%) ['Foundry USA', 'AntPool']
+  >  33.3%: 2 entities (45.6%) ['Foundry USA', 'AntPool']
+  >  50.0%: 3 entities (62.2%) ['Foundry USA', 'AntPool', 'F2Pool']
+  >  66.7%: 4 entities (70.8%) ['Foundry USA', 'AntPool', 'F2Pool', 'ViaBTC']
+Bitcoin pools, 31 Dec 2025
+  >  25.0%: 1 entities (30.1%) ['Foundry USA']
+  >  33.3%: 2 entities (48.4%) ['Foundry USA', 'AntPool']
+  >  50.0%: 3 entities (61.4%) ['Foundry USA', 'AntPool', 'ViaBTC']
+  >  66.7%: 4 entities (71.4%) ['Foundry USA', 'AntPool', 'ViaBTC', 'F2Pool']
+Ethereum staking entities
+  >  33.3%: 2 entities (33.6%) ['Lido (30 Nov 2026)', 'Bitmine (22 Nov 2026: 5.227m of 44.6m)']
+  >  50.0%: 4 entities (52.4%) ['Lido (30 Nov 2026)', 'Bitmine (22 Nov 2026: 5.227m of 44.6m)', 'Coinbase (mid-2026)', 'Binance (mid-2026)']
+  >  66.7%: not reached by listed entities entities (52.4%) 
+Codes: L legal, pL partly legal (some parties or jurisdictions), E economic, R reputational, X exit, N none.
+Note: pools coordinate hash they do not own (miners can switch pools); Lido is a protocol over many node operators.
+
+========================================================================
+2. Selfish mining (Eyal-Sirer 2014): profitable iff alpha > (1-g)/(3-2g)
+========================================================================
+  gamma=0.00: threshold alpha = 0.333; largest pool now 0.242 below; end-2025 0.301 below; top two now 0.456 ABOVE
+  gamma=0.25: threshold alpha = 0.300; largest pool now 0.242 below; end-2025 0.301 ABOVE; top two now 0.456 ABOVE
+  gamma=0.50: threshold alpha = 0.250; largest pool now 0.242 below; end-2025 0.301 ABOVE; top two now 0.456 ABOVE
+  gamma=0.75: threshold alpha = 0.167; largest pool now 0.242 ABOVE; end-2025 0.301 ABOVE; top two now 0.456 ABOVE
+  gamma=1.00: threshold alpha = 0.000; largest pool now 0.242 ABOVE; end-2025 0.301 ABOVE; top two now 0.456 ABOVE
+  pool of 0.242 crosses threshold when gamma > 0.531
+  pool of 0.301 crosses threshold when gamma > 0.244
+
+========================================================================
+3. Trust inventory
+========================================================================
+  Bitcoin (self-custody)     trusted parties 4; full legal accountability 0; partial (pL: some parties/jurisdictions) 1
+      pool operators (top 2 ~46%)                for ordering, censorship resistance        [R,X,pL]
+      miners collectively                        for no majority reorg                      [E]
+      core developers and reviewers              for correct software                       [R]
+      own key storage                            for custody                                [N]
+  Ethereum (self-custody)    trusted parties 3; full legal accountability 0; partial (pL: some parties/jurisdictions) 1
+      largest staking entities (top 2 ~34%)      for liveness/finality                      [E,pL]
+      client teams                               for correct software                       [R]
+      relays and builders                        for ordering, censorship resistance        [R,X]
+  Stage-0 rollup             trusted parties 3; full legal accountability 2; partial (pL: some parties/jurisdictions) 0
+      sequencer operator                         for ordering, liveness                     [L,R]
+      upgrade key holders                        for not to change rules or seize           [L,R]
+      Ethereum (as above)                        for data and settlement                    [E]
+  Fiat-backed stablecoin     trusted parties 4; full legal accountability 4; partial (pL: some parties/jurisdictions) 0
+      issuer                                     for reserves exist and redeem at par       [L]
+      custodian banks                            for hold reserves                          [L]
+      auditor/attestor                           for reserve reports true                   [L,R]
+      issuer's freeze key                        for not to freeze arbitrarily              [L]
+  Multisig bridge (k of n)   trusted parties 3; full legal accountability 0; partial (pL: some parties/jurisdictions) 1
+      signers (k of n)                           for not to collude or be compromised       [R,pL]
+      relayers/oracles                           for report source chain truly              [R]
+      upgrade admin                              for not to change contract                 [R]
+  Bank deposit               trusted parties 3; full legal accountability 3; partial (pL: some parties/jurisdictions) 0
+      bank                                       for repay on demand                        [L]
+      deposit insurer                            for cover up to limit                      [L]
+      regulator/supervisor                       for monitor bank                           [L]
+
+========================================================================
+4. Encapsulated interest: franchise value vs one-off gain (Prop 2)
+========================================================================
+  BTC price $47,300; miner revenue/yr $7.93bn; market cap $952bn
+  Revenue coordinated by a 24.2% pool: $1.92bn/yr
+    margin 0.5%, discount 10%: franchise $96m = 0.0101% of market cap
+    margin 0.5%, discount 20%: franchise $48m = 0.0050% of market cap
+    margin 1.0%, discount 10%: franchise $192m = 0.0202% of market cap
+    margin 1.0%, discount 20%: franchise $96m = 0.0101% of market cap
+    margin 2.0%, discount 10%: franchise $384m = 0.0403% of market cap
+    margin 2.0%, discount 20%: franchise $192m = 0.0202% of market cap
+  Franchise of a 45.6% coalition at the same margins/discounts: $90-723m
+  Selfish-mining gain (long-run revenue share, reached only after difficulty adjusts; loses before):
+    alpha 0.242 gamma 0.25: share 0.211; extra $-244m/yr; PV at 10-20% $-1,220--2,440m (to the pool's miners)
+    alpha 0.242 gamma 0.50: share 0.239; extra $-27m/yr; PV at 10-20% $-135--269m (to the pool's miners)
+    alpha 0.242 gamma 0.75: share 0.266; extra $190m/yr; PV at 10-20% $951-1,902m (to the pool's miners)
+    alpha 0.301 gamma 0.25: share 0.302; extra $5m/yr; PV at 10-20% $27-53m (to the pool's miners)
+    alpha 0.301 gamma 0.50: share 0.329; extra $218m/yr; PV at 10-20% $1,091-2,182m (to the pool's miners)
+    alpha 0.301 gamma 0.75: share 0.355; extra $431m/yr; PV at 10-20% $2,155-4,310m (to the pool's miners)
+    alpha 0.456 gamma 0.25: share 0.692; extra $1,871m/yr; PV at 10-20% $9,357-18,714m (to the pool's miners)
+    alpha 0.456 gamma 0.50: share 0.705; extra $1,977m/yr; PV at 10-20% $9,885-19,770m (to the pool's miners)
+    alpha 0.456 gamma 0.75: share 0.719; extra $2,083m/yr; PV at 10-20% $10,413-20,825m (to the pool's miners)
+  Note: gain accrues to the pool's miners; the operator keeps it only if it does not pass it on.
+  Bribe threshold for one-off censorship/deviation that forfeits the franchise: G* = franchise.

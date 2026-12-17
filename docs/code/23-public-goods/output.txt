@@ -1,0 +1,81 @@
+==============================================================================
+1. MATCHING REQUIRED GROWS WITH THE SQUARE OF THE NUMBER OF DONORS
+       10 donors of $10: direct $      100, ideal match $          900, ratio       9x
+      100 donors of $10: direct $    1,000, ideal match $       99,000, ratio      99x
+     1000 donors of $10: direct $   10,000, ideal match $    9,990,000, ratio     999x
+    10000 donors of $10: direct $  100,000, ideal match $  999,900,000, ratio    9999x
+   With n equal donors the ideal match is (n - 1) times the direct total, so every real round is capped.
+==============================================================================
+2. A CAPPED ROUND: 200 projects, donations lognormal, pool sized like GG21 ($370k Gitcoin matching)
+   donors per project: median 5, max 497; direct $28,412; scaling factor k = 8.4
+   top 10 projects take 95.0% of matching; top project 52.1% with 497 donors
+   correlation of match with donor count 0.93, with direct dollars 0.92
+==============================================================================
+3. SYBIL SPLITTING. An attacker gives total c to a project whose other donors' roots sum to S, split across m
+   identities. Ideal QF total (S + sqrt(m c))^2; under capping the attacker's extra match is divided by k.
+   The break-even identity price: the marginal match from one more identity, divided by k.
+   S=  10, c=$  10, k=  1: m=1: $0, m=2: $36, m=5: $118, m=10: $227, m=50: $874; marginal identity at m=10 worth $19.76
+   S=  10, c=$  10, k= 10: m=1: $0, m=2: $4, m=5: $12, m=10: $23, m=50: $87; marginal identity at m=10 worth $1.98
+   S=  10, c=$  10, k= 50: m=1: $0, m=2: $1, m=5: $2, m=10: $5, m=50: $17; marginal identity at m=10 worth $0.40
+   S=  50, c=$  10, k=  1: m=1: $0, m=2: $141, m=5: $431, m=10: $774, m=50: $2,410; marginal identity at m=10 worth $58.81
+   S=  50, c=$  10, k= 10: m=1: $0, m=2: $14, m=5: $43, m=10: $77, m=50: $241; marginal identity at m=10 worth $5.88
+   S=  50, c=$  10, k= 50: m=1: $0, m=2: $3, m=5: $9, m=10: $15, m=50: $48; marginal identity at m=10 worth $1.18
+   S=  50, c=$ 100, k=  1: m=1: $0, m=2: $514, m=5: $1,636, m=10: $3,062, m=50: $10,971; marginal identity at m=10 worth $254.35
+   S=  50, c=$ 100, k= 10: m=1: $0, m=2: $51, m=5: $164, m=10: $306, m=50: $1,097; marginal identity at m=10 worth $25.43
+   S=  50, c=$ 100, k= 50: m=1: $0, m=2: $10, m=5: $33, m=10: $61, m=50: $219; marginal identity at m=10 worth $5.09
+   The marginal value of an identity is about (S/sqrt(m) + sqrt(c)) * sqrt(c) / k: it falls with capping (k) and
+   with the number of identities, but rises with the project's honest support S.
+==============================================================================
+4. COLLUSION: r donors who each give $1 to one project vs pairwise-bounded QF
+    2 donors on one project: plain QF match per project $    2; pairwise-bounded (M=1) $   1.0  (ratio 0.50)
+    5 donors on one project: plain QF match per project $   20; pairwise-bounded (M=1) $  10.0  (ratio 0.50)
+   10 donors on one project: plain QF match per project $   90; pairwise-bounded (M=1) $  45.0  (ratio 0.50)
+   20 donors on one project: plain QF match per project $  380; pairwise-bounded (M=1) $ 190.0  (ratio 0.50)
+   Pairwise bounding halves a $1 pair's subsidy here; its real force is across projects, where a pair that
+   co-funds many projects sees its subsidy damped by their total. A ring that co-funds r projects:
+   ring of  2, each pair co-funding 2 projects: per-project pair subsidy damped to 0.33 of plain
+   ring of  5, each pair co-funding 5 projects: per-project pair subsidy damped to 0.17 of plain
+   ring of 10, each pair co-funding 10 projects: per-project pair subsidy damped to 0.09 of plain
+   ring of 20, each pair co-funding 20 projects: per-project pair subsidy damped to 0.05 of plain
+==============================================================================
+5. THE RECORD (as published; see the paper for sources and caveats)
+   Gitcoin GR12        Dec 2021           $6.1m raised, ~1,800 grants
+   Gitcoin GR14        Jun 2022           44,886 contributors; 16,073 (35.8%) flagged as Sybil; 26.9% of contributions flagged
+   Gitcoin GG18        Aug 2023           $680k crowdfunded, 328k contributions
+   Gitcoin GG21        Aug 2024           $933k total, 517 projects, 7.7k donors, $370k Gitcoin matching
+   Gitcoin GG23 Regen  2025               $96k pool, 50 projects, 579 donors
+   Gitcoin GG24        Oct 2025 - Q1 2026 $1.8m+ across six domains; Gitcoin $1.175m, partners $632.5k
+   Optimism R2: 10.0m OP, 74 voters -> 135k OP per voter
+   Optimism R3: 30.0m OP, 146 voters -> 205k OP per voter
+   Optimism R4: 10.0m OP, 133 voters -> 75k OP per voter
+   Optimism R5:  8.0m OP, 111 voters -> 72k OP per voter
+   Optimism R6:  2.4m OP, 178 voters -> 13k OP per voter
+   Optimism Retro Funding: paused May 2025 - Apr 2026; 81.4m OP committed of 859m (9.5%); Year 5 forecast 0 OP
+   GR14 Sybil share check: 16,073 / 44,886 = 0.358; 167,988 / 623,400 = 0.269
+   GG24 partner share: 632.5 / (1175 + 632.5) = 0.350
+==============================================================================
+6. PAIRWISE BOUND (Buterin 2019): with k_ij = M / (M + sum_p sqrt(c_ip c_jp)), a pair's subsidy is below 2M however
+   much it gives, so k colluders extract at most k(k-1)M. Example: M = $5, rings of k colluders:
+   k =  2: bound $    10  vs plain QF ring giving $1,000 each to one project: $       2,000
+   k =  5: bound $   100  vs plain QF ring giving $1,000 each to one project: $      20,000
+   k = 10: bound $   450  vs plain QF ring giving $1,000 each to one project: $      90,000
+   k = 50: bound $12,250  vs plain QF ring giving $1,000 each to one project: $   2,450,000
+==============================================================================
+7. THREE WAYS TO DIVIDE THE SAME POOL (the simulated round of section 2)
+   capped QF                    top-10 share  95.0%, Gini 0.972, projects with < $100: 151
+   pro rata to dollars donated  top-10 share  54.4%, Gini 0.757, projects with < $100: 39
+   pro rata to donor count      top-10 share  50.9%, Gini 0.719, projects with < $100: 0
+   Capped QF concentrates more than either pro-rata rule, because a project's ideal match grows with the square
+   of its donor count.
+==============================================================================
+8. RETROACTIVE FUNDING AS AN INCENTIVE: volatility of round budgets (OP)
+   rounds 2-6: mean 12.1m OP, standard deviation 9.4m, coefficient of variation 0.78 (population SD; sample SD gives 0.87)
+   largest to smallest round: 12.5x; then a pause with 0 OP forecast
+   A builder who expects reward R with probability p values the promise at p*R; a risk-averse builder discounts
+   further for variance. With budgets varying by a factor of 12 and then a pause, p and R are both uncertain.
+==============================================================================
+9. THE ATTACKER RAISES k: the library example of paper section 4.8 with k endogenous
+   pool $400k: library share 100%; match $400k -> $400k; gain $0k (fixed-k estimate $199k)
+   pool $1,000k: library share 40%; match $400k -> $499k; gain $100k (fixed-k estimate $199k)
+   pool $2,000k: library share 20%; match $400k -> $545k; gain $145k (fixed-k estimate $199k)
+   Gain = D*d*(Sigma - I)/(Sigma*(Sigma + d)), about (d/k)(1 - I/Sigma): the correction is largest for popular projects.

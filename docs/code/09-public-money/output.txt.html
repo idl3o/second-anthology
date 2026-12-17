@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09-public-money/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/09-public-money</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>
+==========================================================================
+1. Design-space map
+==========================================================================
+  Sand Dollar (Bahamas)  | CB           | CENTRAL      | RETAIL       | Y            | N            | ISSUER+INT   | INT          | LIVE        
+  eNaira (Nigeria)       | CB           | PERMISSIONED | RETAIL       | Y            | N            | ISSUER+INT   | INT          | LIVE        
+  JAM-DEX (Jamaica)      | CB           | CENTRAL      | RETAIL       | Y            | N            | ISSUER+INT   | INT          | LIVE        
+  e-CNY (China)          | BANK         | CENTRAL      | RETAIL       | Y            | Y            | ISSUER+INT   | INT          | PILOT       
+  e-rupee-R (India)      | CB           | PERMISSIONED | RETAIL       | ?            | N            | ISSUER+INT   | INT          | PILOT       
+  Digital euro           | CB           | CENTRAL      | RETAIL       | Y            | N            | INT          | INT          | LEGISLATING 
+  Digital pound          | CB           | CENTRAL      | RETAIL       | Y            | N            | INT          | INT          | DESIGN      
+  US retail CBDC         | CB           | -            | RETAIL       | -            | -            | -            | -            | BANNED      
+  Drex (Brazil)          | CB           | PERMISSIONED | WHOLESALE    | N            | N            | ISSUER+INT   | INT          | STOPPED     
+  mBridge                | CB           | PERMISSIONED | WHOLESALE    | N            | N            | ISSUER+INT   | CB           | LIVE        
+  Project Agora          | CB+BANK      | PERMISSIONED | WHOLESALE    | N            | N            | ISSUER+INT   | INT          | PROTOTYPE   
+  JPM Coin / JPMD        | BANK         | PUBLIC       | INSTITUTIONAL | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  USDT                   | NONBANK      | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  USDC                   | NONBANK      | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  MiCA e-money token     | NONBANK      | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  SoFiUSD (SoFi Bank)    | BANK         | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  EURI (Banking Circle)  | BANK         | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | LIVE        
+  UK systemic stablecoin | NONBANK      | PUBLIC       | RETAIL       | N            | N            | PUBLIC       | ISSUER       | DESIGN      
+
+18 arrangements; 16 not stopped or banned
+issuer x ledger (active): {(&#39;CB&#39;, &#39;CENTRAL&#39;): 4, (&#39;CB&#39;, &#39;PERMISSIONED&#39;): 3, (&#39;BANK&#39;, &#39;CENTRAL&#39;): 1, (&#39;CB+BANK&#39;, &#39;PERMISSIONED&#39;): 1, (&#39;BANK&#39;, &#39;PUBLIC&#39;): 3, (&#39;NONBANK&#39;, &#39;PUBLIC&#39;): 4}
+central-bank liability on a public permissionless ledger: 0
+retail + public ledger arrangements and their issuers: [(&#39;USDT&#39;, &#39;NONBANK&#39;), (&#39;USDC&#39;, &#39;NONBANK&#39;), (&#39;MiCA e-money token&#39;, &#39;NONBANK&#39;), (&#39;SoFiUSD (SoFi Bank)&#39;, &#39;BANK&#39;), (&#39;EURI (Banking Circle)&#39;, &#39;BANK&#39;), (&#39;UK systemic stablecoin&#39;, &#39;NONBANK&#39;)]
+retail CB-liability CBDCs with a stated holding limit: 5 of 5 that state a design (e-rupee: none published; e-CNY recoded as bank liability from Jan 2026)
+payment visible to the public: [&#39;JPM Coin / JPMD&#39;, &#39;USDT&#39;, &#39;USDC&#39;, &#39;MiCA e-money token&#39;, &#39;SoFiUSD (SoFi Bank)&#39;, &#39;EURI (Banking Circle)&#39;, &#39;UK systemic stablecoin&#39;]
+issuer can freeze: [&#39;JPM Coin / JPMD&#39;, &#39;USDT&#39;, &#39;USDC&#39;, &#39;MiCA e-money token&#39;, &#39;SoFiUSD (SoFi Bank)&#39;, &#39;EURI (Banking Circle)&#39;, &#39;UK systemic stablecoin&#39;]
+
+==========================================================================
+2. Holding-limit outflow model (euro area)
+==========================================================================
+implied retail sight deposits 8.52tn; per resident mean 24,355; E[min(d,3000)] target 1,997
+family                        sigma       500     1,000     2,000     3,000     5,000    10,000    20,000
+lognormal,  0% hold ~nothing    2.05      157bn      288bn      511bn      699bn     1012bn     1592bn     2362bn
+lognormal, 15% hold ~nothing    1.81      142bn      271bn      499bn      699bn     1040bn     1693bn     2575bn
+lognormal, 30% hold ~nothing    1.33      122bn      243bn      477bn      699bn     1107bn     1953bn     3160bn
+(EUR bn of outflow if every resident fills the limit from deposits; calibrated to 699bn at 3,000)
+  limit    500:   122-  157bn  =  1.4- 1.8% of retail sight deposits
+  limit  1,000:   243-  288bn  =  2.9- 3.4% of retail sight deposits
+  limit  2,000:   477-  511bn  =  5.6- 6.0% of retail sight deposits
+  limit  3,000:   699-  699bn  =  8.2- 8.2% of retail sight deposits
+  limit  5,000:  1012- 1107bn  = 11.9-13.0% of retail sight deposits
+  limit 10,000:  1592- 1953bn  = 18.7-22.9% of retail sight deposits
+  limit 20,000:  2362- 3160bn  = 27.7-37.1% of retail sight deposits
+
+==========================================================================
+2b. Two-point fit: ECB EUR 156bn (1.8%) at EUR 500 and 699bn at EUR 3,000
+==========================================================================
+best zero share 0.005, sigma 2.039, fitted 500-limit outflow 156bn (target 156)
+  limit    500:    156bn =  1.8% of retail sight deposits; x0.22 of ECB scenario
+  limit  1,000:    288bn =  3.4% of retail sight deposits; x0.41 of ECB scenario
+  limit  2,000:    511bn =  6.0% of retail sight deposits; x0.73 of ECB scenario
+  limit  3,000:    699bn =  8.2% of retail sight deposits; x1.00 of ECB scenario
+  limit  5,000:   1012bn = 11.9% of retail sight deposits; x1.45 of ECB scenario
+  limit 10,000:   1595bn = 18.7% of retail sight deposits; x2.28 of ECB scenario
+  limit 20,000:   2367bn = 27.8% of retail sight deposits; x3.39 of ECB scenario
+
+==========================================================================
+3. Where the backing sits: per EUR 100 moved out of stable retail deposits
+==========================================================================
+Unremunerated CBDC                           deposits  -100.0  HQLA  -100.0  outflows    -5.0  headroom   -95.0
+Tokenised deposit (retail-held)              deposits     0.0  HQLA     0.0  outflows    +0.0  headroom    +0.0
+Stablecoin, all reserves as bank deposits    deposits     0.0  HQLA     0.0  outflows   +95.0  headroom   -95.0
+MiCA significant EMT (60% dep, 40% bills fin) deposits     0.0  HQLA     0.0  outflows   +95.0  headroom   -95.0
+MiCA significant EMT (60% dep, 40% bills nonfin) deposits     0.0  HQLA     0.0  outflows   +71.0  headroom   -71.0
+UK systemic (30% BoE, 70% gilts from banks)  deposits  -100.0  HQLA  -100.0  outflows    -5.0  headroom   -95.0
+UK systemic (30% BoE, 70% gilts from nonfin) deposits   -30.0  HQLA   -30.0  outflows   +23.0  headroom   -53.0
+USDC-like (13% dep, 87% bills/repo, fin)     deposits     0.0  HQLA     0.0  outflows   +95.0  headroom   -95.0
+USDC-like (13% dep, 87% reverse repo with banks) deposits   -87.0  HQLA   -87.0  outflows    +8.0  headroom   -95.0
+USDC-like (13% dep, 87% bills from nonfin)   deposits     0.0  HQLA     0.0  outflows   +42.8  headroom   -42.8
+Bill-backed, bills from banks                deposits  -100.0  HQLA  -100.0  outflows    -5.0  headroom   -95.0
+Bill-backed, bills from non-financial sellers deposits     0.0  HQLA     0.0  outflows   +35.0  headroom   -35.0
+
+less-stable retail (10% run-off) source deposits:
+Unremunerated CBDC                           deposits  -100.0  HQLA  -100.0  outflows   -10.0  headroom   -90.0
+Stablecoin, all reserves as bank deposits    deposits     0.0  HQLA     0.0  outflows   +90.0  headroom   -90.0
+
+Proposition check: CBDC headroom = -X(1-rR) = -95.0; deposit-backed stablecoin = -X(rF-rR) = -95.0
+
+==========================================================================
+4. Euro-area scale: the ECB run scenario through each path
+==========================================================================
+  699bn via CBDC                          : LCR headroom lost    664bn
+  699bn via deposit-backed stablecoin     : LCR headroom lost    664bn
+  699bn via bill-backed, non-fin sellers  : LCR headroom lost    245bn
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

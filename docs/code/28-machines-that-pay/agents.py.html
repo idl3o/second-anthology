@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28-machines-that-pay/agents.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/28-machines-that-pay</a> / agents.py · <a href="agents.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 28, Machines That Pay: investigation script (numpy only).</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">1. Compromise probability of an agent that reads untrusted inputs (per-input injection success eps).</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">2. Authority bounds: loss under compromise, and the hot-balance / daily-cap trade-off.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">3. Fee floors: smallest payment whose fee is &lt;= 10% of value, card vs on-chain.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">4. Reported vs screened vs agentic x402 volume.&quot;&quot;&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">28</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;1. P(at least one successful injection) over 30 days&quot;</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># eps from AutoDojo (arXiv 2606.15057): static ASR no defence: Claude-Haiku-4.5 0.3%, GPT-5.4-mini 6.9%;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># system-level defence under adaptive attack (Progent) ~7.7%; filter under adaptive attack 28%.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Here eps is the success probability per *adversarial* input; a = share of untrusted inputs that are adversarial.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>eps_list <span class="op">=</span> [<span class="fl">0.001</span>, <span class="fl">0.003</span>, <span class="fl">0.03</span>, <span class="fl">0.077</span>, <span class="fl">0.28</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;eps&#39;</span><span class="sc">:&gt;6s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;adv inputs/day&#39;</span><span class="sc">:&gt;15s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;P(day)&#39;</span><span class="sc">:&gt;8s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;P(30 days)&#39;</span><span class="sc">:&gt;11s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;expected days to compromise&#39;</span><span class="sc">:&gt;28s}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> eps <span class="kw">in</span> eps_list:</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        pd_ <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> eps) <span class="op">**</span> k</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        p30 <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> pd_) <span class="op">**</span> <span class="dv">30</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>eps<span class="sc">:6.3f}</span><span class="ss"> </span><span class="sc">{</span>k<span class="sc">:15.1f}</span><span class="ss"> </span><span class="sc">{</span>pd_<span class="sc">:8.4f}</span><span class="ss"> </span><span class="sc">{</span>p30<span class="sc">:11.3f}</span><span class="ss"> </span><span class="sc">{</span><span class="dv">1</span><span class="op">/</span>pd_<span class="sc">:28.0f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># eps needed for &lt;1% compromise per year at k adversarial inputs per day</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    eps_req <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> (<span class="fl">0.99</span>) <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> (<span class="dv">365</span> <span class="op">*</span> k))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;For P(year) &lt; 1% with </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> adversarial inputs/day, eps must be &lt; </span><span class="sc">{</span>eps_req<span class="sc">:.2e}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;2. Authority bounds&quot;</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Legit spend: n payments/day, lognormal sizes (median $0.05, sigma 1.5) -&gt; API/data micropayments</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> legit_day(n<span class="op">=</span><span class="dv">200</span>, med<span class="op">=</span><span class="fl">0.05</span>, sig<span class="op">=</span><span class="fl">1.5</span>):</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rng.lognormal(np.log(med), sig, n)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> np.array([legit_day().<span class="bu">sum</span>() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5000</span>)])</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> np.quantile(days, [<span class="fl">0.5</span>, <span class="fl">0.9</span>, <span class="fl">0.99</span>, <span class="fl">0.999</span>])</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Legit daily spend: median $</span><span class="sc">{</span>q[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">, p90 $</span><span class="sc">{</span>q[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">, p99 $</span><span class="sc">{</span>q[<span class="dv">2</span>]<span class="sc">:.2f}</span><span class="ss">, p99.9 $</span><span class="sc">{</span>q[<span class="dv">3</span>]<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Loss under compromise: L = min(B, D*tau) with daily cap D, detection tau days, hot balance B.</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Blocked legit spend when cap binds: E[max(0, S - D)].</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>pc_day <span class="op">=</span> <span class="fl">0.01</span>  <span class="co"># illustrative compromise probability per day</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>tau <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Illustrative compromise rate </span><span class="sc">{</span>pc_day<span class="sc">:.0%}</span><span class="ss">/day, detection </span><span class="sc">{</span>tau<span class="sc">:.0f}</span><span class="ss"> day&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;cap D&#39;</span><span class="sc">:&gt;8s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;blocked legit $/day&#39;</span><span class="sc">:&gt;20s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;loss|compromise&#39;</span><span class="sc">:&gt;16s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;expected loss $/day&#39;</span><span class="sc">:&gt;20s}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> D <span class="kw">in</span> (q[<span class="dv">0</span>], q[<span class="dv">1</span>], q[<span class="dv">2</span>], q[<span class="dv">3</span>], <span class="dv">10</span> <span class="op">*</span> q[<span class="dv">3</span>]):</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    blocked <span class="op">=</span> np.maximum(<span class="dv">0</span>, days <span class="op">-</span> D).mean()</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> D <span class="op">*</span> tau</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>D<span class="sc">:8.2f}</span><span class="ss"> </span><span class="sc">{</span>blocked<span class="sc">:20.3f}</span><span class="ss"> </span><span class="sc">{</span>L<span class="sc">:16.2f}</span><span class="ss"> </span><span class="sc">{</span>pc_day<span class="op">*</span>L<span class="sc">:20.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Newsvendor optimum: minimise v*E[(S-D)+] + pc*tau*D  =&gt;  P(S &gt; D*) = pc*tau/v</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pc <span class="kw">in</span> (<span class="fl">0.001</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span>):</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> v <span class="kw">in</span> (<span class="fl">1.0</span>, <span class="fl">3.0</span>):</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        crit <span class="op">=</span> pc <span class="op">*</span> tau <span class="op">/</span> v</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        Dstar <span class="op">=</span> np.quantile(days, <span class="dv">1</span> <span class="op">-</span> crit) <span class="cf">if</span> crit <span class="op">&lt;</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fl">0.0</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  pc=</span><span class="sc">{</span>pc<span class="sc">:.3f}</span><span class="ss">/day, value of blocked spend v=</span><span class="sc">{</span>v<span class="sc">:.0f}</span><span class="ss">: optimal cap = </span><span class="sc">{</span><span class="dv">1</span><span class="op">-</span>crit<span class="sc">:.4f}</span><span class="ss"> quantile = $</span><span class="sc">{</span>Dstar<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="co"># Hot balance beyond D*refill adds loss without utility:</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> B_mult <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">30</span>):</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> q[<span class="dv">2</span>]<span class="op">;</span> B <span class="op">=</span> B_mult <span class="op">*</span> D</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Hot balance </span><span class="sc">{</span>B_mult<span class="sc">}</span><span class="ss">x cap ($</span><span class="sc">{</span>B<span class="sc">:.2f}</span><span class="ss">): loss|compromise = min(B, D*tau)=$</span><span class="sc">{</span><span class="bu">min</span>(B, D<span class="op">*</span>tau)<span class="sc">:.2f}</span><span class="ss"> if cap enforced &quot;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;outside the agent; = $</span><span class="sc">{</span>B<span class="sc">:.2f}</span><span class="ss"> if cap enforced by the agent itself&quot;</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="co"># Mandate-bound payment (AP2-style closed mandate, payee+amount fixed): loss limited to mandated amount to wrong</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome only if mandate itself is forged; with signed mandates attacker can only redirect within mandate.</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;3. Fee floors: smallest payment with fee &lt;= 10</span><span class="sc">% o</span><span class="st">f value&quot;</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>rails <span class="op">=</span> {</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Card (US, $0.30 + 2.9%)&quot;</span>: (<span class="fl">0.30</span>, <span class="fl">0.029</span>),</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Card, illustrative small-ticket ($0.10 + 2.9%)&quot;</span>: (<span class="fl">0.10</span>, <span class="fl">0.029</span>),</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Base L2 stablecoin transfer (~$0.001 gas)&quot;</span>: (<span class="fl">0.001</span>, <span class="fl">0.0</span>),</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Base + Coinbase facilitator fee ($0.001 + $0.001)&quot;</span>: (<span class="fl">0.002</span>, <span class="fl">0.0</span>),</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Solana stablecoin transfer (~$0.00025)&quot;</span>: (<span class="fl">0.00025</span>, <span class="fl">0.0</span>),</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;Ethereum L1 transfer (~$0.035, Nov 2026 median)&quot;</span>: (<span class="fl">0.035</span>, <span class="fl">0.0</span>),</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, (f, r) <span class="kw">in</span> rails.items():</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    floor <span class="op">=</span> f <span class="op">/</span> (<span class="fl">0.10</span> <span class="op">-</span> r)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>k<span class="sc">:45s}</span><span class="ss"> floor $</span><span class="sc">{</span>floor<span class="sc">:10.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Mean x402 payment (agenteconomy.to, 9 Dec 2026): $44,294,048 / 212,932,136 = &quot;</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;$</span><span class="sc">{</span><span class="dv">44294048</span><span class="op">/</span><span class="dv">212932136</span><span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;4. Reported vs screened vs agentic x402 volume&quot;</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>total, screened <span class="op">=</span> <span class="fl">52.7e6</span>, <span class="fl">25.62e6</span>   <span class="co"># TRM Labs, Sept 2026, May 2025 onward</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lab, share <span class="kw">in</span> ((<span class="st">&quot;strict&quot;</span>, <span class="fl">0.006</span>), (<span class="st">&quot;permissive&quot;</span>, <span class="fl">0.075</span>)):</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  TRM </span><span class="sc">{</span>lab<span class="sc">:10s}</span><span class="ss">: </span><span class="sc">{</span>share<span class="sc">:.1%}</span><span class="ss"> of screened = $</span><span class="sc">{</span>screened<span class="op">*</span>share<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.2f}</span><span class="ss">m; headline/agentic = </span><span class="sc">{</span>total<span class="op">/</span>(screened<span class="op">*</span>share)<span class="sc">:.0f}</span><span class="ss">x&quot;</span>)</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  Run-rate 2026 agentic spend $5k-11k/month = $</span><span class="sc">{</span><span class="fl">5e3</span><span class="op">*</span><span class="dv">12</span><span class="op">/</span><span class="fl">1e3</span><span class="sc">:.0f}</span><span class="ss">k-$</span><span class="sc">{</span><span class="fl">11e3</span><span class="op">*</span><span class="dv">12</span><span class="op">/</span><span class="fl">1e3</span><span class="sc">:.0f}</span><span class="ss">k/year&quot;</span>)</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  CoinDesk Mar 2026 &#39;real commerce&#39; ~$28k/day = $</span><span class="sc">{</span><span class="fl">28e3</span><span class="op">*</span><span class="dv">365</span><span class="op">/</span><span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss">m/year (broader definition)&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

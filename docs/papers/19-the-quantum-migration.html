@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Quantum Migration · The Second Anthology</title>
+<meta name="description" content="What a quantum computer would break in today’s blockchains, what moving away costs in bytes and in years, and who decides about the coins that cannot move">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#the-quantum-migration" id="toc-the-quantum-migration">The Quantum Migration</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art" id="toc-state-of-the-art">3. State of the art</a></li>
+<li><a href="#investigation" id="toc-investigation">4. Investigation</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#appendix-a.-block-space-accounting" id="toc-appendix-a.-block-space-accounting">Appendix A. Block-space accounting</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Paper 19 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="../code/19-quantum-migration/index.html">Code and output</a> · <a href="https://github.com/idl3o/second-anthology/blob/main/papers/19-the-quantum-migration.md">Markdown source</a></p>
+<article>
+<h1 id="the-quantum-migration">The Quantum Migration</h1>
+<p><em>What a quantum computer would break in today’s blockchains, what moving away costs in bytes and in years, and who decides about the coins that cannot move</em></p>
+<p>The Second Anthology · Paper 19 · v0.2 draft · 8 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Bitcoin, Ethereum and nearly every other public blockchain authorise spending with elliptic-curve signatures. Shor’s algorithm, run on a large enough fault-tolerant quantum computer, recovers a private key from its public key. Estimates of how large that computer must be fell sharply in 2025 and 2026: Google researchers now estimate that the 256-bit elliptic-curve discrete logarithm needs fewer than 1,450 logical qubits and could be solved in minutes on fewer than half a million physical qubits, and an IonQ team estimates about 26 days per key on about 20,000 trapped-ion qubits. No such machine exists, and the largest roadmaps (IBM’s, for 2029) promise 200 logical qubits. But a migration takes years, and this paper measures how many. It separates three exposures that are often merged: coins whose public keys are already on the chain (an estimated 1.6 to 1.7 million bitcoin in the oldest output type and about 5 million more through address reuse), coins whose keys are revealed only when spent, and the consensus signatures of proof-of-stake validators. It then counts the cost in bytes. Moving every one of Bitcoin’s 164 million unspent outputs once into a new output type takes about 80 to 230 days of completely full blocks, and roughly one to two and a half years at a quarter of block space. After migration, a spend signed with a standardised post-quantum scheme takes 8 to 35 times the block space of a spend today, so the chain’s capacity for such spends falls to between 3 and 13 per cent of its present level per input unless signatures are aggregated or the rules change. BIP-360, an output type without a key-path spend, was merged as a draft into Bitcoin’s proposal repository in February 2026, and there is a contested proposal to freeze coins that are not moved (BIP-361); the Ethereum Foundation’s internal target for a hash-based migration is December 2029. The coins whose owners are absent force a decision that a protocol cannot decline, since doing nothing is also a decision: freeze them, rate-limit them, or let the first quantum attacker take them. Mosca’s inequality, applied to the measured migration time, says that the decision is already late if a cryptographically relevant quantum computer arrives within about seven years (surveyed experts put one within ten years at 28 to 49 per cent).</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>When you spend bitcoin or ether, you prove you own it with a digital signature. Those signatures rest on a mathematical problem that ordinary computers cannot solve in any practical time but a large quantum computer could. Nobody has built such a computer yet, but estimates of how big it would need to be have shrunk several-fold in the last two years. This paper asks what would be at risk, how long it would take to move to new, quantum-safe signatures, and what to do about coins whose owners will never move them. About a twelfth of all bitcoin sits in old addresses that already show the information a quantum attacker would need, and a quarter more sits in addresses that have been reused. Moving every coin on Bitcoin to new addresses would fill every block for months. The new signatures are much bigger than today’s, so after the move the network could process far fewer payments per block. And someone has to decide what happens to coins whose owners are gone, including the coins believed to belong to Bitcoin’s creator: freeze them, let them leak out slowly, or let whoever builds the first quantum computer take them. Because the move takes years, the decision has to be made long before the threat is certain.</p>
+<h2 id="the-question">1. The question</h2>
+<p>What would a cryptographically relevant quantum computer break in today’s public blockchains, what does moving away from that risk cost, and who decides about the coins that cannot be moved?</p>
+<p>Paper 3 of this series examined who pays for a blockchain’s security. That paper took the cryptography as given. This one does not. Every guarantee a blockchain offers about ownership rests on the assumption that a signature cannot be forged without the private key. If that assumption fails, the ledger still records who holds what, but can no longer tell owners from thieves. The question is when that might happen, what it would take to prepare, and what the preparation reveals about how a decentralised system makes decisions it cannot avoid.</p>
+<p>The paper proceeds as follows. Section 2 explains what quantum algorithms do to the cryptography used on blockchains. Section 3 surveys the state of the art in quantum resource estimates, hardware, standards, and blockchain proposals. Section 4 is the investigation: a separation of three exposures, an accounting of migration in bytes and days, and an analysis of the decision about unmoved coins. Sections 5 to 9 give the four lenses, the synthesis, the strongest case against, what would change the conclusion, and what is declined.</p>
+<h2 id="background">2. Background</h2>
+<h3 id="two-algorithms">2.1 Two algorithms</h3>
+<p>Shor’s algorithm, published in 1994, finds the period of a function on a quantum computer exponentially faster than any known classical method, and so solves both integer factoring and the discrete logarithm problem in polynomial time [28]. Every signature scheme in wide use on blockchains rests on one of those problems: ECDSA and Schnorr signatures on the secp256k1 curve (Bitcoin, Ethereum’s accounts), EdDSA on Curve25519 (Solana and others), and BLS signatures on pairing-friendly curves (Ethereum’s validators). A large enough quantum computer running Shor’s algorithm would recover a private key from its public key.</p>
+<p>Grover’s algorithm gives a quadratic speedup for unstructured search [14]. Against hash functions it halves the effective security in bits: a 256-bit preimage search takes about 2¹²⁸ quantum steps. That is still out of reach, and the speedup is hard to realise in practice, because Grover’s steps are sequential and quantum gates are slow. Aggarwal and colleagues concluded in 2018 that Bitcoin’s proof of work is “relatively resistant to substantial speedup by quantum computers in the next 10 years”, while its signatures “could be completely broken by a quantum computer as early as 2027, by the most optimistic estimates” [1]. The second date now looks unlikely to be met, but the asymmetry stands. The quantum threat to blockchains is a threat to signatures, not to hashing or mining.</p>
+<h3 id="when-a-public-key-is-visible">2.2 When a public key is visible</h3>
+<p>A Shor attack needs the public key. Whether the chain reveals it depends on how coins are locked.</p>
+<ul>
+<li><strong>Pay-to-public-key (P2PK)</strong>, used in Bitcoin’s earliest years, puts the public key itself in the output. It is visible from the moment the coins are received.</li>
+<li><strong>Hashed outputs</strong> (P2PKH, P2WPKH and Ethereum addresses) show only a hash of the public key. The key appears when the owner first spends. After that, any coins remaining at, or later sent to, the same address are exposed.</li>
+<li><strong>Taproot (P2TR)</strong> outputs, introduced in Bitcoin in 2021, put a tweaked public key directly in the output, so the key is visible from receipt, as with P2PK.</li>
+</ul>
+<p>This gives two kinds of exposure. <strong>Long exposure</strong>: the key has been visible for a long time, and an attacker can work on it at leisure. <strong>Short exposure</strong>: the key appears only in a transaction waiting to be confirmed, and the attacker must recover it and broadcast a competing spend before the original is confirmed, on Bitcoin roughly ten minutes.</p>
+<h3 id="terms-used-below">2.3 Terms used below</h3>
+<ul>
+<li><strong>Logical qubit.</strong> An error-corrected qubit, built from many physical qubits. Algorithms are stated in logical qubits; hardware is built from physical ones.</li>
+<li><strong>Cryptographically relevant quantum computer (CRQC).</strong> A quantum computer able to break a widely used public-key scheme, such as 2048-bit RSA or 256-bit elliptic curves, in a practically useful time.</li>
+<li><strong>Post-quantum (PQ) signature.</strong> A signature scheme believed secure against quantum computers. The NIST standards are ML-DSA (lattice-based), SLH-DSA (hash-based) and, in preparation, FN-DSA (lattice-based, from Falcon).</li>
+<li><strong>Unspent transaction output (UTXO).</strong> A Bitcoin coin: an output not yet spent.</li>
+<li><strong>Virtual byte (vB).</strong> Bitcoin’s unit of block space. A block holds 4 million weight units, or 1 million virtual bytes; witness data (signatures) counts at a quarter of other data.</li>
+<li><strong>Migration.</strong> Moving coins from outputs locked by vulnerable keys to outputs that a quantum computer cannot unlock.</li>
+</ul>
+<h2 id="state-of-the-art">3. State of the art</h2>
+<h3 id="how-large-a-computer">3.1 How large a computer?</h3>
+<p>Estimates of the quantum resources needed fell steeply between 2019 and 2026. For factoring 2048-bit RSA, Gidney and Ekerå estimated in 2019 that 20 million noisy qubits could finish in about eight hours [12]; Gidney’s 2025 revision needs fewer than a million noisy qubits and less than a week, under the same assumptions of a 0.1 per cent gate error rate and a one-microsecond cycle [11].</p>
+<p>For the 256-bit elliptic-curve problem that protects blockchains, two 2026 estimates matter. Babbush, Zalcman, Gidney and co-authors, including Justin Drake of the Ethereum Foundation and Dan Boneh, give circuits using fewer than 1,200 logical qubits and 90 million Toffoli gates, or fewer than 1,450 logical qubits and 70 million, and estimate that on superconducting hardware with 0.1 per cent error rates they “can execute in minutes using fewer than half a million physical qubits” [2]. They note that such fast-clock machines could enable “on-spend attacks on public mempool transactions”, meaning short-exposure attacks, while slow-clock architectures (trapped ions, neutral atoms) could not. An IonQ team estimated, specifically for secp256k1, about 1,450 logical qubits, about 19,400 physical trapped-ion qubits and about 26 days per key, with 63 per cent success [15]. The two estimates agree on the logical size of the problem and disagree on hardware: a faster machine needs many more physical qubits, a slower one far fewer.</p>
+<h3 id="how-large-are-todays-computers">3.2 How large are today’s computers?</h3>
+<p>No machine is close. IBM’s roadmap aims for a fault-tolerant system, Starling, in 2029 that will run “100 million quantum operations using 200 logical qubits”, followed by Blue Jay with 2,000 logical qubits, undated [16]. Against an attack needing about 1,450 logical qubits and tens of millions of Toffoli gates, Starling would be a seventh of the size. CoinShares, arguing that the threat is overstated, put the requirement for breaking a key within a day at about 13 million physical qubits, “roughly 100,000 times the capacity of the largest machine in existence” [7]; that figure predates the 2026 estimates.</p>
+<p>Expert opinion is wide. The Global Risk Institute’s 2025 survey of quantum researchers put the chance of a CRQC within ten years at 28 to 49 per cent (“quite possible”) and within fifteen at 51 to 70 per cent (“likely”) [13].</p>
+<h3 id="standards">3.3 Standards</h3>
+<p>NIST published its first post-quantum standards in August 2024: FIPS 203 (ML-KEM, key encapsulation), FIPS 204 (ML-DSA, lattice signatures) and FIPS 205 (SLH-DSA, hash-based signatures) [19, 20, 21]. It selected HQC as a further key-encapsulation scheme in March 2025 [23]. FN-DSA, the lattice signature derived from Falcon, is to be FIPS 206; no public draft had been released by December 2026, and in September 2026 NIST revised its plan to specify fixed-point arithmetic for key generation and signing [26, 33]. In April 2026 NIST also proposed additional SLH-DSA parameter sets for uses with a limited number of signatures, which are about half the size [24]. In October 2026 NIST finalised its transition guidance, IR 8547: RSA, ECDSA and EdDSA are deprecated at every approved strength after 2030 and disallowed after 2035 [22].</p>
+<p>The new signatures are large. Table 1 gives sizes.</p>
+<p>Table 1. Signature and public key sizes (bytes)</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scheme</th>
+<th>Public key</th>
+<th>Signature</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schnorr / ECDSA on secp256k1</td>
+<td>32–33</td>
+<td>64–72</td>
+<td>elliptic curve (broken by Shor)</td>
+</tr>
+<tr class="even">
+<td>FN-DSA / Falcon-512 (padded)</td>
+<td>897</td>
+<td>666</td>
+<td>NTRU lattice [25]</td>
+</tr>
+<tr class="odd">
+<td>ML-DSA-44</td>
+<td>1,312</td>
+<td>2,420</td>
+<td>module lattice [20, 25]</td>
+</tr>
+<tr class="even">
+<td>ML-DSA-87</td>
+<td>2,592</td>
+<td>4,627</td>
+<td>module lattice [20, 25]</td>
+</tr>
+<tr class="odd">
+<td>SLH-DSA, limited-use 128-bit (draft)</td>
+<td>32</td>
+<td>3,856</td>
+<td>hash [24]</td>
+</tr>
+<tr class="even">
+<td>SLH-DSA-SHA2-128s</td>
+<td>32</td>
+<td>7,856</td>
+<td>hash [21]</td>
+</tr>
+</tbody>
+</table>
+<p>The first anthology examined this choice from its own angle. <em>Borrowed Hardness</em> had argued that the post-quantum migration was a move away from “structured hardness that Shor unravels, toward unstructured and physical hardness” [30]. Its successor, <em>Borrowed Again</em>, checked that against the standards and found it held for what was abandoned and not for what was chosen: two of the three NIST signature schemes rest on algebraic lattice structure, and the hash-based one, which fits the description, is designated a backup and is the largest [31]. The point carries over here as a design choice: lattice schemes are smaller and rest on newer assumptions; hash-based schemes rest only on the hash function but cost more bytes.</p>
+<h3 id="blockchain-proposals">3.4 Blockchain proposals</h3>
+<p><strong>Bitcoin.</strong> BIP-360, by Hunter Beast, Ethan Heilman and Isabel Foxen Duke, defines Pay-to-Merkle-Root (P2MR): an output type like Taproot but without the key-path spend, so that the output commits only to a tree of scripts and reveals no public key until spent [3]. It was merged as a draft into the BIP repository in February 2026; one technical roadmap suggests activation in 2027 to 2029, subject to consensus [27]. It does not itself add post-quantum signatures, and by its own statement protects only against long-exposure attacks. A depth-one P2MR spend’s witness is 135 bytes, against 66 for a Taproot key-path spend [3]. BIP-361, by Jameson Lopp and five co-authors, proposes a “Post Quantum Migration and Legacy Signature Sunset”: after activation, a phase of about three years (160,000 blocks) that “disallows sending of any funds to quantum-vulnerable addresses”, and then a flag day after which legacy signatures are restricted and unmigrated coins can move only through a rescue protocol that proves ownership without exposing the key [17]. It is a draft, contested, and depends on a post-quantum signature proposal that does not yet exist. For P2PK coins it states that a rescue protocol is not currently believed possible, and points to Hourglass instead. The Hourglass proposal takes a third line for P2PK outputs: limit their spending to one per block, capped at one bitcoin per block in its second version [10].</p>
+<p><strong>Ethereum.</strong> Every externally owned Ethereum account that has sent a transaction has revealed its public key, so the long-exposure problem covers nearly all active user accounts (contract accounts have no key); the consensus layer’s BLS signatures are also vulnerable. Buterin proposed in 2024 an emergency plan: roll back blocks after large-scale theft begins, disable ordinary account transactions, and let users move funds by proving, with a STARK, knowledge of the seed behind their key [4]. In March 2026 the Ethereum Foundation launched a post-quantum hub with a plan to replace validator BLS signatures with a hash-based scheme, leanXMSS, and to let users move to quantum-safe authentication through account abstraction, avoiding a flag day [6]. In November 2026 the Ethereum Foundation’s internal target for the migration was reported as December 2029, with rival proposals of 2027 and 2028 and a review in January 2027 [29].</p>
+<p><strong>Measured exposure.</strong> Estimates of exposed bitcoin vary with what is counted. Chaincode Labs’ 2025 report put 20 to 50 per cent of supply (4 to 10 million bitcoin) as potentially vulnerable, citing Project Eleven’s count of 6,262,905 bitcoin in outputs with exposed keys, and estimated that migrating all outputs would take 76 to 568 days depending on block space [5]. Coinbase’s advisory board in June 2026 put about 7 million bitcoin at risk: about 1.7 million in roughly 20,000 P2PK outputs and about 5 million through address reuse, including exchange cold wallets [8]. CoinShares put P2PK holdings at about 1.6 million, but argued that only about 10,200 bitcoin sit in outputs large enough to disrupt markets if stolen [7].</p>
+<h3 id="the-gap">3.5 The gap</h3>
+<p>The literature has resource estimates, standards, proposals and exposure counts. It treats them separately. What it lacks is an accounting that puts the timing of the threat, the time a migration takes, and the cost of the new signatures in the same units, and that states plainly the decision the unmoved coins force. Section 4 attempts that.</p>
+<h2 id="investigation">4. Investigation</h2>
+<h3 id="three-exposures-not-one">4.1 Three exposures, not one</h3>
+<p>The figures in §3.4 differ because they mix three exposures that call for different responses.</p>
+<p><strong>E1. Long exposure.</strong> Coins whose public keys are already on the chain: P2PK outputs (1.6 to 1.7 million bitcoin [7, 8]), reused addresses (about 5 million [8]), and Taproot outputs (146,715 bitcoin in Chaincode’s count [5]). A slow quantum computer suffices: IonQ’s 26 days per key would do [15]. The defence is to move the coins to an output that does not reveal a key, which P2MR provides, before the attacker arrives. For coins whose owners are present and attentive, this is a matter of time and block space. For coins whose owners are absent, it is not possible at all (§4.4).</p>
+<p><strong>E2. Short exposure.</strong> Every coin, even in a hashed or P2MR output, reveals its key when spent. If a quantum computer can recover a key in less than the time to confirmation, it can race the owner. This needs a fast machine: Babbush and colleagues’ “minutes” on superconducting hardware [2], not IonQ’s 26 days. No output type defends against E2. Only post-quantum signatures do, and BIP-360 says so explicitly [3]. E2 is why P2MR is a first step and not a migration.</p>
+<p><strong>E3. Consensus signatures.</strong> Proof-of-stake validators sign blocks and attestations with keys that are public by design. On Ethereum these are BLS keys, which Shor breaks. A quantum attacker with validator keys could sign conflicting blocks and attestations in their names. Bitcoin’s proof of work has no consensus signatures, which is one of the few places where proof of work’s design is simpler to migrate. Ethereum’s plan replaces BLS with hash-based signatures, aggregated by a small zero-knowledge virtual machine because the new signatures are larger [6].</p>
+<p>The three exposures have different deadlines. E1 is at risk from the first CRQC of any speed. E2 needs a fast one. E3 needs the attacker to recover many keys, or the keys of a large share of stake, within the period the attack must last.</p>
+<h3 id="migration-in-bytes-and-days">4.2 Migration in bytes and days</h3>
+<p>The script <code>code/19-quantum-migration/migration.py</code> counts the block space needed to move every Bitcoin output once. It takes the UTXO set at 164,079,624 outputs, the count on 22 November 2026 [9], and assumes each is moved by one input to one new P2MR output, a 43-virtual-byte output, plus about 10.5 virtual bytes of transaction overhead. Table 2 gives the results for different assumptions about what kind of output is being spent and what share of each block the migration can use.</p>
+<p>Table 2. Days to move every Bitcoin UTXO once into P2MR outputs</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>If every UTXO were spent as</th>
+<th>vB per UTXO</th>
+<th>100% of blocks</th>
+<th>50%</th>
+<th>25%</th>
+<th>10%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P2TR key path</td>
+<td>111</td>
+<td>126 d</td>
+<td>253 d</td>
+<td>506 d</td>
+<td>1,265 d</td>
+</tr>
+<tr class="even">
+<td>P2WPKH</td>
+<td>121.5</td>
+<td>138 d</td>
+<td>277 d</td>
+<td>554 d</td>
+<td>1,384 d</td>
+</tr>
+<tr class="odd">
+<td>P2PK</td>
+<td>167.5</td>
+<td>191 d</td>
+<td>382 d</td>
+<td>763 d</td>
+<td>1,909 d</td>
+</tr>
+<tr class="even">
+<td>P2PKH</td>
+<td>201.5</td>
+<td>230 d</td>
+<td>459 d</td>
+<td>918 d</td>
+<td>2,296 d</td>
+</tr>
+<tr class="odd">
+<td>P2WPKH, batched into few outputs</td>
+<td>~70</td>
+<td>80 d</td>
+<td>160 d</td>
+<td>319 d</td>
+<td>798 d</td>
+</tr>
+</tbody>
+</table>
+<p>The range agrees with Chaincode’s 76 to 568 days [5]. The migration is a block-space problem of months even at full capacity, and of years at the share of blocks a migration could plausibly claim while the chain continues to serve ordinary payments. It cannot be done in an emergency. And it moves coins only into P2MR outputs, which defend against E1 and not E2.</p>
+<h3 id="the-cost-after-migration">4.3 The cost after migration</h3>
+<p>Defending against E2 requires spending with post-quantum signatures. No post-quantum signature opcode exists in Bitcoin today; the script estimates the size of a spend if one were added inside a P2MR leaf, taking the signature and public key from Table 1 and adding the 39 bytes of script and control-block overhead that a depth-one P2MR spend adds to a Schnorr signature and key. Table 3 gives the results.</p>
+<p>Table 3. One input, after migration</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signature</th>
+<th>Witness bytes</th>
+<th>vB per input</th>
+<th>Inputs per block</th>
+<th>Relative to today</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schnorr, Taproot key path (today)</td>
+<td>66</td>
+<td>57.5</td>
+<td>17,391</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>Schnorr, P2MR leaf (BIP-360)</td>
+<td>135</td>
+<td>74.8</td>
+<td>13,377</td>
+<td>0.77</td>
+</tr>
+<tr class="odd">
+<td>Falcon-512, padded</td>
+<td>1,602</td>
+<td>441.5</td>
+<td>2,265</td>
+<td>0.13</td>
+</tr>
+<tr class="even">
+<td>ML-DSA-44</td>
+<td>3,771</td>
+<td>983.8</td>
+<td>1,016</td>
+<td>0.058</td>
+</tr>
+<tr class="odd">
+<td>SLH-DSA limited-use 128 (draft)</td>
+<td>3,927</td>
+<td>1,022.8</td>
+<td>977</td>
+<td>0.056</td>
+</tr>
+<tr class="even">
+<td>SLH-DSA-SHA2-128s</td>
+<td>7,927</td>
+<td>2,022.8</td>
+<td>494</td>
+<td>0.028</td>
+</tr>
+</tbody>
+</table>
+<p>So a post-quantum spend takes between about 8 times (Falcon) and 35 times (SLH-DSA-128s) the block space of a Taproot spend today, and a block holds between 13 and 3 per cent as many such spends. Fees per spend rise in proportion: at 5 satoshis per virtual byte, a Taproot spend costs about 290 satoshis, an ML-DSA spend about 4,900 and an SLH-DSA-128s spend about 10,100. The smallest scheme, Falcon, is the one whose standard is not yet published [26]. The witness discount already favours signatures; without it the ratios would be about twice as bad (about 15 and 74 times). The ratios are per input and use a Taproot spend as the baseline; against the more common P2WPKH input (68 vB), Falcon is about 6.5 times.</p>
+<p>Three ways to recover capacity are under discussion in the wider literature and in the Ethereum plan: aggregating many signatures into one proof [6], using hash-based signatures that are smaller when each key signs only a few times (stateful schemes such as XMSS, or NIST’s stateless limited-use SLH-DSA sets [24]), and raising the block’s capacity for witness data. Each has a cost: aggregation adds a new proof system to consensus, stateful schemes fail if their state is reused, limited-use sets lose security past their signature bound, and larger blocks raise the cost of running a node. This paper does not choose among them.</p>
+<h3 id="the-coins-that-cannot-move">4.4 The coins that cannot move</h3>
+<p>The migration in §4.2 moves coins whose owners act. Some owners will not. P2PK outputs hold 1.6 to 1.7 million bitcoin in roughly 20,000 to 32,000 outputs [7, 8], most from Bitcoin’s first years and many believed lost or belonging to its pseudonymous creator. Their keys are already public. When a CRQC exists, whoever controls it can take them.</p>
+<p>There are three responses, and each is a decision about property:</p>
+<ul>
+<li><strong>Freeze.</strong> After a deadline, legacy signatures stop being valid, and unmigrated coins can be moved only by a rescue protocol that proves ownership some other way (BIP-361 [17]). For P2PK coins, BIP-361 states that a rescue protocol is not currently believed possible [17]. Coins whose owners cannot prove ownership become permanently unspendable.</li>
+<li><strong>Rate-limit.</strong> Let the coins move, but slowly, so that a thief cannot dump them at once (Hourglass [10]). At one bitcoin per block, 1.7 million bitcoin would take about 1.7 million blocks, about 32 years (<code>output.txt</code>, Part 4). A critic on the development forum noted that this sets off a decades-long contest for each block’s allowance, transferring value from holders to miners [10].</li>
+<li><strong>Do nothing.</strong> Let the coins go to whoever can sign for them first. The Google-led paper calls the general question one of “digital salvage”, and argues that technical fixes need public policy support [2].</li>
+</ul>
+<p>No neutral option exists. A protocol that declines to decide has chosen the third response, and with it a transfer of up to 8 per cent of the supply to the first operator of a CRQC. A protocol that freezes has overridden the property of owners who may still exist. A protocol that rate-limits has chosen both, slowly. The series’ second first principle, that every guarantee is paid for by someone, says who pays in each case: the absent owners under a freeze, the holders of other coins (through market disruption) under doing nothing, and transaction users (through fees bid up by the contest) under a rate limit.</p>
+<p>Ethereum faces the same choice in a different form. Buterin’s emergency plan begins by reverting blocks after theft begins and disabling ordinary transactions [4]: that is a freeze with a rescue path, applied after the fact. Ethereum’s account abstraction lets users move without a flag day [6], but accounts whose owners do nothing remain exposed, and the same decision awaits them.</p>
+<h3 id="moscas-inequality-measured">4.5 Mosca’s inequality, measured</h3>
+<p>Mosca’s rule of thumb for migration states that if the time a secret must stay safe (x) plus the time a migration takes (y) exceeds the time until a quantum computer can break it (z), that is if x + y &gt; z, the migration is already late [18]. For signatures, unlike encrypted data, an attacker cannot harvest now and forge later: a key need only stay safe until its coins are moved. So x is effectively zero for owners who migrate, and the condition reduces to whether y exceeds z. (For owners who never migrate, x is unbounded, which is §4.4’s problem.)</p>
+<p>The measured y has two parts. Governance: BIP-360 was assigned a number in December 2024 and merged in February 2026, and its activation is discussed for 2027 to 2029 [3, 27]; BIP-361’s phases would then take about five years from its own activation to the flag day [17]. Ethereum targets December 2029 [29]. Block space: months to years (Table 2). Taken together, a Bitcoin migration that begins activation in 2028 and follows BIP-361’s timetable would reach its flag day around 2033; Ethereum’s target is the end of 2029. Both dates are optimistic: BIP-361 is contested and still requires a post-quantum signature proposal that does not yet exist.</p>
+<p>The estimated z is uncertain: 28 to 49 per cent within ten years, 51 to 70 per cent within fifteen [13]. NIST’s guidance deprecates elliptic-curve signatures after 2030 and disallows them after 2035 [22]. On these numbers, a migration that reaches its flag day in 2033 is late with a probability somewhat below the 28 to 49 per cent the survey assigns to ten years. That is not a prediction that a CRQC will arrive. It is a statement that the risk of being late is not small, and that it is set by the time the migration takes, which is in the protocol’s control, more than by the time the threat takes, which is not.</p>
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>On a technical reading, the migration has three distinct engineering problems: an output type that does not reveal keys (P2MR, done in specification), a post-quantum signature that the chain can verify (not yet specified for Bitcoin; leanXMSS for Ethereum’s validators), and enough capacity to carry the new signatures (Table 3). The second and third interact. The cheapest standard scheme by size, Falcon, is the least mature and the hardest to implement safely; the most conservative, SLH-DSA, is the largest. Hybrid constructions, signing with both an elliptic-curve and a post-quantum scheme during the transition, add size but hedge against a flaw in the new schemes; <em>Borrowed Again</em> recommends signing with a structured scheme where throughput demands it and anchoring with an unstructured one wherever security claims are load-bearing [31].</p>
+<h3 id="economic">5.2 Economic</h3>
+<p>Economically, the migration is a transfer of block space from ordinary use to a one-off move, followed by a permanent rise in the cost per spend. Table 2’s months at full capacity mean fee pressure for everyone during the move. Table 3’s eight- to thirty-five-fold rise means either higher fees per payment or fewer payments per block, permanently, unless aggregation succeeds. The unmoved coins are an economic risk of a different kind: 1.6 to 1.7 million bitcoin entering the market at once, which is why CoinShares’ 10,200 figure, the share in outputs large enough to move the market, is the economically relevant one for a sudden theft [7], and why the full figure is the relevant one for a rate limit lasting decades.</p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>Institutionally, the quantum migration is the hardest test yet of decentralised decision-making, because it requires a decision about property that cannot be deferred without being made. Bitcoin’s process has produced a specification (BIP-360) and a contested proposal (BIP-361) in two years; activating either needs broad agreement among node operators, miners and users, and has no deadline mechanism other than the threat itself. Ethereum’s process has a foundation that sets targets and coordinates client teams, and so moves faster, at the price of a more visible centre. Outside the chains, NIST’s dates (2030, 2035) will move banks, custodians and hardware vendors on their own schedule [22], and custodians holding exchange cold wallets in reused addresses [8] face their own regulators’ expectations whatever the chains decide.</p>
+<h3 id="human">5.4 Human</h3>
+<p>The human reading is about the absent owners. The largest P2PK holdings are widely attributed to Bitcoin’s creator, whose coins have not moved since 2010 and whose identity is unknown. Others belong to people who died, lost keys or forgot. A freeze treats all of them as forfeit; doing nothing hands them to a stranger with a machine. Either outcome will be judged by people for whom the coins have meaning beyond their price: the creator’s coins as a symbol of the system’s founding, an heir’s coins as an inheritance. There is also the ordinary user, who will need to move coins during a period of high fees, with new wallet software, and who will be the target of scams offering help with the move.</p>
+<h2 id="synthesis">6. Synthesis</h2>
+<p>A cryptographically relevant quantum computer would break the signatures that protect ownership on every major public blockchain. It would not break hashing or mining. Its arrival is uncertain: no machine is close, but the estimated size of the attack fell several-fold in 2025 and 2026 and surveyed experts put a CRQC within ten years at 28 to 49 per cent. Three exposures need separating. Long exposure, about a twelfth of bitcoin in P2PK and a quarter more in reused addresses, is defended by moving coins to outputs that hide keys, which Bitcoin has specified. Short exposure, which every spend faces, is defended only by post-quantum signatures, which no major chain yet verifies for user transactions. Consensus signatures in proof of stake need their own replacement, which Ethereum has planned.</p>
+<p>The migration costs months of full blocks to move every coin once, and afterwards each spend costs eight to thirty-five times its present block space. It also forces a decision about coins whose owners are absent, and no option is neutral: freezing overrides owners, rate-limiting sets off a decades-long contest, and doing nothing hands the coins to the first attacker. Mosca’s inequality, with the migration’s measured duration, says the decision is already late if a CRQC arrives within about seven years.</p>
+<p>Confidence in the exposure categories and the block-space arithmetic is high: they follow from the protocols’ rules and published counts. Confidence in the timing is low, because the arrival of a CRQC is uncertain. Confidence in the claim that no response to unmoved coins is neutral is high: it follows from the fact that the coins’ keys are already public.</p>
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>The argument.</strong> The threat is overstated and the urgency is manufactured. No quantum computer has factored anything beyond toy numbers; the 2026 estimates assume error rates, connectivity and clock speeds that no machine has shown at scale; IBM’s 2029 target is 200 logical qubits, a seventh of what is needed, and roadmaps slip. Rushing a migration risks adopting post-quantum schemes that are less studied than elliptic curves: SIKE, a key-encapsulation candidate, and Rainbow, a signature finalist, were both broken classically in 2022 after years of standardisation work [32, 34]. The CoinShares analysis shows that the coins that matter economically are few. Bitcoin can wait for a clear signal, such as a demonstration of a few hundred logical qubits, and migrate then.</p>
+<p><strong>The answer.</strong> The first points are fair about timing and are reflected in the low confidence §6 gives it. The danger of new schemes is real, which is why §5.1 notes the case for hybrid signatures and for the conservative hash-based scheme. But the argument for waiting assumes that a migration can be completed between the signal and the threat. Table 2 and the governance record say it cannot: activation takes years, and the move takes months to years of block space after that. A demonstration of a few hundred logical qubits would leave, on the estimates of §3.1, a factor of a few in machine size to go, which is perhaps a hardware generation, less than the migration’s measured length. And the CoinShares argument addresses a sudden theft’s market impact, not the decision about the 1.6 million bitcoin, which has to be made whatever their market impact.</p>
+<p><strong>What is conceded.</strong> The probability that a CRQC arrives within the migration’s duration is genuinely uncertain, and could be small. The case for starting now rests on the asymmetry between the cost of an early migration (block space, new code, contested governance) and the cost of a late one (theft of exposed coins and a forced, rushed decision), not on confidence about the date.</p>
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>A demonstrated fault-tolerant machine with about a thousand logical qubits</strong> running deep circuits. That would shorten z sharply and make the migration urgent beyond dispute.</li>
+<li><strong>A sustained failure of hardware scaling</strong>, such as error rates that stop improving, would lengthen z and weaken the urgency.</li>
+<li><strong>A classical or quantum attack on lattice signatures</strong>, which would push chains toward hash-based schemes and make Table 3’s upper rows the relevant ones.</li>
+<li><strong>A practical signature aggregation scheme for Bitcoin</strong>, which would remove most of the capacity cost in §4.3.</li>
+<li><strong>A social consensus on the unmoved coins</strong>, adopted in a BIP with broad support, would settle §4.4.</li>
+</ul>
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li><strong>A date for a CRQC.</strong> The paper reports estimates and surveys; it does not forecast.</li>
+<li><strong>A recommendation among freeze, rate-limit and doing nothing.</strong> The paper shows that none is neutral and who pays under each; the choice belongs to the people who run and hold the systems.</li>
+<li><strong>A recommendation among signature schemes.</strong> The paper gives their costs; scheme choice involves security judgements outside its scope.</li>
+<li><strong>Chains other than Bitcoin and Ethereum.</strong> Others face the same exposures with different details.</li>
+<li><strong>A measurement of the chain.</strong> The figures come from published counts; this environment cannot query a node, and the script works from those counts.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p>Paper 2 (<em>Agreement and Its Price</em>) describes the consensus signatures that E3 concerns. Paper 3 (<em>Who Pays for Security</em>) treats who pays for a chain’s guarantees, the question §4.4 applies to the unmoved coins. Paper 11 (<em>Pricing Blockspace</em>) studies the fee markets that the migration would strain. Paper 21 (<em>Ruling a Protocol</em>) examines the governance through which the decision in §4.4 must pass. Paper 38 (<em>Keeping Records for a Century</em>) asks what a record’s cryptography must survive over its life.</p>
+<h2 id="appendix-a.-block-space-accounting">Appendix A. Block-space accounting</h2>
+<p>Bitcoin blocks hold at most 4,000,000 weight units; non-witness bytes weigh 4 units and witness bytes 1, and a virtual byte is 4 weight units. Input sizes used: P2PKH 148 vB, P2WPKH 68 vB, P2TR key path 57.5 vB, P2PK 114 vB. A P2MR output is 43 vB (8-byte value, 1-byte length, 34-byte witness program). Transaction overhead is taken as 10.5 vB per transaction, and the unbatched case assumes one input and one output per transaction. The batched case charges each UTXO its input plus 2 vB. Days are blocks divided by 144. Post-quantum spends in Table 3 are illustrative: they assume a signature-checking opcode that does not yet exist in Bitcoin, inside a depth-one P2MR leaf, with 39 bytes of overhead beyond signature and key, which is what BIP-360’s depth-one spend adds to a 64-byte signature and 32-byte key (135 − 96). The non-witness part of each input is 41 bytes. The 39-byte overhead slightly understates a real post-quantum spend: elements over 252 bytes need longer length prefixes and push opcodes, adding about 6 bytes, and tapscript’s 520-byte limit on pushed elements would have to change to carry keys and signatures of these sizes.</p>
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shor breaks blockchain signatures; Grover does not practically threaten hashing (§2.1)</td>
+<td>established [1, 14, 28]</td>
+</tr>
+<tr class="even">
+<td>2025–26 resource estimates (§3.1)</td>
+<td>established as published estimates [2, 11, 15]</td>
+</tr>
+<tr class="odd">
+<td>Hardware roadmaps and expert survey (§3.2)</td>
+<td>established as reported [13, 16]</td>
+</tr>
+<tr class="even">
+<td>NIST standards and dates (§3.3)</td>
+<td>established [19–24, 26]</td>
+</tr>
+<tr class="odd">
+<td>BIP-360, BIP-361, Hourglass, Ethereum plans (§3.4)</td>
+<td>established as of December 2026 [3, 4, 6, 10, 17, 27, 29]</td>
+</tr>
+<tr class="even">
+<td>Three exposures E1–E3 (§4.1)</td>
+<td>derived</td>
+</tr>
+<tr class="odd">
+<td>Table 2: migration days</td>
+<td>derived from published UTXO count and protocol rules</td>
+</tr>
+<tr class="even">
+<td>Table 3: post-quantum spend sizes</td>
+<td>derived; illustrative, since no such opcode exists</td>
+</tr>
+<tr class="odd">
+<td>No neutral response to unmoved coins (§4.4)</td>
+<td>derived</td>
+</tr>
+<tr class="even">
+<td>Mosca’s inequality on measured timelines (§4.5)</td>
+<td>judgement on stated numbers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References</h2>
+<p>[1] Aggarwal, D., Brennen, G. K., Lee, T., Santha, M. and Tomamichel, M. (2018). Quantum attacks on Bitcoin, and how to protect against them. <em>Ledger</em>, 3. https://arxiv.org/abs/1710.10377</p>
+<p>[2] Babbush, R., Zalcman, A., Gidney, C., Broughton, M., Khattar, T., Neven, H., Bergamaschi, T., Drake, J. and Boneh, D. (2026). Securing elliptic curve cryptocurrencies against quantum vulnerabilities: resource estimates and mitigations. arXiv:2603.28846. https://arxiv.org/abs/2603.28846</p>
+<p>[3] Beast, H., Heilman, E. and Foxen Duke, I. BIP-360: Pay-to-Merkle-Root (P2MR). Draft, assigned 18 December 2024. https://raw.githubusercontent.com/bitcoin/bips/master/bip-0360.mediawiki</p>
+<p>[4] Buterin, V. (2024). How to hard-fork to save most users’ funds in a quantum emergency. <em>Ethereum Research</em>, 9 March 2024. https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901</p>
+<p>[5] Forklog (2025). Chaincode Labs sizes up the quantum threat to Bitcoin (report by A. Milton and C. Schickelmann, May 2025). 11 June 2025. https://forklog.com/en/chaincode-labs-sizes-up-the-quantum-threat-to-bitcoin/</p>
+<p>[6] CoinDesk (2026). Ethereum Foundation launches post-quantum security hub with more than 10 client teams. 25 March 2026. https://www.coindesk.com/tech/2026/03/25/ethereum-foundation-prepares-for-quantum-threat-with-new-cryptography-roadmap</p>
+<p>[7] The Block (2026). CoinShares says only 10,200 BTC face real quantum risk, pushing back on “overblown” estimates. 8 February 2026. https://www.theblock.co/post/388969/coinshares-says-only-10200-btc-face-real-quantum-risk-pushing-back-on-overblown-estimates</p>
+<p>[8] The Block (2026). Coinbase quantum report flags exchange cold wallets among millions of bitcoin exposed by address reuse. 13 June 2026. https://www.theblock.co/post/404685/coinbase-quantum-report-flags-exchange-cold-wallets-among-millions-of-bitcoin-exposed-by-address-reuse</p>
+<p>[9] CryptoSlate (2026). Bitcoin’s blockchain keeps growing as its live ledger sheds 25 million entries. 22 November 2026. https://cryptoslate.com/bitcoins-blockchain-keeps-growing-as-its-live-ledger-sheds-25-million-entries/</p>
+<p>[10] Delving Bitcoin (2026). Hourglass V2 update. Thread of 10 February 2026 (BIP draft by H. Beast and M. Casey). https://delvingbitcoin.org/t/hourglass-v2-update/2246</p>
+<p>[11] Gidney, C. (2025). How to factor 2048 bit RSA integers with less than a million noisy qubits. arXiv:2505.15917. https://arxiv.org/abs/2505.15917</p>
+<p>[12] Gidney, C. and Ekerå, M. (2021). How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits. <em>Quantum</em>, 5, 433 (arXiv 2019). https://arxiv.org/abs/1905.09749</p>
+<p>[13] Global Risk Institute (2025). Quantum Threat Timeline Report 2025. https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/</p>
+<p>[14] Grover, L. K. (1996). A fast quantum mechanical algorithm for database search. <em>Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC ’96)</em>, 212–219.</p>
+<p>[15] Häner, T., Tripier, F., Young, J., Naehrig, M., Maksymov, A., Alam, S., Maslov, D., Parrott, M., de Sereville, Y., Sullivan, J., Webster, M., Delfosse, N., Gamble, J. and Roetteler, M. (2026). Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits. Cryptology ePrint Archive 2026/1916. https://eprint.iacr.org/2026/1916</p>
+<p>[16] IBM (2025). IBM sets the course to build world’s first large-scale, fault-tolerant quantum computer at new IBM Quantum Data Center. Press release, 10 June 2025. https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center</p>
+<p>[17] Lopp, J., Papathanasiou, C., Smith, I., Ross, J., Vaile, S. and Dallaire-Demers, P.-L. BIP-361: Post Quantum Migration and Legacy Signature Sunset. Draft, assigned 11 February 2026. https://raw.githubusercontent.com/bitcoin/bips/master/bip-0361.mediawiki</p>
+<p>[18] Mosca, M. (2015). Cybersecurity in an era with quantum computers: will we be ready? Cryptology ePrint Archive 2015/1075 (published in <em>IEEE Security &amp; Privacy</em>, 16(5), 2018). https://eprint.iacr.org/2015/1075</p>
+<p>[19] NIST. Post-Quantum Cryptography Standardization (FIPS 203, 204 and 205 published 13 August 2024; FN-DSA to be FIPS 206). https://csrc.nist.gov/Projects/Post-Quantum-Cryptography/Post-Quantum-Cryptography-Standardization</p>
+<p>[20] NIST (2024). FIPS 204: Module-Lattice-Based Digital Signature Standard. 13 August 2024. doi:10.6028/NIST.FIPS.204</p>
+<p>[21] NIST (2024). FIPS 205: Stateless Hash-Based Digital Signature Standard. 13 August 2024. doi:10.6028/NIST.FIPS.205</p>
+<p>[22] PostQuantum.com (2026). NIST IR 8547 final: what changed (final report published 27 October 2026). https://postquantum.com/security-pqc/nist-ir-8547-final/</p>
+<p>[23] NIST (2025). NIST selects HQC as fifth algorithm for post-quantum encryption. 11 March 2025. https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption</p>
+<p>[24] NIST (2026). SP 800-230 (initial public draft): Additional SLH-DSA parameter sets for limited-signature use cases. 13 April 2026. https://www.nist.gov/node/1910411; sizes from NIST presentation, https://csrc.nist.gov/csrc/media/presentations/2025/sphincs-smaller-parameter-sets/sphincs-dang_2.2.pdf</p>
+<p>[25] Open Quantum Safe. liboqs algorithm datasheets: ML-DSA and Falcon. https://openquantumsafe.org/liboqs/algorithms/sig/ml-dsa ; https://openquantumsafe.org/liboqs/algorithms/sig/falcon</p>
+<p>[26] NIST PQC forum (2025–26). FIPS 206 status update (thread; latest message 13 April 2026). https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/1HXzjlMUU6Y/m/KNSPqC02BgAJ</p>
+<p>[27] PostQuantum.com (2026). Fixing Bitcoin: the post-quantum migration technical roadmap. 12 May 2026, updated 3 July 2026. https://postquantum.com/quantum-threat-crypto/fixing-bitcoin-pqc-migration/</p>
+<p>[28] Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. <em>SIAM Journal on Computing</em>, 26(5), 1484–1509 (conference version 1994).</p>
+<p>[29] The Quantum Insider (2026). Ethereum plans shift to hash-based signatures for post-quantum security. 27 November 2026. https://thequantuminsider.com/2026/11/27/ethereum-shift-hash-based-signatures-post-quantum-security/</p>
+<p>[30] <em>Borrowed Hardness</em> (2026). Derivation of Value, Volume IV, first anthology. <code>anthology-2/dov-papers/borrowed-hardness.md</code>.</p>
+<p>[31] <em>Borrowed Again</em> (2026). Derivation of Value, first anthology. <code>anthology-2/dov-papers/borrowed-again.md</code>.</p>
+<p>[32] Castryck, W. and Decru, T. (2023). An efficient key recovery attack on SIDH. <em>Advances in Cryptology: EUROCRYPT 2023</em>. Cryptology ePrint Archive 2022/975. https://eprint.iacr.org/2022/975</p>
+<p>[33] NIST PQC forum (2026). New plan for FN-DSA. Post by R. Perlner for the FIPS 206 team, 28 September 2026. https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ</p>
+<p>[34] Beullens, W. (2022). Breaking Rainbow takes a weekend on a laptop. <em>Advances in Cryptology: CRYPTO 2022</em>. Cryptology ePrint Archive 2022/214. https://eprint.iacr.org/2022/214</p>
+<hr />
+<p><em>The Quantum Migration, v0.2 draft, 8 December 2026. v0.2 applies the cold read and reference audit: the abstract’s day range aligned with Table 2; Mosca’s inequality restated for signatures (x is zero for owners who migrate) and the lateness probability lowered to below the survey’s ten-year range; the horizon made consistent at about seven years; BIP-360’s merge described as a draft and its activation dates as one roadmap’s suggestion; FIPS 206 status brought to December 2026; stateful and limited-use hash signatures distinguished; the witness-discount effect quantified; Ethereum’s target attributed to the Foundation; SIKE correctly described and Rainbow added. Corrections will be made in place and logged in the series errata.</em></p>
+</article>
+<nav class="pager"><a class="prev" href="18-crossing-between-chains.html">← 18. Crossing Between Chains</a><a class="next" href="20-when-code-is-the-contract.html">20. When Code Is the Contract →</a></nav>
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+E1  attacker cost of passing K checks, each passed by a random attempt with prob p
+  K=1: decomposable      9.9 (theory K/p=10)   joint-independent      10.0 (theory p^-K=10)   joint-correlated(rho=.7)      9.9
+  K=2: decomposable     19.7 (theory K/p=20)   joint-independent     100.6 (theory p^-K=100)   joint-correlated(rho=.7)     21.2
+  K=3: decomposable     30.2 (theory K/p=30)   joint-independent     991.7 (theory p^-K=1000)   joint-correlated(rho=.7)     33.6
+  K=4: decomposable     40.2 (theory K/p=40)   joint-independent   10012.3 (theory p^-K=10000)   joint-correlated(rho=.7)     45.3
+
+E2  honest pass rate under a K-way gate, per-check completeness c
+  c=0.99: K=1: 0.990  K=2: 0.980  K=4: 0.961  K=8: 0.923  K=16: 0.851
+  c=0.95: K=1: 0.950  K=2: 0.902  K=4: 0.815  K=8: 0.663  K=16: 0.440
+  c=0.90: K=1: 0.900  K=2: 0.810  K=4: 0.656  K=8: 0.430  K=16: 0.185
+
+E3  E[true goal of the winner] when selecting the best of n on proxy = goal + error
+    goal ~ N(0,1); error light (N(0,1)) or heavy (Student t, df=1.5)
+  n=    10: light-tailed error -> 1.070   heavy-tailed error -> 0.600   (oracle best-of-n goal ~ 2.15)
+  n=   100: light-tailed error -> 1.814   heavy-tailed error -> 0.162   (oracle best-of-n goal ~ 3.03)
+  n=  1000: light-tailed error -> 2.318   heavy-tailed error -> 0.010   (oracle best-of-n goal ~ 3.72)
+  n= 10000: light-tailed error -> 2.716   heavy-tailed error -> 0.003   (oracle best-of-n goal ~ 4.29)
+
+E4  all-of-K gate vs k-of-K threshold gate (exact binomial, no simulation)
+    honest passes each check w.p. c; attacker w.p. p (independent, jointly committed)
+  c=0.95, p=0.5, K=16: all-of-K honest 0.440 attacker 1.53e-05 gap 0.440 | 12-of-16 honest 0.9991 attacker 3.84e-02 gap 0.9607
+  c=0.95, p=0.5, K=32: all-of-K honest 0.194 attacker 2.33e-10 gap 0.194 | 24-of-32 honest 1.0000 attacker 3.50e-03 gap 0.9965
+  c=0.9, p=0.6, K=32: all-of-K honest 0.034 attacker 7.96e-08 gap 0.034 | 24-of-32 honest 0.9967 attacker 5.75e-02 gap 0.9392
+  c=0.99, p=0.3, K=8: all-of-K honest 0.923 attacker 6.56e-05 gap 0.923 | 6-of-8 honest 0.9999 attacker 1.13e-02 gap 0.9887
+
+E5  coverage (deterministic arithmetic, an illustration of Prop. 4): goal U = sum_j sqrt(x_j) over D attributes, budget B = D;
+    a proxy measuring K of them is maximised (x = B/K on measured, 0 elsewhere)
+  K= 1 of D=10: goal achieved  3.16 of 10 = 0.32 (theory sqrt(K/D) = 0.32)
+  K= 2 of D=10: goal achieved  4.47 of 10 = 0.45 (theory sqrt(K/D) = 0.45)
+  K= 5 of D=10: goal achieved  7.07 of 10 = 0.71 (theory sqrt(K/D) = 0.71)
+  K= 8 of D=10: goal achieved  8.94 of 10 = 0.89 (theory sqrt(K/D) = 0.89)
+  K=10 of D=10: goal achieved 10.00 of 10 = 1.00 (theory sqrt(K/D) = 1.00)
+    if the goal is the minimum over attributes instead of the sum, any K < D gives 0.
+
+E6  weight copying (agreement-scored validators), with and without commitment
+    true miner quality drifts as a random walk with step s per epoch; honest validators
+    observe it with noise sd 1; a copier submits the consensus (mean of honest weights)
+    without commitment it copies this epoch's consensus, with commit-reveal last epoch's.
+  drift s=0.00: honest distance 0.939   copier (no commit) 0.000   copier (commit-reveal) 0.125   -> copier beats honest under commitment
+  drift s=0.25: honest distance 0.930   copier (no commit) 0.000   copier (commit-reveal) 0.187   -> copier beats honest under commitment
+  drift s=0.50: honest distance 0.921   copier (no commit) 0.000   copier (commit-reveal) 0.380   -> copier beats honest under commitment
+  drift s=1.00: honest distance 0.953   copier (no commit) 0.000   copier (commit-reveal) 1.137   -> copier loses to honest under commitment
+  drift s=2.00: honest distance 0.941   copier (no commit) 0.000   copier (commit-reveal) 4.123   -> copier loses to honest under commitment
+
+E3b check: Gaussian error, E[goal of winner] = E[max of n N(0,1+s^2)]/(1+s^2), s=1
+  n=    10: predicted 1.097   exact oracle E[M_n] 1.551
+  n=   100: predicted 1.778   exact oracle E[M_n] 2.514
+  n=  1000: predicted 2.294   exact oracle E[M_n] 3.245
+  n= 10000: predicted 2.746   exact oracle E[M_n] 3.883

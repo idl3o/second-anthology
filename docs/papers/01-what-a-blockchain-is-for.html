@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Blockchain Is For · The Second Anthology</title>
+<meta name="description" content="When a shared record kept by strangers beats a database, a log, a court or a clerk">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../index.html#papers">Papers</a><a href="../plan.html">Plan</a><a href="../errata.html">Errata</a><a href="../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout has-toc">
+<aside class="toc"><details open><summary>Contents</summary>
+<ul>
+<li><a href="#what-a-blockchain-is-for" id="toc-what-a-blockchain-is-for">What a Blockchain Is For</a>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#plain-language-summary" id="toc-plain-language-summary">Plain-language summary</a></li>
+<li><a href="#the-question" id="toc-the-question">1. The question</a></li>
+<li><a href="#background" id="toc-background">2. Background</a></li>
+<li><a href="#state-of-the-art" id="toc-state-of-the-art">3. State of the art</a></li>
+<li><a href="#investigation" id="toc-investigation">4. Investigation</a></li>
+<li><a href="#the-four-lenses" id="toc-the-four-lenses">5. The four lenses</a></li>
+<li><a href="#synthesis" id="toc-synthesis">6. Synthesis</a></li>
+<li><a href="#the-strongest-case-against" id="toc-the-strongest-case-against">7. The strongest case against</a></li>
+<li><a href="#what-would-change-the-conclusion" id="toc-what-would-change-the-conclusion">8. What would change the conclusion</a></li>
+<li><a href="#what-is-declined" id="toc-what-is-declined">9. What is declined</a></li>
+<li><a href="#related-papers-in-this-series" id="toc-related-papers-in-this-series">Related papers in this series</a></li>
+<li><a href="#appendix-a.-coding-rules" id="toc-appendix-a.-coding-rules">Appendix A. Coding rules</a></li>
+<li><a href="#claim-status-summary" id="toc-claim-status-summary">Claim status summary</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</details></aside>
+<main class="paper">
+<p class="crumbs"><a href="../index.html">The Second Anthology</a> / Paper 1 · v0.2 (draft)</p>
+<p class="paperlinks"><a href="https://github.com/idl3o/second-anthology/blob/main/papers/01-what-a-blockchain-is-for.md">Markdown source</a></p>
+<article>
+<h1 id="what-a-blockchain-is-for">What a Blockchain Is For</h1>
+<p><em>When a shared record kept by strangers beats a database, a log, a court or a clerk</em></p>
+<p>The Second Anthology · Paper 1 · v0.2 draft · 8 December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Since 2015 at least thirty published decision schemes have tried to say when a blockchain is the right tool, and a 2018 review found that they contradict each other and mostly ignore the alternatives. This paper starts again from what a shared record must do. It separates three guarantees a blockchain can give: a history that no single keeper can rewrite, admission that no gatekeeper controls, and rules that every participant enforces for themselves. It sets these against the cheaper tools that give each one: a registry with an accountable clerk, a database shared among trusted parties, and a signed append-only log watched by outside auditors. The analysis finds that only open admission, together with rule enforcement among participants whom nobody admitted, cannot be had more cheaply. Ten deployed systems are then scored: Bitcoin, a decentralised exchange, dollar stablecoins, Certificate Transparency, Georgia’s land registry, TradeLens, the Australian Securities Exchange’s CHESS replacement, the bank trade-finance networks we.trade and Marco Polo, Broadridge’s Distributed Ledger Repo, and Diem. In every case where the blockchain was necessary, someone would otherwise have been excluded or overruled. In every case where it was not, the project’s fate was decided by something else: industry coordination, regulation, or the truth of the data going in. The paper proposes one question to replace the flowcharts: <em>who would be excluded or overruled without it?</em> If the answer is nobody, a database or a log will do.</p>
+<h2 id="plain-language-summary">Plain-language summary</h2>
+<p>A blockchain is a record that many people keep copies of and that nobody can quietly change. That is useful, but there are older and cheaper ways to get most of it: a trusted registry, a shared database, or a public log that outside auditors check. This paper asks what a blockchain gives that those cannot. The answer is narrow: it lets people who were never invited take part on the same rules as everyone else. Looking at ten real systems, the ones that needed a blockchain all needed that. The ones that did not need it mostly failed, or succeeded, for reasons that had nothing to do with the blockchain. A useful test for any project is to ask who would be shut out, or overruled, if the record were kept in an ordinary way. If nobody would be, the blockchain is probably not needed.</p>
+<hr />
+<h2 id="the-question">1. The question</h2>
+<p>When does a shared, append-only record kept by parties who do not trust each other do better than the alternatives?</p>
+<p>The question matters for money and attention. Some of the best-funded enterprise ledger projects were cancelled after years of work: the Australian Securities Exchange wrote off A$245 to 255 million before tax on one of them in 2022 [25]. Meanwhile open blockchains have kept growing, and stablecoins alone stood at about $282 billion in supply at the end of November 2026 [28]. Both facts need explaining. A good answer should say why the first kind of project fails and the second kind persists, and it should say so in advance.</p>
+<p>The paper is built to give that answer in a form someone could apply to a new proposal. Section 2 defines the terms and the alternatives. Section 3 reviews what is already known. Section 4 is the investigation: it separates what a blockchain guarantees, matches each guarantee to the cheapest tool that provides it, and scores ten deployed systems. Section 5 reads the result through four lenses (technical, economic, institutional, human). Sections 6 to 9 give the synthesis, the best case against it, what would change it, and what is not claimed.</p>
+<h2 id="background">2. Background</h2>
+<h3 id="a-record-and-its-keepers">2.1 A record and its keepers</h3>
+<p>A <strong>record</strong> here is a list of entries that only grows, such as transactions, titles or certificates, together with a <strong>state</strong> computed from it, such as balances or current owners. A <strong>writer</strong> is anyone who can add an entry. A <strong>reader</strong> is anyone who relies on the record. The record is <strong>shared</strong> when more than one party writes to it or relies on it.</p>
+<p>The difficulty in keeping a shared record is never the storage. It is agreement: making sure every reader sees the same history, that nobody can change an entry after others have relied on it, and that every entry obeys the rules (no one spends money they do not have, no title is sold twice).</p>
+<h3 id="four-ways-to-keep-a-shared-record">2.2 Four ways to keep a shared record</h3>
+<p>There are four broad designs. They differ in who must be trusted, and for what.</p>
+<ol type="1">
+<li><strong>A registry with a clerk.</strong> One party keeps the record and is trusted to keep it honestly: a land registry, a central securities depository, a bank’s ledger. Honesty is enforced from outside, by audit, law, and the clerk’s reputation. This is the oldest design and the cheapest per entry.</li>
+<li><strong>A shared database among trusted parties.</strong> Several parties write to one replicated database, and they trust each other or a common operator to follow the rules. Enforcement is by contract. The database may replicate across parties for availability, using a <strong>crash-fault-tolerant</strong> protocol such as Paxos [17], which survives machines that stop but not machines that lie.</li>
+<li><strong>A signed append-only log with auditors.</strong> One or a few parties keep the record, but every entry is chained by cryptographic hashes so that a later change to an earlier entry is detectable, and outside parties (“monitors” or “auditors”, who download the log and compare what different readers have been shown) check that every reader is shown the same log. The keeper can still misbehave, but not without leaving evidence. Certificate Transparency [21] and the timestamping service of Haber and Stornetta [13] are the main examples.</li>
+<li><strong>A replicated ledger with Byzantine consensus: a blockchain.</strong> Many parties each hold a full copy, and they agree on each new entry by a protocol that tolerates some participants actively lying. Every participant checks every entry against the rules. If the set of participants is fixed and admitted by someone, the ledger is <strong>permissioned</strong>; if anyone can join, it is <strong>permissionless</strong>.</li>
+</ol>
+<p>Some technical terms used below:</p>
+<ul>
+<li>A <strong>hash function</strong> maps any data to a short fingerprint so that finding two inputs with the same fingerprint is infeasible. Including the hash of the previous entry in each new one makes a <strong>hash chain</strong>: changing an old entry changes every later fingerprint.</li>
+<li>A <strong>Merkle tree</strong> [23] summarises many entries in one fingerprint, so that a single entry can be shown to be included without revealing the rest.</li>
+<li><strong>Byzantine fault tolerance (BFT)</strong> is the property of reaching agreement when some participants send false or contradictory messages [18]. Classical BFT protocols such as PBFT [6] need a known set of participants and tolerate fewer than a third being faulty.</li>
+<li><strong>Nakamoto consensus</strong> [24] replaces the known set with a costly lottery (proof of work), so that the right to add entries is proportional to resources spent, and anyone can enter.</li>
+<li>An <strong>always-online trusted third party (TTP)</strong> is a party everyone trusts to be available and honest at the moment it is needed.</li>
+<li><strong>Anchoring</strong> means publishing the fingerprint of a private record in a public place (a newspaper, a public blockchain) so that any later change to the private record can be detected by comparing fingerprints.</li>
+<li>A <strong>decentralised exchange (DEX)</strong> is a program on a blockchain that lets anyone trade one token for another without an operator holding their funds.</li>
+<li>A <strong>repurchase agreement (repo)</strong> is a short-term loan in which one party sells a security and agrees to buy it back later at a slightly higher price. <strong>CHESS</strong> is the Australian Securities Exchange’s system for clearing and settling share trades.</li>
+</ul>
+<h3 id="what-each-design-trusts">2.3 What each design trusts</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Design</th>
+<th>Must be trusted to keep history intact</th>
+<th>Must be trusted to admit writers fairly</th>
+<th>Must be trusted to apply the rules</th>
+<th>Cost per entry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Registry with clerk</td>
+<td>the clerk</td>
+<td>the clerk</td>
+<td>the clerk</td>
+<td>lowest</td>
+</tr>
+<tr class="even">
+<td>Shared database</td>
+<td>the operator or all parties</td>
+<td>the consortium</td>
+<td>the operator or all parties</td>
+<td>low</td>
+</tr>
+<tr class="odd">
+<td>Signed log with auditors</td>
+<td>nobody (changes are detectable)</td>
+<td>the log keeper</td>
+<td>the log keeper, checked after the fact</td>
+<td>low</td>
+</tr>
+<tr class="even">
+<td>Permissioned blockchain</td>
+<td>nobody, if fewer than a third collude</td>
+<td>the consortium that admits validators</td>
+<td>nobody, if fewer than a third collude</td>
+<td>moderate</td>
+</tr>
+<tr class="odd">
+<td>Permissionless blockchain</td>
+<td>nobody, if no one controls most resources</td>
+<td>nobody</td>
+<td>nobody, if no one controls most resources</td>
+<td>highest</td>
+</tr>
+</tbody>
+</table>
+<p>The table is a summary of the definitions above, not a finding. The investigation in §4 asks which columns a real use case needs.</p>
+<h2 id="state-of-the-art">3. State of the art</h2>
+<h3 id="history-the-parts-existed-before-the-whole">3.1 History: the parts existed before the whole</h3>
+<p>Every ingredient of a blockchain predates Bitcoin, a point Narayanan and Clark make in detail [26]. Double-entry bookkeeping, published by Pacioli in 1494, made a ledger checkable against itself [27]. Merkle trees date from Merkle’s work of 1979, published in 1987 [23]. Lamport, Shostak and Pease posed the Byzantine generals problem in 1982 [18], and Castro and Liskov made Byzantine agreement practical in 1999 [6]. Haber and Stornetta built a timestamping service in 1991 that chained documents by hash so that no one, including the service, could backdate one [13]; with Bayer they added Merkle trees in 1993 [3], and the commercial version of their service has published its chain’s latest fingerprint in the <em>New York Times</em> since 1995, which is arguably the longest-running hash chain in existence [38]. Proof of work as a cost on spam appeared in 1992 [9].</p>
+<p>Nakamoto’s contribution in 2008 was the combination [24]: a hash chain of blocks, Merkle-summarised transactions, and proof of work used not as a spam filter but as the way an open, unknown set of participants agrees on one history. That combination gave something none of its parts gave: agreement among writers that no one admitted.</p>
+<h3 id="economics-what-the-ledger-saves-and-what-it-costs">3.2 Economics: what the ledger saves, and what it costs</h3>
+<p>Catalini and Gans frame blockchains as lowering two costs: the cost of verifying a transaction’s attributes, and the cost of networking without an intermediary who can exercise market power [7]. Their argument predicts value where an intermediary’s power is the main cost, not where verification is cheap already.</p>
+<p>Abadi and Brunnermeier state a “blockchain trilemma”: no ledger can be fully correct, fully decentralised and cost-efficient at once [1]. A centralised ledger is correct and cheap but concentrates power and rent. A decentralised one can be correct only by making it expensive to rewrite, and that expense is paid continuously. Budish makes the same cost precise for proof of work: the recurring payment to miners must be large relative to the value an attacker could gain, so security is a flow cost proportional to the value secured [5]. These results agree that decentralisation is paid for, every block, and that the payment is justified only if the power it removes from an intermediary is worth more.</p>
+<h3 id="decision-frameworks">3.3 Decision frameworks</h3>
+<p>Practitioners began publishing checklists early. Greenspan’s 2015 list for MultiChain asked whether a project had a shared database, multiple writers, absence of trust, disintermediation, and interaction between transactions, and advised that a project missing any of them should consider alternatives [12]. Wüst and Gervais turned this into a flowchart [33]. In order, it asks: do you need to store state; are there multiple writers; can you use an always-online TTP; are all writers known; are all writers trusted; is public verifiability required. “No” to the first two, or “yes” to the TTP or to trusted writers, leads to “don’t use a blockchain.” Unknown writers lead to a permissionless blockchain; known but untrusted writers lead to a permissioned one, public or private according to the last question. NIST’s overview of the same year includes a similar flowchart [34].</p>
+<p>Koens and Poll then compared thirty such schemes [16]. They found contradictions among them, and found that most share a structural flaw: they end in “blockchain” or “no blockchain” without asking which alternative would do the job. Their improved scheme asks, at each step, which alternative to a blockchain would meet the need.</p>
+<h3 id="the-record-of-deployments">3.4 The record of deployments</h3>
+<p>Enterprise blockchain has a public record of cancellations. TradeLens, a shipping-document platform built by Maersk and IBM, closed in early 2023 because, in Maersk’s words, “the need for full global industry collaboration has not been achieved” [22]. The bank trade-finance network we.trade announced in May 2022 that it would discontinue [30]. Marco Polo, a trade-finance network built on R3’s Corda, was declared insolvent in February 2023 [31]. The ASX cancelled its CHESS replacement in November 2022 after an independent review, citing technology, governance and delivery problems [25]. The Diem Association, formed by Meta to issue a global stablecoin, wound down and sold its assets to Silvergate Bank in January 2022 after regulators opposed it [8].</p>
+<p>The record also has persistent users. Broadridge’s Distributed Ledger Repo platform, a permissioned ledger for repurchase agreements, processed $7.3 trillion in January 2026, an average of about $365 billion per trading day [4]. Bitcoin has produced blocks continuously since January 2009 [24]. Stablecoins held about $282 billion at the end of November 2026, 86 per cent of it in two dollar tokens, USDT and USDC [28].</p>
+<h3 id="critics">3.5 Critics</h3>
+<p>Schneier argues that a blockchain does not remove trust but moves it from institutions to code, miners, wallet software and exchanges, and that the move is usually a downgrade, because the new trusted parties are less accountable [29]. Rosenthal argues that permissionless systems tend to centralise in practice because of economies of scale in mining, so the decentralisation the cost buys is partly notional [20]. Both arguments are taken up in §7.</p>
+<h3 id="the-gap-this-paper-fills">3.6 The gap this paper fills</h3>
+<p>The frameworks tell a reader which ledger fits a set of answers. They do not explain the deployment record: why projects whose flowchart answers pointed to a permissioned blockchain still failed, and why one that by the same flowchart needed none (Broadridge’s, with a single operator) succeeded. The rest of this paper takes that as its question.</p>
+<h2 id="investigation">4. Investigation</h2>
+<h3 id="three-guarantees-and-one-that-is-not-offered">4.1 Three guarantees, and one that is not offered</h3>
+<p>A blockchain offers three guarantees. Stated so that each can be checked separately:</p>
+<ul>
+<li><strong>G1. Integrity of history.</strong> Once an entry has been accepted and others have relied on it, no single party, including the one who kept the record, can remove or change it without the change being detected. (A blockchain goes further: honest participants also refuse the change, so it does not take effect. For most uses detection is enough, because readers who detect a change stop relying on the keeper.)</li>
+<li><strong>G2. Open admission.</strong> No party decides who may read, write or validate. A newcomer can join on the same terms as everyone else without anyone’s permission.</li>
+<li><strong>G3. Self-enforced rules.</strong> Every participant checks every entry against the rules and refuses invalid ones, so no party can override the rules for itself or for others.</li>
+</ul>
+<p>And one guarantee that a blockchain does <strong>not</strong> offer:</p>
+<ul>
+<li><strong>G0. Truth of inputs.</strong> Whether an entry corresponds to a fact in the world (that the container held what the bill of lading says, that the land belongs to the person registered) is outside the ledger. The ledger records claims and enforces rules on them. It does not check them against the world.</li>
+</ul>
+<p><em>Status: G0 to G3 are definitions, chosen so that the cases below can be scored. The observation that a blockchain does not supply G0 is established; it is usually called the oracle problem (see paper 13 of this series).</em></p>
+<p>The first anthology reached the same boundary from the other side. After building several mechanisms meant to stake something real, it found that each one met what it called “the attestation wall”: the substrate was real, but something outside the mechanism had to say so, and “that something was a meter, an inspector, a certificate, a form” [35]. A later paper put it in one line: anchors “make the fiction unforgeable and well-attributed. They do not make it true” [36]. That is G0 in other words.</p>
+<h3 id="the-cheapest-tool-for-each-guarantee">4.2 The cheapest tool for each guarantee</h3>
+<p>For each guarantee, ask what the cheapest of the four designs in §2.2 is that delivers it.</p>
+<p><strong>G1, integrity of history.</strong> A signed append-only log with auditors delivers it, in the tamper-evident form defined above. The keeper of such a log can refuse to add an entry, but it cannot rewrite an entry once auditors have seen the log, because every reader can check a short proof that the new log extends the old one [21]. If the keeper shows different logs to different readers, auditors who compare notes detect it. Haber and Stornetta achieved the same thing by publishing the chain’s fingerprint in a newspaper [13]. So G1 needs neither consensus nor many replicas. It needs a hash chain and a few independent watchers. <em>Status: established [13, 21].</em></p>
+<p><strong>G3, self-enforced rules.</strong> A permissioned blockchain delivers it among its admitted members, and so does a shared database where every member replicates and validates. But where a party exists that all members already trust to apply the rules (a central securities depository, a regulated operator), a registry delivers the same outcome at lower cost, and the remaining risk, that the operator breaks the rules, is covered by audit and law. G3 is distinctive only where no such operator is acceptable to the members. <em>Status: derived from the definitions and §2.3.</em></p>
+<p><strong>G2, open admission.</strong> None of the alternatives delivers it. A registry, a shared database, a signed log and a permissioned blockchain all have someone who admits writers or validators. In a permissionless blockchain nobody does, because admission is bought with a resource (work or stake) rather than granted. Open admission without a gatekeeper is what Nakamoto’s combination added (§3.1), and it is also what makes the design expensive, because a costly resource is the only thing that stops one party from admitting itself a million times (paper 4 of this series takes up that problem). <em>Status: derived; the claim that no cheaper design delivers G2 is argued here and checked against the cases below.</em></p>
+<p>The conclusion is that <strong>the one guarantee only a blockchain provides is G2, together with G3 among participants who were admitted by nobody.</strong> G1 alone is a log. G3 among known parties is a database or a consortium. G2 is the reason to pay.</p>
+<p>One way to see why: G2 is a guarantee to people who are not yet present. A registry’s clerk, a consortium’s members and a log’s keeper all decide, now, who may join later. A permissionless ledger removes that decision. The people it protects are precisely those who would otherwise be excluded or overruled by whoever holds it.</p>
+<h3 id="the-ten-cases">4.3 The ten cases</h3>
+<p>The cases were chosen to cover success and failure, open and permissioned designs, and money and non-money uses, from systems with a public record. For each, the table gives:</p>
+<ul>
+<li>the Wüst–Gervais (W–G) verdict, from the flowchart in §3.3, answered as the system’s own design documents describe the use case;</li>
+<li>which of G1 to G3 the system actually relied on (G0 is marked when the system’s value depended on inputs being true);</li>
+<li>whether a cheaper design would have delivered the same guarantees;</li>
+<li>the outcome, and what decided it.</li>
+</ul>
+<p>The coding rules are in Appendix A.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>System</th>
+<th>W–G verdict</th>
+<th>Guarantees relied on</th>
+<th>Cheaper design would do?</th>
+<th>Outcome (as of Dec 2026)</th>
+<th>What decided the outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Bitcoin (payments, 2009–)</td>
+<td>permissionless</td>
+<td>G1, G2, G3</td>
+<td>no</td>
+<td>persists</td>
+<td>open admission: anyone can hold and send without an account</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>A decentralised exchange (e.g. Uniswap, 2018–)</td>
+<td>permissionless</td>
+<td>G2, G3</td>
+<td>no</td>
+<td>persists</td>
+<td>anyone can list or trade a token without approval</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Stablecoins (chiefly USDT and USDC)</td>
+<td>permissionless for transfers; TTP for issuance</td>
+<td>G2 for transfers; issuer as TTP for redemption and freezing</td>
+<td>partly</td>
+<td>~$282bn supply [28]</td>
+<td>open transfer to anyone, with dollars held by a trusted issuer</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Certificate Transparency (2013–)</td>
+<td>permissioned (known, untrusted writers)</td>
+<td>G1</td>
+<td>yes: a signed log, which is what it is</td>
+<td>running since 2013; required by Chrome since 2018 [11, 21]</td>
+<td>browser enforcement, not consensus</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Georgia land registry anchoring</td>
+<td>don’t use (TTP: the registry)</td>
+<td>G1 (hashes anchored to Bitcoin)</td>
+<td>yes: a signed log or newspaper publication</td>
+<td>persists as a back-end receipt [32]</td>
+<td>the registry’s own authority; G0 stays with the registry</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>TradeLens (2018–2023)</td>
+<td>permissioned</td>
+<td>G1, G3 among members</td>
+<td>yes: a shared database</td>
+<td>closed</td>
+<td>“full global industry collaboration has not been achieved” [22]; read here as competitors declining a rival’s platform (judgement)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>ASX CHESS replacement (2017–2022)</td>
+<td>don’t use (TTP: ASX itself)</td>
+<td>G3 among market participants</td>
+<td>yes: the existing registry</td>
+<td>cancelled; A$245–255m write-off [25]</td>
+<td>delivery and governance; ASX was already the trusted operator</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>we.trade and Marco Polo (2017–2023)</td>
+<td>permissioned</td>
+<td>G1, G3 among banks</td>
+<td>yes: a shared database</td>
+<td>closed (2022), insolvent (2023) [30, 31]</td>
+<td>too few banks and clients to sustain the network</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Broadridge Distributed Ledger Repo (2021–)</td>
+<td>don’t use (TTP: Broadridge)</td>
+<td>G1 and G3 under one operator</td>
+<td>yes, in principle</td>
+<td>~$7.3tn per month [4]</td>
+<td>a single trusted operator and an existing client base (judgement)</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Diem (2019–2022)</td>
+<td>permissioned</td>
+<td>G3 among association members</td>
+<td>yes</td>
+<td>wound down [8]</td>
+<td>regulators would not admit a private global currency</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-the-table-shows">4.4 What the table shows</h3>
+<p><strong>F1. Where a blockchain was necessary, the reason was always G2.</strong> Systems 1 and 2 have no cheaper alternative, and in both the guarantee doing the work is open admission: a person can hold and send bitcoin, or list and trade a token, without anyone’s permission. System 3 is a hybrid, discussed under F4. No case relied on G1 or G3 alone and needed a blockchain to get it. <em>Status: measured, on this sample, by the coding in Appendix A.</em></p>
+<p><strong>F2. The Wüst–Gervais flowchart over-approves, and is silent about the outcome.</strong> It points to a permissioned blockchain in four cases (4, 6, 8, 10), and in all four a cheaper design would have delivered the same guarantees. Certificate Transparency (4) is the proof: it took the cheaper design and succeeded. The other three failed. Of the systems the flowchart would have rejected, one (9) succeeded and one (7) was cancelled. In none of these did the ledger technology decide the outcome. TradeLens closed because “full global industry collaboration has not been achieved” [22]; the most likely reading, and it is this paper’s reading rather than Maersk’s statement, is that competing carriers would not commit to a platform owned by one of them. The trade-finance networks failed for lack of members [30, 31]. Diem failed because regulators would not accept it [8]. Broadridge, in this paper’s judgement, succeeded because it already had the clients and was already trusted to run their processing. <em>Status: measured on the sample; the causal reading is a judgement supported by the sources cited.</em></p>
+<p>That a flowchart says “a permissioned blockchain fits” does not mean “a permissioned blockchain will be adopted.” Adoption of a shared record among competitors is a coordination problem, and a permissioned ledger does not solve it, because someone still has to decide who is admitted and who runs the platform. That is exactly the power G2 removes, and exactly the guarantee a permissioned ledger does not give.</p>
+<p><strong>F3. Anchoring buys G1 cheaply, and leaves G0 where it was.</strong> Georgia’s registry writes a fingerprint of each land transaction to Bitcoin [32]. That makes later tampering with the registry’s records detectable, which is G1, at almost no cost, by borrowing Bitcoin as a public newspaper in the way Haber and Stornetta borrowed the <em>New York Times</em> [13]. But whether a registered title is the true owner’s is decided, as before, by the registry. A corrupt or mistaken entry is recorded as faithfully as a correct one. Anchoring is a sound and cheap use of a public chain, and it should be described as a tamper-evident receipt, not as a blockchain land registry. <em>Status: derived from [32] and the definitions.</em></p>
+<p><strong>F4. A stablecoin is a permissionless ledger carrying permissioned money.</strong> Anyone can receive and send USDT or USDC on a public chain without an account, and that open transfer (G2) is plausibly the main reason for their growth. But the dollars behind them sit with an issuer who is trusted to redeem them, and the token contracts of both large issuers include functions that let the issuer freeze an address [14, 15]. US law now expects such capability: the GENIUS Act of July 2025 lets foreign issuers’ coins be offered in the United States only if the issuer “has the technological capability to comply and complies with the terms of any lawful order” [10]. So in a stablecoin, G2 holds for moving the token and does not hold for keeping it. The holder is admitted by nobody and can be excluded by one party. <em>Status: established for the facts [10, 14, 15, 28]; the reading is derived.</em></p>
+<p><strong>F5. Certificate Transparency shows that G1 among untrusted writers needs no blockchain.</strong> Certificate authorities do not trust each other, and the public cannot trust any of them, which is a textbook case for a permissioned blockchain under the flowchart. The design chosen instead was a set of independent append-only logs, each kept by one operator, with monitors checking consistency and browsers refusing certificates that are not logged [11, 21]. It has run since 2013, and at internet scale since Chrome required it in 2018, with no consensus protocol at all. This is the strongest single piece of evidence for Koens and Poll’s complaint that decision schemes ignore the alternatives [16]. <em>Status: established.</em></p>
+<h3 id="one-question-instead-of-a-flowchart">4.5 One question instead of a flowchart</h3>
+<p>The findings suggest a shorter test than the flowcharts. Ask:</p>
+<blockquote>
+<p><strong>Who would be excluded or overruled if this record were kept by a registry, a shared database, or a signed log?</strong></p>
+</blockquote>
+<ul>
+<li><strong>If nobody</strong>, use one of those. The blockchain will cost more and add a guarantee nobody needs.</li>
+<li><strong>If someone, and they can be admitted by a party everyone accepts</strong>, the problem is governance, not technology. A permissioned ledger may be a convenient database for it, but it will not solve the governance problem. TradeLens is the warning.</li>
+<li><strong>If someone, and no party exists that everyone will accept as gatekeeper</strong>, then G2 is needed and a permissionless design is justified, at its cost.</li>
+<li><strong>Separately, ask whether the value depends on inputs being true.</strong> If it does, name who attests to them. The blockchain will not.</li>
+</ul>
+<p><em>Status: this test is proposed here. It is consistent with all ten cases by construction, since it was drawn from them. Section 8 says how it could be refuted.</em></p>
+<p>The test agrees with Catalini and Gans [7] that the gain from a blockchain lies in removing an intermediary’s power, not in verification. It agrees with Abadi and Brunnermeier [1] that the gain must pay for a continuing cost. It adds a way to find the intermediary: look for whoever would be in a position to exclude or overrule.</p>
+<h2 id="the-four-lenses">5. The four lenses</h2>
+<h3 id="technical">5.1 Technical</h3>
+<p>The technical case for a blockchain is narrow and sound. Integrity of history (G1) is achieved more cheaply by a hash-chained log with outside auditors, a technique thirty-five years old [13]. Rule enforcement among known parties (G3) is achieved by replicated databases with fewer moving parts. Only open admission (G2) requires the machinery that makes blockchains expensive: a resource-based lottery or stake to stop a party admitting itself many times, and full replication so that every participant can check the rules. Engineers proposing a blockchain should be able to say which participant is protected by G2. If they cannot, the design is over-built.</p>
+<h3 id="economic">5.2 Economic</h3>
+<p>The cost of a blockchain is a continuous payment to whoever secures it, in energy, in capital locked as stake, or in the operation of many replicas [1, 5]. That payment is justified when it is smaller than the rent an intermediary would otherwise extract, or than the value of access for those an intermediary would exclude [7]. Permissioned projects among firms that already had trusted intermediaries paid the cost of building new infrastructure without removing an intermediary. In TradeLens the platform’s owner was itself a competitor, so on this paper’s reading a new intermediary was added rather than one removed. The economic lens predicts the enterprise record without reference to the technology.</p>
+<h3 id="institutional">5.3 Institutional</h3>
+<p>Every system in the sample sits inside institutions that decided its fate more than its code did. Diem met monetary sovereignty. The ASX project met its own governance. Stablecoin issuers meet courts and sanctions law through their freeze functions [14, 15], and US law now conditions some issuers’ access to the US market on being able to comply with lawful orders [10]. Even Certificate Transparency works because one browser vendor, by policy, refuses unlogged certificates [11]: the guarantee is enforced by an institution with market power, chosen and accepted by the ecosystem. Institutions are not an external constraint on these systems. They are part of the design. Lessig’s observation that code regulates alongside law, norms and markets [19] applies in both directions: the code constrains the institutions, and the institutions constrain the code.</p>
+<h3 id="human-and-ecological">5.4 Human and ecological</h3>
+<p>The people G2 protects are those who would otherwise be shut out: people without bank accounts, people in countries with capital controls or high inflation, developers who want to build without asking a platform’s permission. The same openness admits fraud and theft, and a permissionless system has no clerk to reverse a mistaken or stolen payment. Who is served and who is harmed is an empirical question that paper 29 of this series takes up with data. The ecological cost depends on the mechanism: proof of work turns electricity into security directly, proof of stake turns locked capital into it, and the difference is large (paper 25). A use case that does not need G2 incurs this cost for nothing.</p>
+<h2 id="synthesis">6. Synthesis</h2>
+<p>A blockchain is a tool for one job: letting people agree on a record and its rules when nobody is in a position to decide who may take part. That job is real. It explains why open systems such as Bitcoin, decentralised exchanges and stablecoin transfers persist, and why their cost is tolerated.</p>
+<p>Most of what blockchains were proposed for in the late 2010s was a different job: keeping a tamper-evident record among firms, or replacing an existing trusted operator’s database. For the first, a signed log is cheaper and proven. For the second, the existing operator is cheaper. Where such projects failed, they failed for reasons the ledger could not touch: competitors would not join, regulators would not approve, the operator could not deliver. Where they succeeded, the ledger was a database run by a trusted operator.</p>
+<p>The test to apply is the one in §4.5: who would be excluded or overruled without it? And alongside it: who attests to the inputs? Confidence in the main finding, that G2 is the only guarantee a blockchain uniquely provides, is high, because it follows from the definitions and is consistent with every case examined. Confidence in the causal reading of each failure is moderate: each relies on the operators’ own statements and on press accounts, and a project can fail for many reasons at once.</p>
+<h2 id="the-strongest-case-against">7. The strongest case against</h2>
+<p><strong>The argument.</strong> A blockchain’s value is not any single guarantee but <em>credible neutrality</em>: infrastructure that no participant owns, so that competitors can share it without handing power to a rival [2]. On this view TradeLens failed because it was owned by Maersk, not because it used a ledger, and a neutral permissionless chain would have succeeded where a permissioned one did not. Moreover, the internet itself showed that open networks beat closed ones over decades, even when closed ones were cheaper at first. The enterprise failures of 2017 to 2023 were early, and they used the wrong kind of ledger. Tokenised repo processing trillions a month shows that institutions are now adopting the technology, and they will move to open chains when the regulation allows.</p>
+<p><strong>The answer.</strong> Much of this is conceded, and it is consistent with the paper’s finding. Credible neutrality is G2 in other words: it is valuable exactly when no party is accepted as gatekeeper. The argument strengthens the conclusion that permissioned ledgers among competitors solve the wrong problem. What it does not show is that neutrality is needed wherever records are shared. Certificate Transparency achieved a neutral record without a blockchain, by spreading log operation among several parties and letting browsers enforce it. And the Broadridge case does not show demand for blockchains as such: one trusted operator running a ledger for its own clients is a registry, whatever software it runs. If institutions do move tokenised assets to open chains, the test in §4.5 predicts why: to reach counterparties that no single operator would admit. That would be a confirmation, not a refutation.</p>
+<p><strong>What is conceded.</strong> Two points. First, the sample is ten systems, chosen from those with a public record, and a different sample could show a case where G1 or G3 alone justified a blockchain. Second, the costs of open admission have fallen as proof of stake replaced proof of work, most prominently when Ethereum switched in September 2022 [37], so the threshold at which G2 is worth paying for is lower than it was. The test is unchanged; the answer to it is “yes” more often than it was in 2018.</p>
+<h2 id="what-would-change-the-conclusion">8. What would change the conclusion</h2>
+<ul>
+<li><strong>A case where G1 or G3 alone required a blockchain</strong>: a shared record among known parties that could not be kept by a signed log or a replicated database at comparable cost. That would refute the claim in §4.2 that only G2 is unique.</li>
+<li><strong>A permissioned consortium among competitors that succeeded because of the ledger</strong>, where members say the ledger, rather than an operator they already trusted, was the reason they joined. That would refute F2.</li>
+<li><strong>A permissionless system that persisted without relying on G2</strong>, for example one where every user is identified and admitted by one party. That would refute F1. Stablecoins are the nearest candidate, and §4.4 F4 argues they rely on G2 for transfers.</li>
+<li><strong>Evidence that anchoring changed outcomes in Georgia</strong>, for instance fewer contested titles after 2016 than before, attributable to the anchor rather than to other reforms. That would show G1 doing more work than F3 allows. No such evaluation was found [32].</li>
+</ul>
+<h2 id="what-is-declined">9. What is declined</h2>
+<ul>
+<li><strong>That blockchains are useless outside money.</strong> The test in §4.5 names when they are useful, which includes any use where a gatekeeper is unacceptable: open software registries, public goods funding, decentralised social identity.</li>
+<li><strong>That the failed projects failed only because of the ledger.</strong> The paper argues the reverse: the ledger rarely decided the outcome.</li>
+<li><strong>That the ten cases are a representative sample.</strong> They are a range, chosen for a public record.</li>
+<li><strong>That the coding in Appendix A is free of judgement.</strong> The rules are stated so a reader can disagree case by case.</li>
+<li><strong>Any figure beyond those cited.</strong> The paper makes no estimate of global spending on enterprise blockchain.</li>
+</ul>
+<hr />
+<h2 id="related-papers-in-this-series">Related papers in this series</h2>
+<p>Paper 2 (<em>Agreement and Its Price</em>) compares the consensus families named in §2. Paper 3 (<em>Who Pays for Security</em>) takes up the continuing cost of G2. Paper 4 (<em>One Person, One Key?</em>) takes up why open admission needs a costly resource. Paper 6 (<em>Stablecoins After the Rules</em>) develops F4. Paper 13 (<em>The Problem of Outside Truth</em>) develops G0. Paper 30 (<em>The Ledger Before the Blockchain</em>) extends §3.1.</p>
+<h2 id="appendix-a.-coding-rules">Appendix A. Coding rules</h2>
+<p>Each case was coded from its operators’ own descriptions and the sources cited.</p>
+<ul>
+<li><strong>W–G verdict.</strong> The Wüst–Gervais flowchart [33] answered for the use case as its operators described it. “TTP” means an existing party that all users already relied on to be online and honest (the registry in case 5, ASX in case 7, Broadridge in case 9).</li>
+<li><strong>Guarantees relied on.</strong> A guarantee is marked if the operators’ account of the system’s value would fail without it. G2 is marked only if a user can take part without anyone’s admission.</li>
+<li><strong>Cheaper design would do?</strong> “Yes” if one of the designs 1 to 3 in §2.2 delivers every guarantee marked, under the system’s own trust assumptions. “Partly” if it delivers some.</li>
+<li><strong>What decided the outcome.</strong> Taken from the operators’ or regulators’ stated reasons where they exist [8, 22, 25, 30, 31], and otherwise marked as a judgement in §4.4.</li>
+</ul>
+<h2 id="claim-status-summary">Claim status summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G1 can be delivered by a signed log with auditors</td>
+<td>established [13, 21]</td>
+</tr>
+<tr class="even">
+<td>G2 is the only guarantee no cheaper design delivers</td>
+<td>derived (§4.2)</td>
+</tr>
+<tr class="odd">
+<td>In all ten cases, blockchain necessity coincides with reliance on G2 (F1)</td>
+<td>measured on the sample</td>
+</tr>
+<tr class="even">
+<td>The ledger did not decide the outcome of the permissioned projects (F2)</td>
+<td>judgement, supported by [8, 22, 25, 30, 31]</td>
+</tr>
+<tr class="odd">
+<td>Anchoring gives G1 and leaves G0 with the registry (F3)</td>
+<td>derived</td>
+</tr>
+<tr class="even">
+<td>Stablecoins give G2 for transfer, not for holding (F4)</td>
+<td>derived from established facts [10, 14, 15]</td>
+</tr>
+<tr class="odd">
+<td>The test in §4.5</td>
+<td>proposed; consistent with the sample by construction</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References</h2>
+<p>[1] Abadi, J. and Brunnermeier, M. (2018). <em>Blockchain Economics.</em> NBER Working Paper 25407. https://www.nber.org/papers/w25407</p>
+<p>[2] Buterin, V. (2020). <em>Credible Neutrality as a Guiding Principle.</em> Nakamoto, 3 January 2020. https://nakamoto.com/credible-neutrality/</p>
+<p>[3] Bayer, D., Haber, S. and Stornetta, W. S. (1993). Improving the efficiency and reliability of digital time-stamping. In <em>Sequences II</em> (Capocelli, De Santis and Vaccaro, eds.), Springer, 329–334. https://doi.org/10.1007/978-1-4613-9323-8_24 (preprint, March 1992: https://www.math.columbia.edu/~bayer/papers/Timestamp_BHS93.pdf)</p>
+<p>[4] A-Team Insight (2026). Broadridge’s Distributed Ledger Repo platform records $7.3 trillion in monthly volume (January 2026). https://a-teaminsight.com/briefs/broadridges-distributed-ledger-repo-platform-records-7-3-trillion-in-monthly-volume/</p>
+<p>[5] Budish, E. (2018). <em>The Economic Limits of Bitcoin and the Blockchain.</em> NBER Working Paper 24717. https://www.nber.org/papers/w24717</p>
+<p>[6] Castro, M. and Liskov, B. (1999). Practical Byzantine fault tolerance. <em>Proceedings of OSDI ’99</em>, 173–186.</p>
+<p>[7] Catalini, C. and Gans, J. S. (2016). <em>Some Simple Economics of the Blockchain.</em> NBER Working Paper 22952; published in <em>Communications of the ACM</em> 63(7), 2020.</p>
+<p>[8] Diem Association (2022). Statement by Diem CEO Stuart Levey on the sale of the Diem Group’s assets to Silvergate, 31 January 2022. https://www.diem.com/en-us/updates/stuart-levey-statement-diem-asset-sale/ ; and CoinDesk, “Diem confirms shutdown as Silvergate acquires the project’s assets,” 31 January 2022. https://www.coindesk.com/business/2022/01/31/silvergate-bank-confirms-diem-tech-acquisition/</p>
+<p>[9] Dwork, C. and Naor, M. (1992). Pricing via processing or combatting junk mail. <em>CRYPTO ’92</em>, LNCS 740, 139–147.</p>
+<p>[10] Guiding and Establishing National Innovation for U.S. Stablecoins (GENIUS) Act, Public Law 119-27 (18 July 2025); 12 U.S.C. §5907(a)(1). https://www.law.cornell.edu/uscode/text/12/5907</p>
+<p>[11] Chromium CT Policy (2018). Certificate Transparency enforcement in Google Chrome: certificates issued after 30 April 2018. https://groups.google.com/a/chromium.org/g/ct-policy/c/wHILiYf31DE</p>
+<p>[12] Greenspan, G. (2015). <em>Avoiding the Pointless Blockchain Project.</em> MultiChain blog, November 2015. https://www.multichain.com/blog/2015/11/avoiding-pointless-blockchain-project/</p>
+<p>[13] Haber, S. and Stornetta, W. S. (1991). How to time-stamp a digital document. <em>Journal of Cryptology</em> 3(2), 99–111. https://doi.org/10.1007/BF00196791</p>
+<p>[14] Circle. <em>FiatToken</em> contract source (USDC), including the <code>blacklist</code> function. https://github.com/circlefin/stablecoin-evm</p>
+<p>[15] Tether. <em>TetherToken</em> contract source (USDT on Ethereum), including the <code>addBlackList</code> and <code>destroyBlackFunds</code> functions. Etherscan, contract 0xdAC17F958D2ee523a2206206994597C13D831ec7.</p>
+<p>[16] Koens, T. and Poll, E. (2018). What blockchain alternative do you need? In <em>Data Privacy Management, Cryptocurrencies and Blockchain Technology</em> (DPM/CBT 2018), LNCS 11025, Springer. https://doi.org/10.1007/978-3-030-00305-0_9</p>
+<p>[17] Lamport, L. (1998). The part-time parliament. <em>ACM Transactions on Computer Systems</em> 16(2), 133–169.</p>
+<p>[18] Lamport, L., Shostak, R. and Pease, M. (1982). The Byzantine generals problem. <em>ACM Transactions on Programming Languages and Systems</em> 4(3), 382–401.</p>
+<p>[19] Lessig, L. (1999). <em>Code and Other Laws of Cyberspace.</em> Basic Books.</p>
+<p>[20] Rosenthal, D. S. H. (2014). Economies of scale in peer-to-peer networks. <em>DSHR’s Blog</em>, 7 October 2014. https://blog.dshr.org/2014/10/economies-of-scale-in-peer-to-peer.html</p>
+<p>[21] Laurie, B., Langley, A. and Kasper, E. (2013). <em>Certificate Transparency.</em> RFC 6962, IETF. https://www.rfc-editor.org/rfc/rfc6962 ; obsoleted by RFC 9162 (2021).</p>
+<p>[22] Maersk (2022). <em>Maersk and IBM to discontinue TradeLens</em>, 29 November 2022. https://www.maersk.com/news/articles/2022/11/29/maersk-and-ibm-to-discontinue-tradelens</p>
+<p>[23] Merkle, R. C. (1987). A digital signature based on a conventional encryption function. <em>CRYPTO ’87</em>, LNCS 293, 369–378.</p>
+<p>[24] Nakamoto, S. (2008). <em>Bitcoin: A Peer-to-Peer Electronic Cash System.</em> https://bitcoin.org/bitcoin.pdf</p>
+<p>[25] The Block (2022). ASX cancels years-long blockchain settlement and clearing system project, 16 November 2022. https://www.theblock.co/news/business/2022-11-16-asx-cancels-years-long-blockchain-settlement-and-clearing-system-project-187809 ; ASIC, <em>ASX CHESS Replacement Application Delivery Review</em> (2023). https://download.asic.gov.au/media/ku2aa1kz/23-035-asx-chess-replacement-application-delivery-review-2022.pdf</p>
+<p>[26] Narayanan, A. and Clark, J. (2017). Bitcoin’s academic pedigree. <em>Communications of the ACM</em> 60(12), 36–45. https://cacm.acm.org/magazines/2017/12/223058-bitcoins-academic-pedigree/fulltext</p>
+<p>[27] Pacioli, L. (1494). <em>Summa de arithmetica, geometria, proportioni et proportionalità.</em> Venice.</p>
+<p>[28] Stablecoin Insider (2026). Stablecoin supply snapshot: $282.17B in the week to 30 November 2026 (DefiLlama data). https://stablecoininsider.org/stablecoin-supply-snapshot-2026-11-30/</p>
+<p>[29] Schneier, B. (2019). There’s no good reason to trust blockchain technology. <em>Wired</em>, 6 February 2019.</p>
+<p>[30] S&amp;P Global Market Intelligence (2022). Trade finance industry remains hopeful on blockchain despite failed projects, October 2022 (we.trade’s May 2022 announcement). https://www.spglobal.com/market-intelligence/en/news-insights/articles/2022/10/trade-finance-industry-remains-hopeful-on-blockchain-despite-failed-projects-72557910</p>
+<p>[31] Trade Finance Global (2023). Marco Polo network runs insolvent, February 2023. https://www.tradefinanceglobal.com/posts/marco-polo-network-runs-insolvent/</p>
+<p>[32] New America (2020). Project Capsule: Georgia land titling system. https://www.newamerica.org/insights/project-capsule-georgia-land-titling-system/</p>
+<p>[33] Wüst, K. and Gervais, A. (2018). Do you need a blockchain? <em>2018 Crypto Valley Conference on Blockchain Technology (CVCBT)</em>. https://doi.org/10.1109/CVCBT.2018.00011 ; IACR ePrint 2017/375. https://eprint.iacr.org/2017/375</p>
+<p>[34] Yaga, D., Mell, P., Roby, N. and Scarfone, K. (2018). <em>Blockchain Technology Overview.</em> NISTIR 8202. https://doi.org/10.6028/NIST.IR.8202</p>
+<p>[35] <em>What Cannot Be Helped</em> (2026). Derivation of Value anthology, Volume V, v0.2, 6 August 2026. First anthology, <code>anthology-2/dov-papers/what-cannot-be-helped.md</code>.</p>
+<p>[36] <em>A Consistent Fiction</em> (2026). Derivation of Value anthology. First anthology, <code>anthology-2/dov-papers/a-consistent-fiction.md</code>.</p>
+<p>[37] Ethereum Foundation. <em>The Merge</em> (completed 15 September 2022). https://ethereum.org/en/roadmap/merge/</p>
+<p>[38] Oberhaus, D. (2018). The world’s oldest blockchain has been hiding in the New York Times since 1995. <em>Vice</em>, 27 August 2018. https://www.vice.com/en/article/what-was-the-first-blockchain/</p>
+<hr />
+<p><em>What a Blockchain Is For, v0.2 draft, 8 December 2026. v0.2 applies the cold read and reference audit: F2’s count corrected, G1 stated as tamper-evidence, the stablecoin figure relabelled as all stablecoins, Merkle’s date, the New York Times source, and the TradeLens and Broadridge readings marked as judgements. Corrections will be made in place and logged in the series errata.</em></p>
+</article>
+<nav class="pager"><a class="next" href="02-agreement-and-its-price.html">2. Agreement and Its Price →</a></nav>
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

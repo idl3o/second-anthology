@@ -1,0 +1,9 @@
+Bitcoin implied hashrate: 965 EH/s
+Bitcoin miner revenue: 18.887 BTC/h = $0.91m/h; $7.99bn/yr; fee share 0.73%
+Bitcoin market value ~$971.47bn; annual security spend / market value = 0.82%
+Bitcoin: one hour of majority hash at revenue-equivalent cost ~$0.91m; six-block attack (1h) / market value = 0.000094%
+Ethereum staked value $64.78bn; one third $21.59bn; burn fraction at 1/3 = 100%; destroyed on safety attack $21.59bn
+Ethereum market value ~$183.11bn; destroyed stake / market value = 11.8%
+Solana staked value $26.66bn; Alpenglow 20% = $5.33bn (one third would be $8.89bn); destroyed by protocol rule: $0 (no live slashing found)
+Bitcoin hashrate at projected late-Nov difficulty 146.24T: 1,047 EH/s
+Six-block reorg in one hour needs attacker share q with 7/q = 6/(1-q): q = 53.8%

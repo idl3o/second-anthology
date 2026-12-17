@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03-who-pays-for-security/budget.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/03-who-pays-for-security</a> / budget.py · <a href="budget.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Who pays for consensus security: annual payments by payer, transfer vs consumption, and value secured.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">Inputs are cited in the paper (as of late Nov / 7 Dec 2026). Run: python3 budget.py&quot;&quot;&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># prices, 7 Dec 2026 (CoinGecko via Cryptoticker)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>BTC, ETH, SOL <span class="op">=</span> <span class="dv">48_284</span>, <span class="dv">1_466</span>, <span class="fl">61.41</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Bitcoin</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>BTC_SUBSIDY, BTC_FEE_BLOCK, BLOCKS_YR <span class="op">=</span> <span class="fl">3.125</span>, <span class="fl">0.0229</span>, <span class="dv">6</span><span class="op">*</span><span class="dv">24</span><span class="op">*</span><span class="dv">365</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>BTC_SUPPLY <span class="op">=</span> <span class="fl">20.12e6</span>                       <span class="co"># derived from issuance schedule</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Ethereum (stake.fish, 24 Nov 2026; TokenPost 9 Nov 2026; DefiLlama via Castle Labs 8 Dec 2026)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ETH_ISSUE_YR <span class="op">=</span> <span class="fl">1.09e6</span>                      <span class="co"># annualised from last 30 days</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ETH_EL_SHARE <span class="op">=</span> <span class="fl">0.05</span>                        <span class="co"># priority fees + MEV as share of issuance (Sep-Oct 2026)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>ETH_BURN_30D <span class="op">=</span> <span class="dv">3_298</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>ETH_SUPPLY, ETH_STAKED <span class="op">=</span> <span class="dv">122_247_062</span>, <span class="dv">44_190_774</span>   <span class="co"># supply 24 Nov (stake.fish); stake 9 Nov (TokenPost, which gives 35.38% on its own supply basis)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>ETH_STABLES <span class="op">=</span> <span class="fl">128.43e9</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Solana (Bitcoinist 8 Nov 2026; Helius Jun 2026; Blockworks Q3 2026; Castle Labs)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>SOL_STAKED, SOL_STAKED_SHARE <span class="op">=</span> <span class="fl">434.15e6</span>, <span class="fl">0.6814</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>SOL_INFL_JUN <span class="op">=</span> <span class="fl">0.0382</span>                      <span class="co"># 1 Jun 2026, old schedule (-15%/yr)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>SOL_Q3_STAKER_REV, SOL_Q3_ISSUE_SHARE, SOL_Q3_REV <span class="op">=</span> <span class="fl">495.0e6</span>, <span class="fl">0.98</span>, <span class="fl">75.7e6</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>SOL_STABLES <span class="op">=</span> <span class="fl">13.31e9</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>SOL_Q3_STAKED_USD, SOL_Q3_STAKED <span class="op">=</span> <span class="fl">52.6e9</span>, <span class="fl">441e6</span>   <span class="co"># Blockworks Q3: staked value and record staked SOL -&gt; implied Q3 price</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>STOLEN_2025 <span class="op">=</span> <span class="fl">3.41e9</span>                       <span class="co"># Chainalysis, Jan-early Dec 2025</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bn(x): <span class="cf">return</span> <span class="ss">f&quot;$</span><span class="sc">{</span>x<span class="op">/</span><span class="fl">1e9</span><span class="sc">:,.2f}</span><span class="ss">bn&quot;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pct(x): <span class="cf">return</span> <span class="ss">f&quot;</span><span class="sc">{</span>x<span class="sc">:.2%}</span><span class="ss">&quot;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>rows<span class="op">=</span>[]</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Bitcoin ---</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>b_issue <span class="op">=</span> BTC_SUBSIDY<span class="op">*</span>BLOCKS_YR<span class="op">*</span>BTC<span class="op">;</span> b_fees <span class="op">=</span> BTC_FEE_BLOCK<span class="op">*</span>BLOCKS_YR<span class="op">*</span>BTC</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>b_mcap <span class="op">=</span> BTC_SUPPLY<span class="op">*</span>BTC<span class="op">;</span> b_gross <span class="op">=</span> b_issue<span class="op">+</span>b_fees</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;BITCOIN&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  issuance </span><span class="sc">{</span>bn(b_issue)<span class="sc">}</span><span class="ss">/yr (</span><span class="sc">{</span>pct(BTC_SUBSIDY<span class="op">*</span>BLOCKS_YR<span class="op">/</span>BTC_SUPPLY)<span class="sc">}</span><span class="ss"> of supply); fees </span><span class="sc">{</span>bn(b_fees)<span class="sc">}</span><span class="ss">/yr; gross </span><span class="sc">{</span>bn(b_gross)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  paid by holders (dilution) </span><span class="sc">{</span>pct(b_issue<span class="op">/</span>b_gross)<span class="sc">}</span><span class="ss">, by users (fees) </span><span class="sc">{</span>pct(b_fees<span class="op">/</span>b_gross)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  value secured (market value) </span><span class="sc">{</span>bn(b_mcap)<span class="sc">}</span><span class="ss">; gross / value = </span><span class="sc">{</span>pct(b_gross<span class="op">/</span>b_mcap)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  after 2028 halving, same price &amp; fees: gross </span><span class="sc">{</span>bn(b_issue<span class="op">/</span><span class="dv">2</span><span class="op">+</span>b_fees)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>pct((b_issue<span class="op">/</span><span class="dv">2</span><span class="op">+</span>b_fees)<span class="op">/</span>b_mcap)<span class="sc">}</span><span class="ss"> of value; fees needed to restore gross: x</span><span class="sc">{</span>(b_gross<span class="op">-</span>b_issue<span class="op">/</span><span class="dv">2</span>)<span class="op">/</span>b_fees<span class="sc">:.0f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>rows.append((<span class="st">&quot;Bitcoin&quot;</span>,b_gross,b_mcap))</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Ethereum ---</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>e_issue <span class="op">=</span> ETH_ISSUE_YR<span class="op">*</span>ETH<span class="op">;</span> e_el <span class="op">=</span> ETH_EL_SHARE<span class="op">*</span>e_issue<span class="op">;</span> e_burn <span class="op">=</span> ETH_BURN_30D<span class="op">*</span><span class="dv">365</span><span class="op">/</span><span class="dv">30</span><span class="op">*</span>ETH</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>e_share <span class="op">=</span> ETH_STAKED<span class="op">/</span>ETH_SUPPLY<span class="op">;</span> e_mcap <span class="op">=</span> ETH_SUPPLY<span class="op">*</span>ETH<span class="op">;</span> e_gross <span class="op">=</span> e_issue<span class="op">+</span>e_el</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>e_transfer <span class="op">=</span> e_issue<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>e_share)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;ETHEREUM&quot;</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  issuance </span><span class="sc">{</span>bn(e_issue)<span class="sc">}</span><span class="ss">/yr (</span><span class="sc">{</span>pct(ETH_ISSUE_YR<span class="op">/</span>ETH_SUPPLY)<span class="sc">}</span><span class="ss"> of supply); check 166.3*sqrt(S) = </span><span class="sc">{</span><span class="fl">166.3</span><span class="op">*</span>ETH_STAKED<span class="op">**</span><span class="fl">0.5</span><span class="op">/</span><span class="fl">1e6</span><span class="sc">:.3f}</span><span class="ss">m ETH&quot;</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  priority fees + MEV ~</span><span class="sc">{</span>bn(e_el)<span class="sc">}</span><span class="ss">/yr; base-fee burn ~</span><span class="sc">{</span>bn(e_burn)<span class="sc">}</span><span class="ss">/yr; gross to stakers </span><span class="sc">{</span>bn(e_gross)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>e_net <span class="op">=</span> e_issue<span class="op">-</span>e_burn<span class="op">;</span> e_users <span class="op">=</span> e_el<span class="op">+</span>e_burn</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  staked share </span><span class="sc">{</span>pct(e_share)<span class="sc">}</span><span class="ss">; net issuance </span><span class="sc">{</span>pct((ETH_ISSUE_YR<span class="op">-</span>ETH_BURN_30D<span class="op">*</span><span class="dv">365</span><span class="op">/</span><span class="dv">30</span>)<span class="op">/</span>ETH_SUPPLY)<span class="sc">}</span><span class="ss"> of supply&quot;</span>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  NET INCIDENCE of gross </span><span class="sc">{</span>bn(e_gross)<span class="sc">}</span><span class="ss">: users (fees+MEV+burn) </span><span class="sc">{</span>bn(e_users)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(e_users<span class="op">/</span>e_gross)<span class="sc">}</span><span class="ss">); non-stakers </span><span class="sc">{</span>bn(e_net<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>e_share))<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(e_net<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>e_share)<span class="op">/</span>e_gross)<span class="sc">}</span><span class="ss">); stakers&#39; self-payment </span><span class="sc">{</span>bn(e_net<span class="op">*</span>e_share)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(e_net<span class="op">*</span>e_share<span class="op">/</span>e_gross)<span class="sc">}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  value secured: market value </span><span class="sc">{</span>bn(e_mcap)<span class="sc">}</span><span class="ss"> + stablecoins </span><span class="sc">{</span>bn(ETH_STABLES)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>bn(e_mcap<span class="op">+</span>ETH_STABLES)<span class="sc">}</span><span class="ss">; gross / value = </span><span class="sc">{</span>pct(e_gross<span class="op">/</span>(e_mcap<span class="op">+</span>ETH_STABLES))<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  slashable at 1/3 of stake: </span><span class="sc">{</span>bn(ETH_STAKED<span class="op">*</span>ETH<span class="op">/</span><span class="dv">3</span>)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>pct(ETH_STAKED<span class="op">*</span>ETH<span class="op">/</span><span class="dv">3</span><span class="op">/</span>(e_mcap<span class="op">+</span>ETH_STABLES))<span class="sc">}</span><span class="ss"> of value secured&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>rows.append((<span class="st">&quot;Ethereum&quot;</span>,e_gross,e_mcap<span class="op">+</span>ETH_STABLES))</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Solana ---</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>s_supply <span class="op">=</span> SOL_STAKED<span class="op">/</span>SOL_STAKED_SHARE</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>s_infl_dec <span class="op">=</span> SOL_INFL_JUN<span class="op">*</span><span class="fl">0.85</span><span class="op">**</span><span class="fl">0.5</span>          <span class="co"># half a year of -15%/yr disinflation</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>s_issue <span class="op">=</span> s_infl_dec<span class="op">*</span>s_supply<span class="op">*</span>SOL</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>s_q3_issue_yr <span class="op">=</span> SOL_Q3_STAKER_REV<span class="op">*</span>SOL_Q3_ISSUE_SHARE<span class="op">*</span><span class="dv">4</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>q3_price <span class="op">=</span> SOL_Q3_STAKED_USD<span class="op">/</span>SOL_Q3_STAKED</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>s_rev_yr <span class="op">=</span> SOL_Q3_REV<span class="op">/</span>q3_price<span class="op">*</span><span class="dv">4</span><span class="op">*</span>SOL          <span class="co"># Q3 fees+tips in SOL, annualised, valued at Dec price</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>s_mcap <span class="op">=</span> s_supply<span class="op">*</span>SOL<span class="op">;</span> s_transfer <span class="op">=</span> s_issue<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>SOL_STAKED_SHARE)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;SOLANA&quot;</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  supply ~</span><span class="sc">{</span>s_supply<span class="op">/</span><span class="fl">1e6</span><span class="sc">:,.0f}</span><span class="ss">m SOL; inflation ~</span><span class="sc">{</span>pct(s_infl_dec)<span class="sc">}</span><span class="ss"> (Dec 2026, old schedule); issuance at Dec price </span><span class="sc">{</span>bn(s_issue)<span class="sc">}</span><span class="ss">/yr&quot;</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  cross-check: Q3 2026 staker revenue x 98% issuance, annualised at Q3 prices = </span><span class="sc">{</span>bn(s_q3_issue_yr)<span class="sc">}</span><span class="ss">/yr&quot;</span>)</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  implied Q3 SOL price $</span><span class="sc">{</span>q3_price<span class="sc">:,.2f}</span><span class="ss">; fees + tips (REV) in SOL annualised, at Dec price: </span><span class="sc">{</span>bn(s_rev_yr)<span class="sc">}</span><span class="ss">/yr&quot;</span>)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  NET INCIDENCE of gross </span><span class="sc">{</span>bn(s_issue<span class="op">+</span>s_rev_yr)<span class="sc">}</span><span class="ss">: users </span><span class="sc">{</span>bn(s_rev_yr)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(s_rev_yr<span class="op">/</span>(s_issue<span class="op">+</span>s_rev_yr))<span class="sc">}</span><span class="ss">); non-stakers </span><span class="sc">{</span>bn(s_transfer)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(s_transfer<span class="op">/</span>(s_issue<span class="op">+</span>s_rev_yr))<span class="sc">}</span><span class="ss">); stakers&#39; self-payment </span><span class="sc">{</span>bn(s_issue<span class="op">*</span>SOL_STAKED_SHARE)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>pct(s_issue<span class="op">*</span>SOL_STAKED_SHARE<span class="op">/</span>(s_issue<span class="op">+</span>s_rev_yr))<span class="sc">}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  value secured: market value </span><span class="sc">{</span>bn(s_mcap)<span class="sc">}</span><span class="ss"> + stablecoins </span><span class="sc">{</span>bn(SOL_STABLES)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>bn(s_mcap<span class="op">+</span>SOL_STABLES)<span class="sc">}</span><span class="ss">; gross / value = </span><span class="sc">{</span>pct((s_issue<span class="op">+</span>s_rev_yr)<span class="op">/</span>(s_mcap<span class="op">+</span>SOL_STABLES))<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  stake at threshold / gross payment: ETH </span><span class="sc">{</span>ETH_STAKED<span class="op">*</span>ETH<span class="op">/</span><span class="dv">3</span><span class="op">/</span>e_gross<span class="sc">:.1f}</span><span class="ss">x, SOL </span><span class="sc">{</span>SOL_STAKED<span class="op">*</span>SOL<span class="op">*</span><span class="fl">0.2</span><span class="op">/</span>(s_issue<span class="op">+</span>s_rev_yr)<span class="sc">:.1f}</span><span class="ss">x&quot;</span>)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  20% of stake (Alpenglow threshold): </span><span class="sc">{</span>bn(SOL_STAKED<span class="op">*</span>SOL<span class="op">*</span><span class="fl">0.2</span>)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>pct(SOL_STAKED<span class="op">*</span>SOL<span class="op">*</span><span class="fl">0.2</span><span class="op">/</span>(s_mcap<span class="op">+</span>SOL_STABLES))<span class="sc">}</span><span class="ss"> of value secured; not slashable&quot;</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>rows.append((<span class="st">&quot;Solana&quot;</span>,s_issue<span class="op">+</span>s_rev_yr,s_mcap<span class="op">+</span>SOL_STABLES))</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>tot<span class="op">=</span><span class="bu">sum</span>(r[<span class="dv">1</span>] <span class="cf">for</span> r <span class="kw">in</span> rows)</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;TOTAL&quot;</span>)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  gross consensus security payments, three chains: </span><span class="sc">{</span>bn(tot)<span class="sc">}</span><span class="ss">/yr; of which Bitcoin </span><span class="sc">{</span>pct(rows[<span class="dv">0</span>][<span class="dv">1</span>]<span class="op">/</span>tot)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  funds stolen in 2025 (Chainalysis, all chains, above consensus): </span><span class="sc">{</span>bn(STOLEN_2025)<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>pct(STOLEN_2025<span class="op">/</span>tot)<span class="sc">}</span><span class="ss"> of the three chains&#39; consensus spend&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+========================================================================
+1. Bitcoin: supply, subsidy and security ratio by year
+========================================================================
+height now ~979,240; supply ~20,122,625 BTC; subsidy 3.125
+tx/block ~5,556; fee/tx now ~412 sat
+security ratio now (annual reward / supply) = 0.822%  (fee share 0.73%)
+
+Year  height     subsidy   supply(M)  ratio@fees-now  fee/block to hold today's ratio  multiple  sat/tx
+2026.9   979,240   3.125000   20.1226       0.8222%         0.023 BTC            1x        412
+2028.5 1,061,233   1.562500   20.3613       0.4092%         1.623 BTC           71x     29,209
+2032.5 1,271,473   0.781250   20.6808       0.2044%         2.454 BTC          107x     44,172
+2036.5 1,481,713   0.390625   20.8405       0.1043%         2.870 BTC          125x     51,652
+2040.5 1,691,953   0.195312   20.9203       0.0548%         3.077 BTC          134x     55,393
+2050.5 2,217,553   0.048828   20.9852       0.0180%         3.234 BTC          141x     58,212
+2100.5 4,845,553   0.000006   21.0000       0.0057%         3.285 BTC          143x     59,133
+2140.5 6,947,953   0.000000   21.0000       0.0057%         3.285 BTC          143x     59,133
+Halving 5 at block 1,050,000; years from now: 1.35
+
+========================================================================
+1b. Fee-growth scenarios (fees per block grow g/yr in BTC terms from 0.0229)
+========================================================================
+g                2028            2032            2036            2040            2050
+0.00   0.409% (  1%f)   0.204% (  3%f)   0.104% (  6%f)   0.055% ( 10%f)   0.018% ( 32%f)
+0.10   0.410% (  2%f)   0.208% (  5%f)   0.113% ( 13%f)   0.070% ( 30%f)   0.066% ( 82%f)
+0.25   0.412% (  2%f)   0.219% (  9%f)   0.147% ( 33%f)   0.168% ( 71%f)   1.113% ( 99%f)
+0.50   0.414% (  3%f)   0.254% ( 22%f)   0.377% ( 74%f)   1.454% ( 97%f)  80.789% (100%f)
+(ratio, and fee share of reward in brackets)
+fee growth needed to hold today's ratio at 2032.5: 131.8%/yr in BTC terms
+fee growth needed to hold today's ratio at 2040.5: 43.5%/yr in BTC terms
+
+========================================================================
+2. Other schedules: Ethereum net issuance, Solana taper, Monero tail
+========================================================================
+ETH ideal issuance at 44.19M staked: 1,105,622 ETH/yr = 0.904% of supply; consensus yield 2.502%
+burn at 3,298 ETH/30d -> 40,126 ETH/yr; net issuance 0.872%/yr
+check vs supply data: 122.1M (5 Oct) -> 122,247,062 (24 Nov) = 1,073,553 ETH/yr (rounding of the 5 Oct figure dominates)
+burn needed for zero net issuance: 1,105,622 ETH/yr = 3,029/day
+
+Solana: inflation 3.82% at 1 Jun 2026, floor 1.5%
+  taper 15%: floor reached after 5.75 yr; supply x1.2411 over 10 yr
+  taper 30%: floor reached after 2.62 yr; supply x1.2052 over 10 yr
+
+Monero: supply ~18.845M; tail 157,680 XMR/yr -> 0.837%; in 2050 0.702%; 2100 0.519%
+
+========================================================================
+3. Ethereum staking equilibrium under four issuance curves
+========================================================================
+calibration: f=0.3615 at total yield 2.627% (incl. 0.125% fees/MEV = 55,281 ETH/yr)
+check EIP-8363 page: f=33% -> consensus yield 2.62% -> net 1.18%
+
+sigma = dispersion of stakers' log reservation yield (0.25 tight ... 1.0 wide)
+curve          sigma  staked(M)      f    issuance  %supply   yield  slashable 1/3 (M)  I/staked
+current         0.25      44.19  0.361   1,105,622   0.904%   2.63%              14.73     2.50%
+current         0.50      44.19  0.361   1,105,622   0.904%   2.63%              14.73     2.50%
+current         1.00      44.19  0.361   1,105,622   0.904%   2.63%              14.73     2.50%
+elowsson26      0.25      28.36  0.232     622,610   0.509%   2.39%               9.45     2.20%
+elowsson26      0.50      30.67  0.251     632,160   0.517%   2.24%              10.22     2.06%
+elowsson26      1.00      33.77  0.276     642,974   0.526%   2.07%              11.26     1.90%
+elowsson25      0.25      22.97  0.188     473,199   0.387%   2.30%               7.66     2.06%
+elowsson25      0.50      25.48  0.208     477,184   0.390%   2.09%               8.49     1.87%
+elowsson25      1.00      29.14  0.238     480,521   0.393%   1.84%               9.71     1.65%
+eip8363         0.25      27.66  0.226     602,648   0.493%   2.38%               9.22     2.18%
+eip8363         0.50      29.44  0.241     594,200   0.486%   2.21%               9.81     2.02%
+eip8363         1.00      31.97  0.262     576,902   0.472%   1.98%              10.66     1.80%
+
+EIP-8363 transition start (BRF 128, burn active):
+  sigma 0.25: staked 39.91M, issuance 968,516, yield 2.57%
+  sigma 0.5: staked 40.27M, issuance 957,505, yield 2.52%
+  sigma 1.0: staked 40.82M, issuance 940,033, yield 2.44%
+
+========================================================================
+3b. Homogeneous-cost identity: rewards = marginal cost x stake
+========================================================================
+curve x1.00: staked   44.19M  issuance   1,105,622  fees    55,281  (I+F)/D = 2.627%  slashable/3  14.73M
+curve x0.50: staked   13.91M  issuance     310,162  fees    55,281  (I+F)/D = 2.627%  slashable/3   4.64M
+curve x0.25: staked    5.97M  issuance     101,614  fees    55,281  (I+F)/D = 2.627%  slashable/3   1.99M
+curve x0.00: staked    2.10M  issuance           0  fees    55,281  (I+F)/D = 2.627%  slashable/3   0.70M
+issuance -> 0: staked -> F/c = 2.10M ETH
+
+========================================================================
+4. Who pays: dilution of non-stakers vs real yield of stakers (current curve, 44.19M staked)
+========================================================================
+ burn ETH/yr  net issuance %  non-staker dilution  staker real yield
+      40,126          0.872%               0.864%             1.740%
+     400,000          0.577%               0.574%             2.038%
+   1,105,622          0.000%               0.000%             2.627%
+   2,000,000         -0.732%              -0.737%             3.383%
+transfer from non-stakers to stakers per year (issuance share falling on non-stakers): 705,960 ETH (63.9% of issuance)
+
+========================================================================
+5. Fee-only security: PoW and PoS on one ledger
+========================================================================
+PoW: annual security spend = reward flow (BTC/yr).  PoS: stake = reward flow / marginal cost.
+  BTC fee-only at 0.023 BTC/block: spend     1,204 BTC/yr = 0.006% of 21M
+  BTC fee-only at 0.250 BTC/block: spend    13,140 BTC/yr = 0.063% of 21M
+  BTC fee-only at 1.000 BTC/block: spend    52,560 BTC/yr = 0.250% of 21M
+  BTC fee-only at 3.000 BTC/block: spend   157,680 BTC/yr = 0.751% of 21M
+  ETH fee-only, fees    55,281/yr, marginal cost 2.6%: staked   2.10M  slashable/3  0.70M
+  ETH fee-only, fees    55,281/yr, marginal cost 1.5%: staked   3.69M  slashable/3  1.23M
+  ETH fee-only, fees    55,281/yr, marginal cost 0.5%: staked  11.06M  slashable/3  3.69M
+  ETH fee-only, fees   110,562/yr, marginal cost 2.6%: staked   4.21M  slashable/3  1.40M
+  ETH fee-only, fees   110,562/yr, marginal cost 1.5%: staked   7.37M  slashable/3  2.46M
+  ETH fee-only, fees   110,562/yr, marginal cost 0.5%: staked  22.11M  slashable/3  7.37M
+  ETH fee-only, fees   276,405/yr, marginal cost 2.6%: staked  10.52M  slashable/3  3.51M
+  ETH fee-only, fees   276,405/yr, marginal cost 1.5%: staked  18.43M  slashable/3  6.14M
+  ETH fee-only, fees   276,405/yr, marginal cost 0.5%: staked  55.28M  slashable/3 18.43M
+
+========================================================================
+6. Review checks: fee-only equilibrium with heterogeneous costs; crossing years; Solana lag
+========================================================================
+fee-only (no issuance), lognormal sigma 0.25: staked 3.13M ETH
+fee-only (no issuance), lognormal sigma 0.5: staked 4.35M ETH
+fee-only (no issuance), lognormal sigma 1.0: staked 7.10M ETH
+consensus-only yields (I/D) under EIP-8363 long run: see I/staked column in section 3
+static consensus yield at today's f=0.3615: 2.50% -> 0.93% with full burn
+fee growth 10%: fees exceed half of reward from 2044.3; ratio regains today's level in None
+fee growth 25%: fees exceed half of reward from 2039.7; ratio regains today's level in 2049.1300000000006
+transfer, paper-3 method (I-B)(1-f): 680,339 ETH/yr = 58.6% of gross payment (I+F)
+Solana, 30% taper activating 0.00 yr after 1 Jun 2026: floor after 2.62 yr
+Solana, 30% taper activating 0.58 yr after 1 Jun 2026: floor after 2.94 yr
+Solana, 30% taper activating 1.00 yr after 1 Jun 2026: floor after 3.17 yr

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06-stablecoins/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/06-stablecoins</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. RUN-PROOF BUFFER: late holders get par after any run iff V &gt;= 1 + (1-lam) h/(1-h)
+  GENIUS/OCC (5% daily liquid)       h=0.1%: 0.10%, h=0.5%: 0.48%, h=2.0%: 1.94%, h=5.0%: 5.00%
+  MiCA non-significant (20% daily)   h=0.1%: 0.08%, h=0.5%: 0.40%, h=2.0%: 1.63%, h=5.0%: 4.21%
+  BoE systemic (30% at BoE)          h=0.1%: 0.07%, h=0.5%: 0.35%, h=2.0%: 1.43%, h=5.0%: 3.68%
+  MiCA significant (40% daily)       h=0.1%: 0.06%, h=0.5%: 0.30%, h=2.0%: 1.22%, h=5.0%: 3.16%
+  late payoff at V=1.000, lam=0.05, h=0.5%: x=0.20: 0.9991, x=0.50: 0.9955, x=0.80: 0.9812, x=0.90: 0.9573, x=0.95: 0.9095
+  late payoff at V=1.005, lam=0.05, h=0.5%: x=0.20: 1.0053, x=0.50: 1.0055, x=0.80: 1.0062, x=0.90: 1.0073, x=0.95: 1.0095
+========================================================================
+2. BANK-DEPOSIT EXPOSURE: share of reserve frozen if the largest bank fails
+  USDC Mar 2023: $3.3bn at SVB of &gt;$40bn reserves -&gt; about 8%
+  MiCA, G-SII/O-SII cap         : up to 25% of reserve in one bank
+  MiCA, other large bank cap    : up to 15% of reserve in one bank
+  MiCA, other bank cap          : up to 5% of reserve in one bank
+  BoE systemic: 30% at the central bank, no commercial-bank exposure required
+========================================================================
+3. THE GATE SETS THE PRICE: p = 1 - pi*L - rho*T  (USDC, 10-13 March 2023)
+  trough 0.86, P(loss)=1.00: liquidity discount rho*T = 0.060; rho = 2.40%/day = 876%/yr simple
+  trough 0.86, P(loss)=0.50: liquidity discount rho*T = 0.100; rho = 4.00%/day = 1,460%/yr simple
+  trough 0.86, P(loss)=0.25: liquidity discount rho*T = 0.120; rho = 4.80%/day = 1,752%/yr simple
+  trough 0.90, P(loss)=1.00: liquidity discount rho*T = 0.020; rho = 0.80%/day = 292%/yr simple
+  trough 0.90, P(loss)=0.50: liquidity discount rho*T = 0.060; rho = 2.40%/day = 876%/yr simple
+  trough 0.90, P(loss)=0.25: liquidity discount rho*T = 0.080; rho = 3.20%/day = 1,168%/yr simple
+  worst case with full loss of the SVB deposit: fundamental floor 0.92; trough below it by 0.06
+========================================================================
+4. TETHER, 30 Sep 2026 (BDO attestation): break-even drawdown on non-GENIUS assets
+  unitemised remainder treated as permitted: $7.24bn
+  total assets $191.45bn (reported 191.45); liabilities $183.5bn; excess $7.95bn = 4.33%
+  assets outside GENIUS&#39;s permitted list: $51.81bn = 28.2% of liabilities
+  uniform drawdown on them that exhausts the excess: 15.3%
+  mild      scenario loss $6.56bn -&gt; reserve per token V = 1.0076
+    late payoff after a 50% run (lam=0.05, h=0.005): 1.0106
+  2022-like scenario loss $13.77bn -&gt; reserve per token V = 0.9683
+    late payoff after a 50% run (lam=0.05, h=0.005): 0.9320
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{"_note": "Illustrative only: invented prices, not a real block. Four tokens trading round a square, no triangles.",
+ "pools": [
+  {"a": "AAA", "b": "BBB", "price": 2.000, "fee": 0.003},
+  {"a": "BBB", "b": "CCC", "price": 3.000, "fee": 0.003},
+  {"a": "CCC", "b": "DDD", "price": 0.500, "fee": 0.003},
+  {"a": "DDD", "b": "AAA", "price": 0.340, "fee": 0.003}
+ ]}

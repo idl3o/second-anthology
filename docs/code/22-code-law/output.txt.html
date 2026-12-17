@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22-code-law/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/22-code-law</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>==============================================================================
+1. CODED CASES
+   case                                  U O F K G  outcome  regime
+   Van Loon v. Treasury                  0 0 0 0 0  0.0      US sanctions (5th Cir.), 2024-11-26
+      immutable contracts are not property; delisted 2025-03-21
+   US v. Storm                           0 1 1 1 1  0.5      US criminal (SDNY), 2025-08
+      convicted on unlicensed money transmitting conspiracy; jury hung on laundering and sanctions; retrial Apr 2027
+   Netherlands v. Pertsev                0 1 1 1 1  1.0      Dutch criminal, 2024-05-14
+      64 months for facilitating laundering; on appeal
+   US v. Rodriguez and Hill (Samourai)   1 1 1 1 0  1.0      US criminal (SDNY), 2025-11
+      5 and 4 years; ran wallet and mixing coordinator
+   CFTC v. Ooki DAO                      1 1 1 0 1  1.0      US commodities (N.D. Cal.), 2023-06-08
+      default judgment; DAO is a &#39;person&#39;; $643,542
+   Samuels v. Lido DAO                   1 0 1 0 1  0.5      US civil (N.D. Cal.), 2024-11-18
+      investors who govern plausibly general partners; motion to dismiss denied
+   Tulip Trading v. Van der Laan         1 0 0 0 0  0.0      English civil (CA), 2023-02-03
+      arguable fiduciary duty (CA 2023); claim discontinued April 2024
+   Risley v. Uniswap Labs                0 1 1 0 0  0.0      US civil (2d Cir.; SDNY), 2026-03-02
+      no liability for third-party scam tokens; &#39;defies logic&#39;
+   SEC inquiry into Uniswap Labs         0 1 1 0 0  0.0      US securities, 2025-02-25
+      closed without action after a 2024 Wells notice
+==============================================================================
+2. CANDIDATE RULES: which combination of factors separates outcomes?
+   code alone (U)                   consistent with 7/9 (exact on 5 of the 7 settled); misfits: Netherlands v. Pertsev, Tulip Trading v. Van der Laan
+   service (O)                      consistent with 7/9 (exact on 5 of the 7 settled); misfits: Risley v. Uniswap Labs, SEC inquiry into Uniswap Labs
+   service and profit (O and F)     consistent with 7/9 (exact on 5 of the 7 settled); misfits: Risley v. Uniswap Labs, SEC inquiry into Uniswap Labs
+   O and F and K                    consistent with 8/9 (exact on 6 of the 7 settled); misfits: CFTC v. Ooki DAO
+   F and (K or G)                   consistent with 9/9 (exact on 7 of the 7 settled); misfits: none
+   (O or U) and F and (K or G)      consistent with 9/9 (exact on 7 of the 7 settled); misfits: none
+==============================================================================
+3. LIABILITY MAP BY ACTOR (from the coded cases and the rules in force, December 2026)
+   Author of immutable code, no service          
+      low: Van Loon; Risley; DOJ memo (no charges for end users&#39; acts without willfulness); MiCA recital 22
+   Operator of interface or relayer, with fees   
+      medium: Storm (money transmitting conspiracy), Pertsev; low where no knowledge (Risley, SEC closure)
+   Operator with evidence of knowing illicit use 
+      high: Samourai (pleaded), Pertsev; criminal in US and EU
+   Holder of upgrade or admin keys               
+      medium: control makes code &#39;property&#39; (Van Loon, by contrast), arguable fiduciary duties (Tulip)
+   Governance voter with large stake             
+      medium: partnership liability plausible (Lido); DAO itself a &#39;person&#39; (Ooki); wrappers (DUNA) aim to cap it
+   Validator or block producer                   
+      low so far: no case found; sanctions compliance is voluntary practice (paper 10)
+   User of a mixer or protocol                   
+      regime-dependent: EU AMLR bars providers from anonymous accounts and privacy coins from 2027; users of sanctioned services risk sanctions
+==============================================================================
+4. HOW UNIQUE IS THE FIT? All rules of the forms A, A and B, A and B and C, and A and (B or C)
+   over the five factors, tested against the nine cases (a 0.5 outcome is consistent with either prediction).
+   6 of 55 simple rules fit all nine cases: O&amp;(U|K), O&amp;(U|G), O&amp;(K|G), F&amp;(U|K), F&amp;(U|G), F&amp;(K|G)
+   With nine hand-coded cases, several rules fit; the cases are consistent with the rule that profit plus either
+   knowledge or a governance role is present wherever liability was found, but they cannot single it out.
+   Every fitting rule pairs a service or profit (O or F) with control, knowledge or governance (U, K or G);
+   no single factor fits, and in particular the ability to change code (U) alone does not.
+==============================================================================
+5. SENSITIVITY: the same enumeration under contestable recodings
+   Samourai G = 1 (founders as owners)              16 rules fit; single-factor fits: G
+      G, O&amp;G, F&amp;G, O&amp;F&amp;G, O&amp;(U|K), O&amp;(U|G), O&amp;(K|G), F&amp;(U|K), F&amp;(U|G), F&amp;(K|G), G&amp;(U|O), G&amp;(U|F), G&amp;(U|K), G&amp;(O|F), G&amp;(O|K), G&amp;(F|K)
+   Pertsev U = 1 (design choices, ~30% of votes)    15 rules fit; single-factor fits: none
+      U&amp;O, U&amp;F, U&amp;O&amp;F, U&amp;(O|F), U&amp;(O|K), U&amp;(O|G), U&amp;(F|K), U&amp;(F|G), U&amp;(K|G), O&amp;(U|K), O&amp;(U|G), O&amp;(K|G), F&amp;(U|K), F&amp;(U|G), F&amp;(K|G)
+   Storm U = 1 (same reasoning)                      6 rules fit; single-factor fits: none
+      O&amp;(U|K), O&amp;(U|G), O&amp;(K|G), F&amp;(U|K), F&amp;(U|G), F&amp;(K|G)
+   Uniswap G = 1 (team&#39;s UNI, both Uniswap cases)    2 rules fit; single-factor fits: none
+      O&amp;(U|K), F&amp;(U|K)
+   Risley F = 0 (fee postdates the trades)           6 rules fit; single-factor fits: none
+      O&amp;(U|K), O&amp;(U|G), O&amp;(K|G), F&amp;(U|K), F&amp;(U|G), F&amp;(K|G)
+   Rules that fit under the paper&#39;s codes and under every recoding above: O&amp;(U|K) and F&amp;(U|K):
+   a service or profit, together with control of the code or knowledge of illicit use.
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

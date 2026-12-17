@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>38-century-records/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/38-century-records</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>=== 1. Arweave-style price and perpetuity ===
+Upfront price = 126.6 years of today&#39;s storage cost (200 years at 0.5%/yr decline)
+Perpetual iff d + r &gt;= about 1/E = 0.79%/yr (exact: E &gt;= (1+r)/(r+d))
+  cost decline  0.0%/yr, r=0: lasts 126 years
+  cost decline  0.5%/yr, r=0: lasts 200 years
+  cost decline  1.0%/yr, r=0: lasts inf years
+  cost decline  3.0%/yr, r=0: lasts inf years
+  cost decline  6.0%/yr, r=0: lasts inf years
+  cost decline  9.0%/yr, r=0: lasts inf years
+Historic HDD $/GB: 2009 $0.114 -&gt; Nov 2022 $0.0144 (~0.5%/month); 2017-2022 &gt;9%/yr (Backblaze)
+  implied 2009-2022 annual decline: 13.8%/yr
+
+=== 2. Endowment held in the native token ===
+token value ratio X=1.000: d=0%: 126 y; d=3%: perpetual; d=6%: perpetual; d=9%: perpetual
+token value ratio X=0.500: d=0%: 63 y; d=3%: perpetual; d=6%: perpetual; d=9%: perpetual
+token value ratio X=0.130: d=0%: 16 y; d=3%: 22 y; d=6%: 70 y; d=9%: perpetual
+token value ratio X=0.021: d=0%: 2 y; d=3%: 2 y; d=6%: 2 y; d=9%: 2 y
+AR: all-time high $89.24 (4 Nov 2021), ~$1.90 (Dec 2026): ratio 0.021
+Perpetual needs X &gt;= 1/(E*(d+r)): at d=6% X &gt;= 0.132; at 3% 0.263; at 9% 0.088
+Monte Carlo, single cohort, endowment held in token, zero expected token return:
+  volatility 0.0: d=0%: P(100y)=1.00; d=3%: P(100y)=1.00; d=6%: P(100y)=1.00; d=9%: P(100y)=1.00; d=14%: P(100y)=1.00
+  volatility 0.2: d=0%: P(100y)=0.20; d=3%: P(100y)=0.69; d=6%: P(100y)=0.96; d=9%: P(100y)=1.00; d=14%: P(100y)=1.00
+  volatility 0.4: d=0%: P(100y)=0.02; d=3%: P(100y)=0.10; d=6%: P(100y)=0.28; d=9%: P(100y)=0.53; d=14%: P(100y)=0.88
+  volatility 0.6: d=0%: P(100y)=0.00; d=3%: P(100y)=0.01; d=6%: P(100y)=0.02; d=9%: P(100y)=0.06; d=14%: P(100y)=0.22
+  volatility 0.8: d=0%: P(100y)=0.00; d=3%: P(100y)=0.00; d=6%: P(100y)=0.00; d=9%: P(100y)=0.00; d=14%: P(100y)=0.01
+Sensitivity: median-preserving token price (mu = 0, positive expected return):
+  volatility 0.4: d=0%: P(100y)=0.42; d=6%: P(100y)=0.85; d=14%: P(100y)=0.99
+  volatility 0.8: d=0%: P(100y)=0.32; d=6%: P(100y)=0.55; d=14%: P(100y)=0.80
+
+=== 3. Custodians over a century ===
+annual custodian failure 1% (single survives 100y 0.366): k=1: 0.37; k=3: 0.75; k=5: 0.90; k=10: 0.99; k=20: 1.00
+annual custodian failure 2% (single survives 100y 0.133): k=1: 0.13; k=3: 0.35; k=5: 0.51; k=10: 0.76; k=20: 0.94
+annual custodian failure 5% (single survives 100y 0.006): k=1: 0.01; k=3: 0.02; k=5: 0.03; k=10: 0.06; k=20: 0.11
+common-mode annual shock 0.0%: 20 custodians at 2%/yr survive 100y with prob 0.94 (ceiling 1.00)
+common-mode annual shock 0.5%: 20 custodians at 2%/yr survive 100y with prob 0.57 (ceiling 0.61)
+common-mode annual shock 1.0%: 20 custodians at 2%/yr survive 100y with prob 0.34 (ceiling 0.37)
+common-mode annual shock 2.0%: 20 custodians at 2%/yr survive 100y with prob 0.12 (ceiling 0.13)
+
+Scale: Filecoin Q3 2025 active storage 1,110 PiB, capacity 3.0 EiB (36% utilised), fees ~$793k/quarter (99.5% penalties)
+
+=== 4. Implied cost and a stable-unit plan ===
+Arweave quoted ~$0.007/MB = $7,000/TB -&gt; implied first-year cost of all replicas $55/TB-yr
+  $5/TB-yr per copy, k=3, d=3%, r=0%: perpetual endowment $500/TB; century survival with yearly repair (h=2%) 0.9992
+  $5/TB-yr per copy, k=3, d=3%, r=1%: perpetual endowment $379/TB; century survival with yearly repair (h=2%) 0.9992
+  $5/TB-yr per copy, k=3, d=0%, r=2%: perpetual endowment $765/TB; century survival with yearly repair (h=2%) 0.9992
+  $5/TB-yr per copy, k=5, d=3%, r=0%: perpetual endowment $833/TB; century survival with yearly repair (h=2%) 1.0000
+  $5/TB-yr per copy, k=5, d=3%, r=1%: perpetual endowment $631/TB; century survival with yearly repair (h=2%) 1.0000
+  $5/TB-yr per copy, k=5, d=0%, r=2%: perpetual endowment $1,275/TB; century survival with yearly repair (h=2%) 1.0000
+  $12/TB-yr per copy, k=3, d=3%, r=0%: perpetual endowment $1,200/TB; century survival with yearly repair (h=2%) 0.9992
+  $12/TB-yr per copy, k=3, d=3%, r=1%: perpetual endowment $909/TB; century survival with yearly repair (h=2%) 0.9992
+  $12/TB-yr per copy, k=3, d=0%, r=2%: perpetual endowment $1,836/TB; century survival with yearly repair (h=2%) 0.9992
+  $12/TB-yr per copy, k=5, d=3%, r=0%: perpetual endowment $2,000/TB; century survival with yearly repair (h=2%) 1.0000
+  $12/TB-yr per copy, k=5, d=3%, r=1%: perpetual endowment $1,515/TB; century survival with yearly repair (h=2%) 1.0000
+  $12/TB-yr per copy, k=5, d=0%, r=2%: perpetual endowment $3,060/TB; century survival with yearly repair (h=2%) 1.0000
+  $25/TB-yr per copy, k=3, d=3%, r=0%: perpetual endowment $2,500/TB; century survival with yearly repair (h=2%) 0.9992
+  $25/TB-yr per copy, k=3, d=3%, r=1%: perpetual endowment $1,894/TB; century survival with yearly repair (h=2%) 0.9992
+  $25/TB-yr per copy, k=3, d=0%, r=2%: perpetual endowment $3,825/TB; century survival with yearly repair (h=2%) 0.9992
+  $25/TB-yr per copy, k=5, d=3%, r=0%: perpetual endowment $4,167/TB; century survival with yearly repair (h=2%) 1.0000
+  $25/TB-yr per copy, k=5, d=3%, r=1%: perpetual endowment $3,156/TB; century survival with yearly repair (h=2%) 1.0000
+  $25/TB-yr per copy, k=5, d=0%, r=2%: perpetual endowment $6,375/TB; century survival with yearly repair (h=2%) 1.0000
+
+=== 5. Custodians with repair (failed copies re-made from survivors each year) ===
+h=2%: k=1: 0.1326; k=2: 0.9608; k=3: 0.9992; k=5: 1.0000
+h=5%: k=1: 0.0059; k=2: 0.7786; k=3: 0.9876; k=5: 1.0000
+h=10%: k=1: 0.0000; k=2: 0.3660; k=3: 0.9048; k=5: 0.9990
+with common-mode shock b=0.5%/yr: cap 0.61 (k=5, h=5%: 0.61)
+with common-mode shock b=1.0%/yr: cap 0.37 (k=5, h=5%: 0.37)
+with common-mode shock b=2.0%/yr: cap 0.13 (k=5, h=5%: 0.13)
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

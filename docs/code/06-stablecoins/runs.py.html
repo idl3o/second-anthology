@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06-stablecoins/runs.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/06-stablecoins</a> / runs.py · <a href="runs.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 6, Stablecoins After the Rules: a sequential-service run model with fire-sale haircuts and</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">redemption gates, applied to regulated reserve designs, USDC (March 2023) and Tether (30 Sep 2026).</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">Inputs are cited in the paper; haircuts are stated assumptions. Run: python3 runs.py &gt; output.txt&quot;&quot;&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> late_payoff(x, V, lam, h):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Per-token payoff to holders who wait, when a fraction x redeems first at par.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">    Reserve value V per token: lam liquid at par, the rest (V - lam) sold at haircut h when needed,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">    held to maturity at face otherwise.&quot;&quot;&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> x <span class="op">&lt;=</span> lam:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (V <span class="op">-</span> x) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> x)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    sold <span class="op">=</span> (x <span class="op">-</span> lam) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> h)            <span class="co"># face value of term assets sold to pay x - lam</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    rest <span class="op">=</span> V <span class="op">-</span> lam <span class="op">-</span> sold</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">max</span>(rest, <span class="fl">0.0</span>) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> x) <span class="cf">if</span> x <span class="op">&lt;</span> <span class="dv">1</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">&#39;nan&#39;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> buffer_needed(lam, h):</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="dv">1</span> <span class="op">-</span> lam) <span class="op">*</span> h <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> h)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1. RUN-PROOF BUFFER: late holders get par after any run iff V &gt;= 1 + (1-lam) h/(1-h)&quot;</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>designs <span class="op">=</span> [</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;GENIUS/OCC (5</span><span class="sc">% d</span><span class="st">aily liquid)&quot;</span>, <span class="fl">0.05</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;MiCA non-significant (20</span><span class="sc">% d</span><span class="st">aily)&quot;</span>, <span class="fl">0.20</span>),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;BoE systemic (30% at BoE)&quot;</span>, <span class="fl">0.30</span>),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;MiCA significant (40</span><span class="sc">% d</span><span class="st">aily)&quot;</span>, <span class="fl">0.40</span>),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, lam <span class="kw">in</span> designs:</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;h=</span><span class="sc">{</span>h<span class="sc">:.1%}</span><span class="ss">: </span><span class="sc">{</span>buffer_needed(lam, h)<span class="sc">:.2%}</span><span class="ss">&quot;</span> <span class="cf">for</span> h <span class="kw">in</span> (<span class="fl">0.001</span>, <span class="fl">0.005</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span>))</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>name<span class="sc">:34s}</span><span class="ss"> </span><span class="sc">{</span>row<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  late payoff at V=1.000, lam=0.05, h=0.5%:&quot;</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;x=</span><span class="sc">{</span>x<span class="sc">:.2f}</span><span class="ss">: </span><span class="sc">{</span>late_payoff(x, <span class="fl">1.0</span>, <span class="fl">0.05</span>, <span class="fl">0.005</span>)<span class="sc">:.4f}</span><span class="ss">&quot;</span> <span class="cf">for</span> x <span class="kw">in</span> (<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.95</span>)))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  late payoff at V=1.005, lam=0.05, h=0.5%:&quot;</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;x=</span><span class="sc">{</span>x<span class="sc">:.2f}</span><span class="ss">: </span><span class="sc">{</span>late_payoff(x, <span class="fl">1.005</span>, <span class="fl">0.05</span>, <span class="fl">0.005</span>)<span class="sc">:.4f}</span><span class="ss">&quot;</span> <span class="cf">for</span> x <span class="kw">in</span> (<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.95</span>)))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;2. BANK-DEPOSIT EXPOSURE: share of reserve frozen if the largest bank fails&quot;</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  USDC Mar 2023: $3.3bn at SVB of &gt;$40bn reserves -&gt; about 8%&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, share <span class="kw">in</span> [(<span class="st">&quot;MiCA, G-SII/O-SII cap&quot;</span>, <span class="fl">0.25</span>), (<span class="st">&quot;MiCA, other large bank cap&quot;</span>, <span class="fl">0.15</span>), (<span class="st">&quot;MiCA, other bank cap&quot;</span>, <span class="fl">0.05</span>)]:</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>label<span class="sc">:30s}</span><span class="ss">: up to </span><span class="sc">{</span>share<span class="sc">:.0%}</span><span class="ss"> of reserve in one bank&quot;</span>)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;  BoE systemic: 30% at the central bank, no commercial-bank exposure required&quot;</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;3. THE GATE SETS THE PRICE: p = 1 - pi*L - rho*T  (USDC, 10-13 March 2023)&quot;</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>L, T_days <span class="op">=</span> <span class="fl">0.08</span>, <span class="fl">2.5</span>   <span class="co"># 8% of reserves at SVB; Friday night to Monday morning</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> (<span class="fl">0.86</span>, <span class="fl">0.90</span>):</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pi <span class="kw">in</span> (<span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span>):</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        rho_T <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> p <span class="op">-</span> pi <span class="op">*</span> L</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;  trough </span><span class="sc">{</span>p<span class="sc">:.2f}</span><span class="ss">, P(loss)=</span><span class="sc">{</span>pi<span class="sc">:.2f}</span><span class="ss">: liquidity discount rho*T = </span><span class="sc">{</span>rho_T<span class="sc">:.3f}</span><span class="ss">;&quot;</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot; rho = </span><span class="sc">{</span>rho_T<span class="op">/</span>T_days<span class="sc">:.2%}</span><span class="ss">/day = </span><span class="sc">{</span>rho_T<span class="op">/</span>T_days<span class="op">*</span><span class="dv">365</span><span class="sc">:,.0%}</span><span class="ss">/yr simple&quot;</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  worst case with full loss of the SVB deposit: fundamental floor </span><span class="sc">{</span><span class="dv">1</span><span class="op">-</span>L<span class="sc">:.2f}</span><span class="ss">; trough below it by </span><span class="sc">{</span><span class="dv">1</span><span class="op">-</span>L<span class="op">-</span><span class="fl">0.86</span><span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">72</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;4. TETHER, 30 Sep 2026 (BDO attestation): break-even drawdown on non-GENIUS assets&quot;</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>assets <span class="op">=</span> {<span class="st">&quot;T-bills + repos&quot;</span>: <span class="fl">132.4</span>, <span class="st">&quot;precious metals&quot;</span>: <span class="fl">19.08</span>, <span class="st">&quot;bitcoin&quot;</span>: <span class="fl">8.37</span>, <span class="st">&quot;equities&quot;</span>: <span class="fl">4.18</span>,</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;secured loans&quot;</span>: <span class="fl">14.18</span>, <span class="st">&quot;other&quot;</span>: <span class="fl">6.0</span>}</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>assets[<span class="st">&quot;unitemised (cash, MMFs, etc.)&quot;</span>] <span class="op">=</span> <span class="bu">round</span>(<span class="fl">191.45</span> <span class="op">-</span> <span class="bu">sum</span>(assets.values()), <span class="dv">2</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>liab, excess <span class="op">=</span> <span class="fl">183.50</span>, <span class="fl">191.45</span> <span class="op">-</span> <span class="fl">183.50</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>risky <span class="op">=</span> <span class="bu">sum</span>(v <span class="cf">for</span> k, v <span class="kw">in</span> assets.items() <span class="cf">if</span> k <span class="kw">not</span> <span class="kw">in</span> (<span class="st">&quot;T-bills + repos&quot;</span>, <span class="st">&quot;unitemised (cash, MMFs, etc.)&quot;</span>))</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  unitemised remainder treated as permitted: $</span><span class="sc">{</span>assets[<span class="st">&#39;unitemised (cash, MMFs, etc.)&#39;</span>]<span class="sc">:.2f}</span><span class="ss">bn&quot;</span>)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  total assets $</span><span class="sc">{</span><span class="bu">sum</span>(assets.values())<span class="sc">:.2f}</span><span class="ss">bn (reported 191.45); liabilities $</span><span class="sc">{</span>liab<span class="sc">}</span><span class="ss">bn; excess $</span><span class="sc">{</span>excess<span class="sc">:.2f}</span><span class="ss">bn = </span><span class="sc">{</span>excess<span class="op">/</span>liab<span class="sc">:.2%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  assets outside GENIUS&#39;s permitted list: $</span><span class="sc">{</span>risky<span class="sc">:.2f}</span><span class="ss">bn = </span><span class="sc">{</span>risky<span class="op">/</span>liab<span class="sc">:.1%}</span><span class="ss"> of liabilities&quot;</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;  uniform drawdown on them that exhausts the excess: </span><span class="sc">{</span>excess<span class="op">/</span>risky<span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>scen <span class="op">=</span> {<span class="st">&quot;mild&quot;</span>: <span class="bu">dict</span>(gold<span class="op">=</span><span class="fl">0.10</span>, btc<span class="op">=</span><span class="fl">0.30</span>, eq<span class="op">=</span><span class="fl">0.20</span>, loans<span class="op">=</span><span class="fl">0.05</span>, other<span class="op">=</span><span class="fl">0.10</span>),</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;2022-like&quot;</span>: <span class="bu">dict</span>(gold<span class="op">=</span><span class="fl">0.15</span>, btc<span class="op">=</span><span class="fl">0.60</span>, eq<span class="op">=</span><span class="fl">0.30</span>, loans<span class="op">=</span><span class="fl">0.20</span>, other<span class="op">=</span><span class="fl">0.30</span>)}</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nm, s <span class="kw">in</span> scen.items():</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> (assets[<span class="st">&quot;precious metals&quot;</span>]<span class="op">*</span>s[<span class="st">&quot;gold&quot;</span>] <span class="op">+</span> assets[<span class="st">&quot;bitcoin&quot;</span>]<span class="op">*</span>s[<span class="st">&quot;btc&quot;</span>] <span class="op">+</span> assets[<span class="st">&quot;equities&quot;</span>]<span class="op">*</span>s[<span class="st">&quot;eq&quot;</span>]</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> assets[<span class="st">&quot;secured loans&quot;</span>]<span class="op">*</span>s[<span class="st">&quot;loans&quot;</span>] <span class="op">+</span> assets[<span class="st">&quot;other&quot;</span>]<span class="op">*</span>s[<span class="st">&quot;other&quot;</span>])</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> (<span class="fl">191.45</span> <span class="op">-</span> loss) <span class="op">/</span> liab</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;  </span><span class="sc">{</span>nm<span class="sc">:9s}</span><span class="ss"> scenario loss $</span><span class="sc">{</span>loss<span class="sc">:.2f}</span><span class="ss">bn -&gt; reserve per token V = </span><span class="sc">{</span>V<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> lam, h <span class="kw">in</span> [(<span class="fl">0.05</span>, <span class="fl">0.005</span>)]:</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;    late payoff after a 50% run (lam=</span><span class="sc">{</span>lam<span class="sc">}</span><span class="ss">, h=</span><span class="sc">{</span>h<span class="sc">}</span><span class="ss">): </span><span class="sc">{</span>late_payoff(<span class="fl">0.5</span>, V, lam, h)<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

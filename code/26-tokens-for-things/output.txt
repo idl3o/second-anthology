@@ -1,0 +1,47 @@
+========================================================================
+1. Legal path: expected annual loss by structure (bp of value per year)
+========================================================================
+structure                                                         low  central   high
+Native register (issuer's own on-chain register)                  0.0      0.5   10.0
+Mirrored token over an off-chain register                         0.0      2.0   30.0
+Custodial entitlement (segregated, UCC 8 / trust)                 0.2      4.5   60.0
+Synthetic / tracker (sponsor's own obligation)                   12.0     60.0  210.0
+Collateralised tracker (collateral with a security agent)         0.4      8.0   87.5
+SPV/LLC interest in an operated asset (e.g. rental property)     25.0    180.0  860.0
+Note: the underlying asset's own credit risk (e.g. a T-bill's) is common to all and excluded.
+Central synthetic vs native ratio: 120x
+
+========================================================================
+2a. Clearing margin vs settlement cycle (NSCC calibration)
+========================================================================
+pure sqrt(tau) model predicts fall 29.3%; observed 23%
+=> share of fund scaling with sqrt(tau) at T+2: 0.79; fund before ~$13.0bn
+  T+1            fund ~$ 10.0bn  (vs T+1 $10.0bn)
+  T+0.5          fund ~$  7.9bn  (vs T+1 $10.0bn)
+  same day, 6h   fund ~$  6.4bn  (vs T+1 $10.0bn)
+  atomic         fund ~$  2.8bn  (vs T+1 $10.0bn)
+Alternative linear-in-tau model: scaling share 0.46; atomic fund ~$7.0bn
+
+========================================================================
+2b. Liquidity for atomic settlement vs deferred net settlement
+========================================================================
+Random flows: netting efficiency 97.1% (net |positions| / gross); ratios below are to net PAY-IN
+  atomic, no recycling (prefund every outflow):  34.9x net
+  atomic with instant recycling (peak deficit):  1.96x net pay-in = 0.97x sum|net| (reflection principle: E[peak deficit] = E|net| for symmetric flow, so ~2x pay-in by construction)
+  gross / sum|net| = 35x; no-reuse outflow / sum|net| = 17x
+  atomic, cash usable after lag of   10 trades (0.5% of day):  2.09x net
+  atomic, cash usable after lag of  100 trades (5.0% of day):  3.47x net
+  atomic, cash usable after lag of  500 trades (25.0% of day): 10.29x net
+  intraday pattern share 5%: netting 97.1%, peak deficit  2.16x net
+  intraday pattern share 20%: netting 97.0%, peak deficit  4.05x net
+  batch netting every 20 trades: peak deficit  1.81x net
+  batch netting every 200 trades: peak deficit  1.56x net
+NSCC: ~$2.2tn/day netted to ~$33.5bn (98.5%), gross/net ~66x.
+Calibration run M=100, n=9000: netting 98.7%; peak/sum|net| 1.10; gross/sum|net| 75x
+  reading NSCC's $33.5bn as sum|net| (both sides): atomic with instant reuse ~$37bn; no reuse ~ buyers prefund every purchase ~$1,102bn
+
+========================================================================
+3. Market facts
+========================================================================
+Tokenized Treasuries (3 Aug 2026, rwa.xyz via KuCoin): $16.16bn, 62,948 holders, mean holding $256,720
+Top four named: $10.27bn = 64% (source: top five ~71%)

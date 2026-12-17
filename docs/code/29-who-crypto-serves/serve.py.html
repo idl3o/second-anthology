@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29-who-crypto-serves/serve.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/29-who-crypto-serves</a> / serve.py · <a href="serve.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 29, Who Crypto Serves: benefits and harms read together.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">1 remittance cost stack; 2 parallel-rate gain; 3 saving in a high-inflation economy; 4 the US harm ledger;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">5 global scale; 6 why most retail investors lose: feedback entry.&quot;&quot;&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> erf, sqrt, log</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">29</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> line(t): <span class="bu">print</span>(<span class="st">&quot;=&quot;</span> <span class="op">*</span> <span class="dv">78</span>)<span class="op">;</span> <span class="bu">print</span>(t)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Phi <span class="op">=</span> <span class="kw">lambda</span> z: <span class="fl">0.5</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> erf(z <span class="op">/</span> sqrt(<span class="dv">2</span>)))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;1. THE REMITTANCE COST STACK (published figures)&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>rpw, ssa, sdg, chain <span class="op">=</span> <span class="fl">6.36</span>, <span class="fl">8.46</span>, <span class="fl">3.0</span>, <span class="fl">0.4</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   World Bank global average cost </span><span class="sc">{</span>rpw<span class="sc">}</span><span class="ss">%; sub-Saharan Africa </span><span class="sc">{</span>ssa<span class="sc">}</span><span class="ss">% (RPW, Q3 2025); SDG target </span><span class="sc">{</span>sdg<span class="sc">}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   Banca d&#39;Italia USDC test: on-chain leg about </span><span class="sc">{</span>chain<span class="sc">}</span><span class="ss">%; end-to-end 0.3% to 9% (ramps, FX spreads, card fees)&quot;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> inc <span class="kw">in</span> (rpw, ssa):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   crypto route beats an incumbent at </span><span class="sc">{</span>inc<span class="sc">}</span><span class="ss">% only if on-ramp + off-ramp + FX &lt; </span><span class="sc">{</span>inc <span class="op">-</span> chain<span class="sc">:.2f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>bi <span class="op">=</span> {<span class="st">&quot;Brazil-&gt;Italy&quot;</span>: (<span class="fl">2.21</span>, <span class="fl">4.68</span>), <span class="st">&quot;South Africa corridor&quot;</span>: (<span class="fl">5.44</span>, <span class="fl">15.23</span>)}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, (c, t) <span class="kw">in</span> bi.items(): <span class="bu">print</span>(<span class="ss">f&quot;   </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">: USDC </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">% vs comparator </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">% -&gt; saving </span><span class="sc">{</span>t<span class="op">-</span>c<span class="sc">:.2f}</span><span class="ss"> points&quot;</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   share of a </span><span class="sc">{</span>rpw<span class="sc">}</span><span class="ss">% average cost that the on-chain leg could remove at most: </span><span class="sc">{</span>chain<span class="op">/</span>rpw<span class="sc">:.0%}</span><span class="ss"> is the chain&#39;s own cost;&quot;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot; the rest (</span><span class="sc">{</span>(rpw<span class="op">-</span>chain)<span class="op">/</span>rpw<span class="sc">:.0%}</span><span class="ss">) is outside the chain&quot;</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;2. THE PARALLEL-RATE GAIN (Argentina, 29 September 2023)&quot;</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>eo, ep <span class="op">=</span> <span class="fl">350.0</span>, <span class="fl">800.0</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   official AR$</span><span class="sc">{</span>eo<span class="sc">:.0f}</span><span class="ss">/US$, parallel AR$</span><span class="sc">{</span>ep<span class="sc">:.0f}</span><span class="ss">/US$: gap </span><span class="sc">{</span>ep<span class="op">/</span>eo<span class="op">-</span><span class="dv">1</span><span class="sc">:.1%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> amt <span class="kw">in</span> (<span class="dv">200</span>, <span class="dv">500</span>):</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   a US$</span><span class="sc">{</span>amt<span class="sc">}</span><span class="ss"> remittance: AR$</span><span class="sc">{</span>amt<span class="op">*</span>eo<span class="sc">:,.0f}</span><span class="ss"> through official channels, AR$</span><span class="sc">{</span>amt<span class="op">*</span>ep<span class="sc">:,.0f}</span><span class="ss"> via stablecoin sold at the parallel rate &quot;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f&quot;(gain AR$</span><span class="sc">{</span>amt<span class="op">*</span>(ep<span class="op">-</span>eo)<span class="sc">:,.0f}</span><span class="ss">, </span><span class="sc">{</span>ep<span class="op">/</span>eo<span class="op">-</span><span class="dv">1</span><span class="sc">:.0%}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   A 6.36</span><span class="sc">% f</span><span class="st">ee is small beside a 128.6</span><span class="sc">% g</span><span class="st">ap: where controls bind, the exchange rate, not the fee, decides the channel.&quot;</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;3. SAVING IN A HIGH-INFLATION ECONOMY: local cash, a dollar stablecoin, bitcoin (one year)&quot;</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, pi <span class="kw">in</span> ((<span class="st">&quot;Argentina 2024&quot;</span>, <span class="fl">1.178</span>), (<span class="st">&quot;Nigeria 2024&quot;</span>, <span class="fl">0.348</span>)):</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: inflation </span><span class="sc">{</span>pi<span class="sc">:.1%}</span><span class="ss">; local cash loses </span><span class="sc">{</span><span class="dv">1</span><span class="op">-</span><span class="dv">1</span><span class="op">/</span>(<span class="dv">1</span><span class="op">+</span>pi)<span class="sc">:.0%}</span><span class="ss"> of its real value&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>e0, e1 <span class="op">=</span> <span class="fl">808.0</span>, <span class="fl">1032.0</span>   <span class="co"># official ARS per USD, end-2023 and end-2024 (approximate)</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   Argentina 2024, dollar holding: peso fell </span><span class="sc">{</span>e1<span class="op">/</span>e0<span class="op">-</span><span class="dv">1</span><span class="sc">:.0%}</span><span class="ss"> against the dollar while prices rose 117.8%; a dollar kept &quot;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;</span><span class="sc">{</span>e1<span class="op">/</span>e0<span class="op">/</span><span class="fl">2.178</span><span class="sc">:.0%}</span><span class="ss"> of its local purchasing power (lost </span><span class="sc">{</span><span class="dv">1</span><span class="op">-</span>e1<span class="op">/</span>e0<span class="op">/</span><span class="fl">2.178</span><span class="sc">:.0%}</span><span class="ss">), versus </span><span class="sc">{</span><span class="dv">1</span><span class="op">/</span><span class="fl">2.178</span><span class="sc">:.0%}</span><span class="ss"> for peso cash&quot;</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   A dollar stablecoin keeps its dollar value (less US inflation, about 3%), so its local real return depends on&quot;</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   whether the currency depreciates faster or slower than prices rise; it removes the cash loss only if the peso tracks inflation.&quot;</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   Bitcoin held one year, lognormal, zero drift, volatility sigma (an assumption, not a forecast):&quot;</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">0.7</span>):</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> th <span class="kw">in</span> (<span class="fl">0.2</span>, <span class="fl">0.5</span>):</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> Phi((log(<span class="dv">1</span> <span class="op">-</span> th) <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> s <span class="op">*</span> s) <span class="op">/</span> s)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;   sigma </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">: probability of losing more than </span><span class="sc">{</span>th<span class="sc">:.0%}</span><span class="ss"> in dollar terms in a year </span><span class="sc">{</span>p<span class="sc">:.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   With Nigeria&#39;s 34.8</span><span class="sc">% i</span><span class="st">nflation, cash loses 26</span><span class="sc">% f</span><span class="st">or certain; bitcoin at sigma 0.7 loses &gt;20% with the probability above,&quot;</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   so bitcoin is a hedge against inflation only on average and only for savers who can wait out its variance.&quot;</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;4. THE US HARM LEDGER (FBI IC3, 2025)&quot;</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>tot, comp <span class="op">=</span> <span class="fl">11.366e9</span>, <span class="dv">181565</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [(<span class="st">&quot;all crypto-related&quot;</span>, <span class="fl">11.366e9</span>, <span class="dv">181565</span>), (<span class="st">&quot;investment fraud&quot;</span>, <span class="fl">7.2e9</span>, <span class="dv">61559</span>),</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&quot;victims aged 60+&quot;</span>, <span class="fl">4.4e9</span>, <span class="dv">44555</span>), (<span class="st">&quot;crypto ATM / kiosk&quot;</span>, <span class="fl">389e6</span>, <span class="dv">13460</span>)]</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, L, n <span class="kw">in</span> rows: <span class="bu">print</span>(<span class="ss">f&quot;   </span><span class="sc">{</span>k<span class="sc">:&lt;20}</span><span class="ss"> $</span><span class="sc">{</span>L<span class="op">/</span><span class="fl">1e9</span><span class="sc">:&gt;6.2f}</span><span class="ss">bn over </span><span class="sc">{</span>n<span class="sc">:&gt;7,}</span><span class="ss"> complaints: mean $</span><span class="sc">{</span>L<span class="op">/</span>n<span class="sc">:&gt;9,.0f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>adults, use <span class="op">=</span> <span class="fl">260e6</span>, <span class="fl">0.19</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> adults <span class="op">*</span> use</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   US adults about </span><span class="sc">{</span>adults<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.0f}</span><span class="ss">m (approximate), 19% have ever used crypto (Pew 2026): about </span><span class="sc">{</span>users<span class="op">/</span><span class="fl">1e6</span><span class="sc">:.0f}</span><span class="ss">m people&quot;</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   reported crypto losses per ever-user: $</span><span class="sc">{</span>tot<span class="op">/</span>users<span class="sc">:,.0f}</span><span class="ss"> a year; complaints per 1,000 ever-users: </span><span class="sc">{</span><span class="dv">1000</span><span class="op">*</span>comp<span class="op">/</span>users<span class="sc">:.1f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   share of crypto losses borne by those 60+: </span><span class="sc">{</span><span class="fl">4.4</span><span class="op">/</span><span class="fl">11.366</span><span class="sc">:.0%}</span><span class="ss">; Pew: only 10% of those 50+ have used crypto&quot;</span>)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   ratio of crypto losses to all IC3 losses ($20.9bn): </span><span class="sc">{</span><span class="fl">11.366</span><span class="op">/</span><span class="fl">20.9</span><span class="sc">:.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;5. GLOBAL SCALE: REMITTANCE SAVINGS AGAINST SCAM LOSSES&quot;</span>)</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>R, scam, R25 <span class="op">=</span> <span class="fl">685e9</span>, <span class="fl">17e9</span>, <span class="fl">728.6e9</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> R <span class="op">*</span> (rpw <span class="op">-</span> sdg) <span class="op">/</span> <span class="dv">100</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   remittances to low- and middle-income countries 2024: $</span><span class="sc">{</span>R<span class="op">/</span><span class="fl">1e9</span><span class="sc">:.0f}</span><span class="ss">bn&quot;</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   if every dollar moved from </span><span class="sc">{</span>rpw<span class="sc">}</span><span class="ss">% to the </span><span class="sc">{</span>sdg<span class="sc">}</span><span class="ss">% target: saving $</span><span class="sc">{</span>best<span class="op">/</span><span class="fl">1e9</span><span class="sc">:.1f}</span><span class="ss">bn a year (a rough ceiling: </span><span class="sc">{</span>rpw<span class="sc">}</span><span class="ss">% is a simple average for $200)&quot;</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   at the 2025 volume of $</span><span class="sc">{</span>R25<span class="op">/</span><span class="fl">1e9</span><span class="sc">:.1f}</span><span class="ss">bn (IFAD): $</span><span class="sc">{</span>R25<span class="op">*</span>(rpw<span class="op">-</span>sdg)<span class="op">/</span><span class="dv">100</span><span class="op">/</span><span class="fl">1e9</span><span class="sc">:.1f}</span><span class="ss">bn&quot;</span>)</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> share, saving <span class="kw">in</span> ((<span class="fl">0.05</span>, <span class="fl">2.0</span>), (<span class="fl">0.2</span>, <span class="fl">2.0</span>), (<span class="fl">0.5</span>, <span class="fl">3.36</span>)):</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   crypto carries </span><span class="sc">{</span>share<span class="sc">:.0%}</span><span class="ss"> of remittances at </span><span class="sc">{</span>saving<span class="sc">}</span><span class="ss"> points cheaper: $</span><span class="sc">{</span>R<span class="op">*</span>share<span class="op">*</span>saving<span class="op">/</span><span class="dv">100</span><span class="op">/</span><span class="fl">1e9</span><span class="sc">:.1f}</span><span class="ss">bn a year&quot;</span>)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;   Chainalysis estimated crypto scam revenue 2025: $</span><span class="sc">{</span>scam<span class="op">/</span><span class="fl">1e9</span><span class="sc">:.0f}</span><span class="ss">bn; break-even share at 2 points saving: </span><span class="sc">{</span>scam<span class="op">/</span>(R<span class="op">*</span><span class="fl">0.02</span>)<span class="sc">:.0%}</span><span class="ss">&quot;</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot; (above 100%: not reachable)&quot;</span>)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   The two sums fall on different people: savings to remittance families in poorer countries, scam losses mostly&quot;</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   elsewhere; they cannot be netted against each other as welfare, only compared in scale.&quot;</span>)</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>line(<span class="st">&quot;6. WHY MOST RETAIL INVESTORS LOSE: ENTRY THAT FOLLOWS PRICE&quot;</span>)</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(paths<span class="op">=</span><span class="dv">2000</span>, years<span class="op">=</span><span class="dv">7</span>, sigma<span class="op">=</span><span class="fl">0.8</span>, mu<span class="op">=</span><span class="fl">0.0</span>, k<span class="op">=</span><span class="fl">3.0</span>):</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> <span class="dv">365</span> <span class="op">*</span> years<span class="op">;</span> dt <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">365</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    out_u, out_f, med_ret <span class="op">=</span> [], [], []</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(paths):</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> rng.normal((mu <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> sigma<span class="op">**</span><span class="dv">2</span>) <span class="op">*</span> dt, sigma <span class="op">*</span> sqrt(dt), D)</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>        lp <span class="op">=</span> np.cumsum(r)<span class="op">;</span> P <span class="op">=</span> np.exp(lp)</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>        trail <span class="op">=</span> np.concatenate([np.zeros(<span class="dv">90</span>), lp[<span class="dv">90</span>:] <span class="op">-</span> lp[:<span class="op">-</span><span class="dv">90</span>]])</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>        w <span class="op">=</span> np.exp(k <span class="op">*</span> trail)<span class="op">;</span> w[:<span class="dv">90</span>] <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span> w <span class="op">/=</span> w.<span class="bu">sum</span>()          <span class="co"># entry intensity rises with 90-day return</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>        loss <span class="op">=</span> P[<span class="op">-</span><span class="dv">1</span>] <span class="op">&lt;</span> P                                            <span class="co"># an entrant on day t is under water at the end</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>        out_u.append(loss.mean())<span class="op">;</span> out_f.append((w <span class="op">*</span> loss).<span class="bu">sum</span>())<span class="op">;</span> med_ret.append(P[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(out_u), np.mean(out_f), np.median(med_ret)</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mu <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">0.82</span>):</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">2.0</span>, <span class="fl">4.0</span>):</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>        u, f, m <span class="op">=</span> run(mu<span class="op">=</span>mu, k<span class="op">=</span>k, paths<span class="op">=</span><span class="dv">600</span>)</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;   drift </span><span class="sc">{</span>mu<span class="sc">:.2f}</span><span class="ss">/yr, entry sensitivity k </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">: share of entrants under water at end: uniform entry </span><span class="sc">{</span>u<span class="sc">:.0%}</span><span class="ss">, &quot;</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;price-following entry </span><span class="sc">{</span>f<span class="sc">:.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   Returns here are i.i.d., so future returns do not depend on entry; yet price-following entry still raises the&quot;</span>)</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   loser share, because buying after rallies concentrates purchases at the path&#39;s local highs, measured against a&quot;</span>)</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   common end date.&quot;</span>)</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   Closed form for uniform entry, holding time T: P(loss) = Phi((sigma^2/2 - mu) sqrt(T) / sigma); averaged over T:&quot;</span>)</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> sqrt <span class="im">as</span> _s</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mu <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">0.82</span>):</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>    Ts <span class="op">=</span> np.linspace(<span class="dv">1</span><span class="op">/</span><span class="dv">365</span>, <span class="dv">7</span>, <span class="dv">2000</span>)</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   drift </span><span class="sc">{</span>mu<span class="sc">:.2f}</span><span class="ss">, sigma 0.8: </span><span class="sc">{</span>np<span class="sc">.</span>mean([Phi((<span class="fl">0.32</span> <span class="op">-</span> mu) <span class="op">*</span> _s(T) <span class="op">/</span> <span class="fl">0.8</span>) <span class="cf">for</span> T <span class="kw">in</span> Ts])<span class="sc">:.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   A majority of losers needs no bad timing at all when volatility drag (sigma^2/2 = 0.32) exceeds the drift.&quot;</span>)</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   mu = 0.82 corresponds to a median growth of about 0.5 a year in log terms, roughly bitcoin&#39;s 2015-22 record.&quot;</span>)</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   Pooled over paths (all losers / all entrants) instead of averaging each path&#39;s share:&quot;</span>)</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pooled(mu, k, paths<span class="op">=</span><span class="dv">600</span>, years<span class="op">=</span><span class="dv">7</span>, sigma<span class="op">=</span><span class="fl">0.8</span>):</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> <span class="dv">365</span> <span class="op">*</span> years<span class="op">;</span> dt <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">365</span><span class="op">;</span> num <span class="op">=</span> den <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(paths):</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> rng.normal((mu <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> sigma<span class="op">**</span><span class="dv">2</span>) <span class="op">*</span> dt, sigma <span class="op">*</span> sqrt(dt), D)<span class="op">;</span> lp <span class="op">=</span> np.cumsum(r)<span class="op">;</span> P <span class="op">=</span> np.exp(lp)</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>        trail <span class="op">=</span> np.concatenate([np.zeros(<span class="dv">90</span>), lp[<span class="dv">90</span>:] <span class="op">-</span> lp[:<span class="op">-</span><span class="dv">90</span>]])<span class="op">;</span> w <span class="op">=</span> np.exp(k <span class="op">*</span> trail)<span class="op">;</span> w[:<span class="dv">90</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>        num <span class="op">+=</span> (w <span class="op">*</span> (P[<span class="op">-</span><span class="dv">1</span>] <span class="op">&lt;</span> P)).<span class="bu">sum</span>()<span class="op">;</span> den <span class="op">+=</span> w.<span class="bu">sum</span>()</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> num <span class="op">/</span> den</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">4.0</span>):</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;   drift 0.0, k </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">: pooled share under water </span><span class="sc">{</span>pooled(<span class="fl">0.0</span>, k)<span class="sc">:.0%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   Price-following raises the loser share within a realised history measured at a common date; pooled across&quot;</span>)</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;   histories (where heavy entry after rallies is followed by further gains as often as by losses) it does not.&quot;</span>)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

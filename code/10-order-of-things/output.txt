@@ -1,0 +1,85 @@
+========================================================================
+1. CONCENTRATION AND SPLIT vs the strength of flow-follows-wins (alpha), X/P = 0.3, s = 0.15
+  alpha=0.0                                    top1 10.8% top3 31.9% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=0.5                                    top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=0.8                                    top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=0.9                                    top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=1.0                                    top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=1.2                                    top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=2.0                                    top1 10.8% top3 31.9% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+========================================================================
+2. TIPPING: vs exclusive value relative to public value (X/P), alpha = 0.8 and 1.5
+  alpha=0.8 X/P=0.0                            top1 10.8% top3 31.9% HHI 0.100  proposer gets 93.4%  builder margin 6.64%
+  alpha=0.8 X/P=0.05                           top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.4%  builder margin 6.61%
+  alpha=0.8 X/P=0.1                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.4%  builder margin 6.58%
+  alpha=0.8 X/P=0.2                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.53%
+  alpha=0.8 X/P=0.3                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=0.8 X/P=0.5                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.6%  builder margin 6.38%
+  alpha=0.8 X/P=1.0                            top1 11.5% top3 32.9% HHI 0.101  proposer gets 93.9%  builder margin 6.15%
+  alpha=1.5 X/P=0.0                            top1 10.8% top3 31.9% HHI 0.100  proposer gets 93.4%  builder margin 6.64%
+  alpha=1.5 X/P=0.05                           top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.4%  builder margin 6.61%
+  alpha=1.5 X/P=0.1                            top1 10.8% top3 31.7% HHI 0.100  proposer gets 93.4%  builder margin 6.58%
+  alpha=1.5 X/P=0.2                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.53%
+  alpha=1.5 X/P=0.3                            top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  alpha=1.5 X/P=0.5                            top1 11.1% top3 32.2% HHI 0.101  proposer gets 93.6%  builder margin 6.38%
+  alpha=1.5 X/P=1.0                            top1 100.0% top3 100.0% HHI 1.000  proposer gets 61.2%  builder margin 38.84%
+========================================================================
+3. POLICY: pooling below threshold (alpha = 1.5, X/s = 2): never tips, shown for completeness
+  shared=0.00                                  top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  shared=0.25                                  top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  shared=0.50                                  top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  shared=0.75                                  top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  shared=0.90                                  top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  shared=1.00                                  top1 10.8% top3 31.9% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+========================================================================
+4. HETEROGENEOUS SKILL, no flow feedback vs feedback (q = 0.06,0.04,0.02,0,... ; X/P = 0.3)
+  skill gap, alpha=0.0                         top1 17.3% top3 40.8% HHI 0.108  proposer gets 93.5%  builder margin 6.52%
+  skill gap, alpha=0.8                         top1 21.3% top3 46.2% HHI 0.118  proposer gets 93.4%  builder margin 6.64%
+  skill gap, alpha=1.0                         top1 24.4% top3 48.9% HHI 0.128  proposer gets 93.2%  builder margin 6.75%
+========================================================================
+5. SENSITIVITY: skill noise s (alpha = 0.8, X/P = 0.3) and seeds
+  s=0.05                                       top1 11.0% top3 32.1% HHI 0.100  proposer gets 97.5%  builder margin 2.46%
+  s=0.1                                        top1 10.8% top3 31.8% HHI 0.100  proposer gets 95.4%  builder margin 4.60%
+  s=0.15                                       top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.5%  builder margin 6.48%
+  s=0.3                                        top1 10.8% top3 31.8% HHI 0.100  proposer gets 89.1%  builder margin 10.94%
+  seed=1                                       top1 10.7% top3 31.5% HHI 0.100  proposer gets 93.7%  builder margin 6.31%
+  seed=2                                       top1 11.0% top3 32.4% HHI 0.101  proposer gets 93.6%  builder margin 6.40%
+  seed=3                                       top1 11.1% top3 32.0% HHI 0.100  proposer gets 93.5%  builder margin 6.45%
+========================================================================
+6. PUBLISHED FIGURES FOR COMPARISON
+  Oz et al. (Oct 2023-Mar 2024): top 3 ~80% of blocks; margins beaverbuild 5.4%, rsync 3.25%, Titan 1.02%
+  beaverbuild aggregate: 7,342 ETH kept vs 49,872 ETH paid -> kept 12.8% of total value
+  Zhang et al. (Sep 2023-Aug 2025): exclusive flows 71% of trading revenue; Pahari-Canidio (2025) note Titan ~50%, top 3 >90%
+  Pahari-Canidio: exclusive txs paid 84% of fees in winning blocks (12.27 of 14.67 ETH)
+========================================================================
+7. TIPPING THRESHOLD: smallest X/s at which the market tips (top1 > 50%), by alpha (N = 10)
+  alpha=0.8: tips at X/s ~ 7.5  (alpha * X/s = 6.00)
+  alpha=1.0: tips at X/s ~ 5.75  (alpha * X/s = 5.75)
+  alpha=1.5: tips at X/s ~ 3.75  (alpha * X/s = 5.62)
+  alpha=2.0: tips at X/s ~ 2.5  (alpha * X/s = 5.00)
+  alpha=3.0: tips at X/s ~ 1.75  (alpha * X/s = 5.25)
+  Linearised gain at the symmetric state: G = alpha * c_N * N/(N-1) * X/s (rivals lose flow too); unstable when G > 1.
+  N=5: c_N = 0.233 -> predicted threshold alpha*X/s = 3.44
+  N=10: c_N = 0.154 -> predicted threshold alpha*X/s = 5.85
+  N=20: c_N = 0.093 -> predicted threshold alpha*X/s = 10.17
+========================================================================
+8. NEAR THE THRESHOLD WITH SKILL GAPS (q as in 4, alpha = 1.5): partial concentration
+  X/s=1.0                                      top1 22.4% top3 46.6% HHI 0.121  proposer gets 93.3%  builder margin 6.75%
+  X/s=2.0                                      top1 73.2% top3 81.1% HHI 0.544  proposer gets 88.5%  builder margin 11.54%
+  X/s=3.0                                      top1 93.5% top3 95.6% HHI 0.876  proposer gets 81.0%  builder margin 19.04%
+  X/s=4.0                                      top1 99.2% top3 99.4% HHI 0.983  proposer gets 74.0%  builder margin 26.04%
+  X/s=5.0                                      top1 100.0% top3 100.0% HHI 0.999  proposer gets 67.9%  builder margin 32.12%
+  and pooling at X/s = 5: 
+  X/s=5 shared=0.5                             top1 86.6% top3 90.9% HHI 0.753  proposer gets 85.1%  builder margin 14.91%
+  X/s=5 shared=0.8                             top1 22.4% top3 46.6% HHI 0.121  proposer gets 93.6%  builder margin 6.44%
+========================================================================
+9. HYSTERESIS: start from a tipped state (builder 0 holds 91% of flow), alpha = 1.5, identical builders
+  start tipped, X/s=1.0                        top1 10.8% top3 31.8% HHI 0.100  proposer gets 93.4%  builder margin 6.56%
+  start tipped, X/s=2.0                        top1 38.8% top3 53.2% HHI 0.192  proposer gets 92.6%  builder margin 7.41%
+  start tipped, X/s=3.0                        top1 89.2% top3 92.0% HHI 0.797  proposer gets 83.5%  builder margin 16.47%
+  start tipped, X/s=3.5                        top1 95.0% top3 96.2% HHI 0.902  proposer gets 79.8%  builder margin 20.22%
+  start tipped, X/s=5.0                        top1 99.9% top3 100.0% HHI 0.997  proposer gets 69.8%  builder margin 30.23%
+  start tipped with lasting skill advantages (q as in 4) and pooling, X/s = 5:
+  start tipped, X/s=5 shared=0.0               top1 100.0% top3 100.0% HHI 0.999  proposer gets 67.9%  builder margin 32.12%
+  start tipped, X/s=5 shared=0.5               top1 86.6% top3 90.9% HHI 0.753  proposer gets 85.1%  builder margin 14.91%
+  start tipped, X/s=5 shared=0.8               top1 22.4% top3 46.6% HHI 0.121  proposer gets 93.6%  builder margin 6.44%

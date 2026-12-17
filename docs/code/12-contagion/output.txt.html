@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-contagion/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/12-contagion</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>==============================================================================
+A. LIQUIDATION SPIRAL vs ORACLE DESIGN
+  Collateral 1.0 (units), threshold 0.8, bonus 5%, close factor 50%, health factors 1.05 + lognormal excess (median HF 1.6, log-sd 0.6 on the excess).
+  Depth = asset reserve of the pool liquidators sell into, relative to total collateral.
+  depth 10.00 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 20.4% (sold 0.03, bad debt  0.0%) | shock 30%: final fall 32.6% (sold 0.23, bad debt  0.0%)
+  depth 5.00 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 20.9% (sold 0.03, bad debt  0.0%) | shock 30%: final fall 36.9% (sold 0.32, bad debt  0.0%)
+  depth 2.00 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 23.3% (sold 0.05, bad debt  0.0%) | shock 30%: final fall 63.1% (sold 0.90, bad debt  0.2%)
+  depth 1.00 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 77.2% (sold 0.97, bad debt  3.9%) | shock 30%: final fall 78.8% (sold 0.98, bad debt  7.0%)
+  depth 0.50 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 89.4% (sold 0.98, bad debt 16.9%) | shock 30%: final fall 90.0% (sold 0.99, bad debt 16.2%)
+  depth 0.25 | shock 10%: final fall 10.0% (sold 0.00, bad debt  0.0%) | shock 20%: final fall 96.1% (sold 0.99, bad debt 35.3%) | shock 30%: final fall 96.2% (sold 0.99, bad debt 34.4%)
+  Amplification = final fall / initial shock:
+   depth 10.00: 1.00x  1.02x  1.09x
+   depth 5.00: 1.00x  1.04x  1.23x
+   depth 2.00: 1.00x  1.16x  2.10x
+   depth 1.00: 1.00x  3.86x  2.63x
+   depth 0.50: 1.00x  4.47x  3.00x
+   depth 0.25: 1.00x  4.80x  3.21x
+  Spiral threshold for a 20% shock, by depth
+   depth   20: amplification  1.01x, bad debt  0.0%
+   depth   10: amplification  1.02x, bad debt  0.0%
+   depth    5: amplification  1.04x, bad debt  0.0%
+   depth    3: amplification  1.08x, bad debt  0.0%
+   depth  2.5: amplification  1.11x, bad debt  0.0%
+   depth    2: amplification  1.16x, bad debt  0.0%
+   depth  1.5: amplification  3.36x, bad debt  0.1%
+   depth    1: amplification  3.86x, bad debt  3.9%
+  Static liquidation curve: collateral sold per unit fall in log price, s(p); runaway where 2*s(p)/depth &gt; 1
+   p=0.95: s = -0.00  -&gt; critical depth 2s = -0.00
+   p=0.90: s = -0.00  -&gt; critical depth 2s = -0.00
+   p=0.85: s =  0.14  -&gt; critical depth 2s =  0.27
+   p=0.80: s =  1.01  -&gt; critical depth 2s =  2.01
+   p=0.75: s =  1.29  -&gt; critical depth 2s =  2.58
+   p=0.70: s =  2.17  -&gt; critical depth 2s =  4.34
+   p=0.60: s =  2.00  -&gt; critical depth 2s =  4.00
+   max over p in [0.7, 1]: critical depth 4.51
+  Note: D is the pool&#39;s asset reserve BEFORE the shock; after an outside sale to price p it is D/sqrt(p),
+  so the runaway condition in terms of pre-shock depth is D &lt; 2 s(p) sqrt(p).
+   p=0.80: critical pre-shock depth 2 s sqrt(p) = 1.80
+   p=0.75: critical pre-shock depth 2 s sqrt(p) = 2.23
+   p=0.70: critical pre-shock depth 2 s sqrt(p) = 3.63
+  Lowest starting health factor: 1.129 -&gt; first liquidation below price 0.885
+  Hard peg (oracle reports par) when the asset&#39;s true value falls (no liquidations happen):
+   true value 0.97: liquidations sold 0.00; bad debt  0.0% of debt
+   true value 0.90: liquidations sold 0.00; bad debt  0.0% of debt
+   true value 0.75: liquidations sold 0.00; bad debt  0.0% of debt
+   true value 0.50: liquidations sold 0.00; bad debt  7.2% of debt
+   true value 0.26: liquidations sold 0.00; bad debt 47.2% of debt
+  Same falls with a market oracle and deep liquidity (depth 10), losses valued at the TRUE value:
+   fall to 0.97: one-step jump bad debt  0.0%; gradual (20 steps) bad debt  0.0%
+   fall to 0.90: one-step jump bad debt  0.0%; gradual (20 steps) bad debt  0.0%
+   fall to 0.75: one-step jump bad debt  0.0%; gradual (20 steps) bad debt  0.0%
+   fall to 0.50: one-step jump bad debt  9.8%; gradual (20 steps) bad debt  0.0%
+   fall to 0.26: one-step jump bad debt 49.7%; gradual (20 steps) bad debt  0.0%
+  Market oracle, thin liquidity (depth 1), true value as above, gradual fall (20 steps):
+   true value 0.90: final pool price 0.900; bad debt at true value  0.0%
+   true value 0.75: final pool price 0.211; bad debt at true value  3.6%
+   true value 0.50: final pool price 0.142; bad debt at true value  4.6%
+==============================================================================
+B. LOOPING: deposit, borrow at loan-to-value l, buy more collateral, redeposit (to the limit)
+  Gross exposure per $1 of equity = 1/(1-l); lender loss per $1 of loans if collateral falls to v: max(0, 1 - v/l)
+  l=0.50: exposure   2.0x; equity wiped at a fall of 50%; lender loss v=0.95:  0.0%  v=0.90:  0.0%  v=0.75:  0.0%  v=0.26: 48.0%
+  l=0.75: exposure   4.0x; equity wiped at a fall of 25%; lender loss v=0.95:  0.0%  v=0.90:  0.0%  v=0.75:  0.0%  v=0.26: 65.3%
+  l=0.80: exposure   5.0x; equity wiped at a fall of 20%; lender loss v=0.95:  0.0%  v=0.90:  0.0%  v=0.75:  6.2%  v=0.26: 67.5%
+  l=0.90: exposure  10.0x; equity wiped at a fall of 10%; lender loss v=0.95:  0.0%  v=0.90:  0.0%  v=0.75: 16.7%  v=0.26: 71.1%
+  l=0.93: exposure  14.3x; equity wiped at a fall of 7%; lender loss v=0.95:  0.0%  v=0.90:  3.2%  v=0.75: 19.4%  v=0.26: 72.0%
+  Stream/xUSD (community estimate): backing $170M vs liabilities $530M -&gt; backing ratio 0.32 (liabilities/backing 3.1x); traded low 0.26
+==============================================================================
+C. DEPENDENCY GRAPH (stylised, $bn; anchors sourced in the paper, others illustrative)
+  Loss given failure by link: collateral 25%, backing 60%, underlying 60%, oracle 10%, liquidity 10%
+  USDT            losses   4.42 (direct  1.65), further failures 3, longest path 2: Aave, Pendle_PT, USDe
+  USDe            losses   3.37 (direct  3.37), further failures 2, longest path 1: Aave, Pendle_PT
+  USDC            losses   3.30 (direct  3.30), further failures 3, longest path 1: Aave, Morpho_vaults, Sky_USDS
+  stETH           losses   1.50 (direct  1.50), further failures 1, longest path 1: Aave
+  Pendle_PT       losses   1.05 (direct  1.05), further failures 1, longest path 1: Aave
+  ChainlinkETH    losses   0.90 (direct  0.90), further failures 2, longest path 1: Aave, Morpho_vaults
+  Sky_USDS        losses   0.25 (direct  0.25), further failures 0, longest path 0: -
+  xUSD            losses   0.11 (direct  0.10), further failures 2, longest path 1: Curator_A, deUSD
+  Curve_pools     losses   0.05 (direct  0.05), further failures 0, longest path 0: -
+  deUSD           losses   0.01 (direct  0.01), further failures 0, longest path 0: -
+  Sensitivity: halve every buffer
+  USDe            losses   3.37, further failures 2: Aave, Pendle_PT
+  stETH           losses   1.50, further failures 1: Aave
+  xUSD            losses   0.11, further failures 3: Curator_A, Euler_vaults, deUSD
+  ChainlinkETH    losses   0.90, further failures 2: Aave, Morpho_vaults
+  USDC            losses   6.07, further failures 5: Aave, Morpho_vaults, Pendle_PT, Sky_USDS, USDe
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14-prediction-markets/predict.py · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/14-prediction-markets</a> / predict.py · <a href="predict.py">raw</a></p>
+
+<article>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Paper 14, Markets That Predict. numpy only; fixed seeds.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">1. What a price is: equal-wealth risk-neutral traders (Manski) vs log utility (Wolfers-Zitzewitz).</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">2. Counting evidence: markets, events and dollars. Design effect of clustering; effective sample of dollar-weighted returns (1/HHI).</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">3. Reproducing the aggregation flip: equal-child vs equal-parent vs pooled-dollar longshot returns.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">4. Calibration power: how many independent events to detect a recalibration slope of 1.1.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">5. The insider&#39;s arithmetic (CFTC v. Van Dyke) and the LMSR subsidy bound.&quot;&quot;&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np, math</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hdr(s): <span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">+</span><span class="st">&quot;=&quot;</span><span class="op">*</span><span class="dv">74</span><span class="op">+</span><span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">+</span>s<span class="op">+</span><span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">+</span><span class="st">&quot;=&quot;</span><span class="op">*</span><span class="dv">74</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------- 1</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>hdr(<span class="st">&quot;1. What a price is&quot;</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>rng<span class="op">=</span>np.random.default_rng(<span class="dv">1401</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eq_price_riskneutral(q, w):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># yes-buyers (q&gt;p) spend all wealth on yes; no-buyers on no. clear: sum_{q&gt;p} w/p = sum_{q&lt;p} w/(1-p)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    lo,hi<span class="op">=</span><span class="fl">1e-6</span>,<span class="dv">1</span><span class="op">-</span><span class="fl">1e-6</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        p<span class="op">=</span>(lo<span class="op">+</span>hi)<span class="op">/</span><span class="dv">2</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        excess <span class="op">=</span> w[q<span class="op">&gt;</span>p].<span class="bu">sum</span>()<span class="op">/</span>p <span class="op">-</span> w[q<span class="op">&lt;</span>p].<span class="bu">sum</span>()<span class="op">/</span>(<span class="dv">1</span><span class="op">-</span>p)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> excess<span class="op">&gt;</span><span class="dv">0</span>: lo<span class="op">=</span>p</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>: hi<span class="op">=</span>p</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span><span class="st">&#39;belief distribution&#39;</span><span class="sc">:34s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;mean&#39;</span><span class="sc">:&gt;6s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;median&#39;</span><span class="sc">:&gt;7s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;RN price&#39;</span><span class="sc">:&gt;9s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">&#39;log price&#39;</span><span class="sc">:&gt;9s}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name,ab <span class="kw">in</span> {<span class="st">&quot;symmetric Beta(8,8)&quot;</span>:(<span class="dv">8</span>,<span class="dv">8</span>),<span class="st">&quot;skewed Beta(2,8)&quot;</span>:(<span class="dv">2</span>,<span class="dv">8</span>),<span class="st">&quot;skewed Beta(1.2,6)&quot;</span>:(<span class="fl">1.2</span>,<span class="dv">6</span>),<span class="st">&quot;bimodal 0.5Beta(2,20)+0.5Beta(20,2)&quot;</span>:<span class="va">None</span>}.items():</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ab <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        q<span class="op">=</span>np.concatenate([rng.beta(<span class="dv">2</span>,<span class="dv">20</span>,<span class="dv">50000</span>),rng.beta(<span class="dv">20</span>,<span class="dv">2</span>,<span class="dv">50000</span>)])</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        q<span class="op">=</span>rng.beta(ab[<span class="dv">0</span>],ab[<span class="dv">1</span>],<span class="dv">100000</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    w<span class="op">=</span>np.ones_like(q)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    p_rn<span class="op">=</span>eq_price_riskneutral(q,w)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    p_log<span class="op">=</span>np.average(q,weights<span class="op">=</span>w)   <span class="co"># log utility, equal wealth: price = wealth-weighted mean belief</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>name<span class="sc">:34s}</span><span class="ss"> </span><span class="sc">{</span>q<span class="sc">.</span>mean()<span class="sc">:6.3f}</span><span class="ss"> </span><span class="sc">{</span>np<span class="sc">.</span>median(q)<span class="sc">:7.3f}</span><span class="ss"> </span><span class="sc">{</span>p_rn<span class="sc">:9.3f}</span><span class="ss"> </span><span class="sc">{</span>p_log<span class="sc">:9.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># wealth correlated with belief</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>q<span class="op">=</span>rng.beta(<span class="dv">2</span>,<span class="dv">8</span>,<span class="dv">100000</span>)<span class="op">;</span> w<span class="op">=</span>np.exp(<span class="fl">0.5</span><span class="op">*</span>(q<span class="op">-</span>q.mean())<span class="op">/</span>q.std())<span class="op">;</span> w<span class="op">/=</span>w.mean()   <span class="co"># wealth rises ~65% per sd of belief</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;skewed Beta(2,8), wealth rising with belief: RN </span><span class="sc">{</span>eq_price_riskneutral(q,w)<span class="sc">:.3f}</span><span class="ss">, log </span><span class="sc">{</span>np<span class="sc">.</span>average(q,weights<span class="op">=</span>w)<span class="sc">:.3f}</span><span class="ss">, mean belief </span><span class="sc">{</span>q<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------- 2</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>hdr(<span class="st">&quot;2. Counting evidence: markets, events, dollars&quot;</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m,rho <span class="kw">in</span> [(<span class="fl">2.13</span>,<span class="fl">0.0</span>),(<span class="fl">2.13</span>,<span class="fl">0.3</span>),(<span class="dv">5</span>,<span class="fl">0.3</span>),(<span class="dv">20</span>,<span class="fl">0.1</span>),(<span class="dv">20</span>,<span class="fl">0.3</span>)]:</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    deff<span class="op">=</span><span class="dv">1</span><span class="op">+</span>(m<span class="op">-</span><span class="dv">1</span>)<span class="op">*</span>rho</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;markets/event </span><span class="sc">{</span>m<span class="sc">:5.2f}</span><span class="ss">, intra-event corr </span><span class="sc">{</span>rho<span class="sc">:.1f}</span><span class="ss">: design effect </span><span class="sc">{</span>deff<span class="sc">:5.2f}</span><span class="ss">; 210,322 markets ~ </span><span class="sc">{</span><span class="dv">210322</span><span class="op">/</span>deff<span class="sc">:9,.0f}</span><span class="ss"> independent&quot;</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Yale study: 98,906 events, 210,322 markets -&gt;&quot;</span>, <span class="ss">f&quot;</span><span class="sc">{</span><span class="dv">210322</span><span class="op">/</span><span class="dv">98906</span><span class="sc">:.2f}</span><span class="ss"> markets per event&quot;</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co"># dollar concentration: lognormal spend per event; 1/HHI over 50 draws, and its population value n*exp(-sigma^2)</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sg <span class="kw">in</span> [<span class="fl">1.5</span>,<span class="fl">2.0</span>,<span class="fl">2.5</span>,<span class="fl">3.0</span>]:</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    vals<span class="op">=</span>[]<span class="op">;</span> top<span class="op">=</span>[]</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">50</span>):</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span>np.random.default_rng(<span class="dv">1000</span><span class="op">+</span>seed).lognormal(<span class="dv">0</span>,sg,<span class="dv">98906</span>)<span class="op">;</span> sh<span class="op">=</span>x<span class="op">/</span>x.<span class="bu">sum</span>()</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        vals.append(<span class="dv">1</span><span class="op">/</span>(sh<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>())<span class="op">;</span> top.append(np.sort(sh)[<span class="op">-</span><span class="dv">989</span>:].<span class="bu">sum</span>())</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    vals<span class="op">=</span>np.array(vals)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;event spend lognormal sigma </span><span class="sc">{</span>sg<span class="sc">}</span><span class="ss">: 1/HHI median </span><span class="sc">{</span>np<span class="sc">.</span>median(vals)<span class="sc">:8,.0f}</span><span class="ss"> (5-95%: </span><span class="sc">{</span>np<span class="sc">.</span>percentile(vals,<span class="dv">5</span>)<span class="sc">:7,.0f}</span><span class="ss">-</span><span class="sc">{</span>np<span class="sc">.</span>percentile(vals,<span class="dv">95</span>)<span class="sc">:7,.0f}</span><span class="ss">); population n*exp(-s^2) </span><span class="sc">{</span><span class="dv">98906</span><span class="op">*</span>math<span class="sc">.</span>exp(<span class="op">-</span>sg<span class="op">*</span>sg)<span class="sc">:8,.0f}</span><span class="ss">; top 1% hold </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>np<span class="sc">.</span>median(top)<span class="sc">:.0f}</span><span class="ss">% of dollars&quot;</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------- 3</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>hdr(<span class="st">&quot;3. The aggregation flip, reproduced&quot;</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simulate(n_events<span class="op">=</span><span class="dv">20000</span>, seed<span class="op">=</span><span class="dv">11</span>, kids_mean<span class="op">=</span><span class="fl">2.13</span>, spend_sigma<span class="op">=</span><span class="fl">2.0</span>, true_ret<span class="op">=-</span><span class="fl">0.063</span>):</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Longshot markets priced U(0.01,0.10). True prob = p*(1+true_ret), so every contract&#39;s expected</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="co">    hold-to-resolution return is true_ret (calibrated to Cardozo &amp; Rivero-Wildemauwe&#39;s equal-weighted -6.30%).</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="co">    Children of an event are mutually exclusive outcomes: one uniform draw per event, at most one child wins.</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="co">    Spending per event lognormal(0, spend_sigma), split equally across children.&quot;&quot;&quot;</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    r<span class="op">=</span>np.random.default_rng(seed)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    kids<span class="op">=</span><span class="dv">1</span><span class="op">+</span>r.poisson(kids_mean<span class="op">-</span><span class="dv">1</span>,n_events)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    ev<span class="op">=</span>np.repeat(np.arange(n_events),kids)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    p<span class="op">=</span>r.uniform(<span class="fl">0.01</span>,<span class="fl">0.10</span>,ev.size)<span class="op">;</span> t<span class="op">=</span>p<span class="op">*</span>(<span class="dv">1</span><span class="op">+</span>true_ret)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="co"># cumulative intervals within event</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    cum<span class="op">=</span>np.cumsum(t)<span class="op">;</span> start<span class="op">=</span>np.r_[<span class="dv">0</span>,np.cumsum(kids)[:<span class="op">-</span><span class="dv">1</span>]]</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    base<span class="op">=</span>np.repeat(cum[start]<span class="op">-</span>t[start],kids)          <span class="co"># cumulative before event&#39;s first child</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    lo<span class="op">=</span>cum<span class="op">-</span>t<span class="op">-</span>base<span class="op">;</span> hi<span class="op">=</span>cum<span class="op">-</span>base</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    u<span class="op">=</span>np.repeat(r.uniform(size<span class="op">=</span>n_events),kids)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    win<span class="op">=</span>((u<span class="op">&gt;=</span>lo)<span class="op">&amp;</span>(u<span class="op">&lt;</span>hi)).astype(<span class="bu">float</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    ret<span class="op">=</span>win<span class="op">/</span>p<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    spend<span class="op">=</span>r.lognormal(<span class="dv">0</span>,spend_sigma,n_events)</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    dollars<span class="op">=</span>spend[ev]<span class="op">/</span>kids[ev]</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>    child<span class="op">=</span>ret.mean()</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    parent<span class="op">=</span>np.bincount(ev,weights<span class="op">=</span>ret)<span class="op">/</span>kids</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    pooled<span class="op">=</span>(dollars<span class="op">*</span>ret).<span class="bu">sum</span>()<span class="op">/</span>dollars.<span class="bu">sum</span>()</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> child, parent.mean(), pooled</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;every contract&#39;s true expected return: -6.3% (calibrated to the published equal-weighted estimate)&quot;</span>)</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;published: equal-child -6.30% (95% CI width 4.16 pts); pooled -19.35% (CI -46.99 to +8.30, width 55.3 pts)&quot;</span>)</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sg <span class="kw">in</span> [<span class="fl">1.5</span>,<span class="fl">2.0</span>,<span class="fl">2.5</span>]:</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    res<span class="op">=</span>np.array([simulate(seed<span class="op">=</span>s_,spend_sigma<span class="op">=</span>sg) <span class="cf">for</span> s_ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>,<span class="dv">41</span>)])</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>    sd<span class="op">=</span><span class="dv">100</span><span class="op">*</span>res.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;spend sigma </span><span class="sc">{</span>sg<span class="sc">}</span><span class="ss">: sd over 40 seeds child </span><span class="sc">{</span>sd[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss">, parent </span><span class="sc">{</span>sd[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">, pooled </span><span class="sc">{</span>sd[<span class="dv">2</span>]<span class="sc">:.1f}</span><span class="ss"> pts -&gt; 95% width child </span><span class="sc">{</span><span class="fl">3.92</span><span class="op">*</span>sd[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss">, pooled </span><span class="sc">{</span><span class="fl">3.92</span><span class="op">*</span>sd[<span class="dv">2</span>]<span class="sc">:.1f}</span><span class="ss">; pooled&gt;0 in </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>(res[:,<span class="dv">2</span>]<span class="op">&gt;</span><span class="dv">0</span>)<span class="sc">.</span>mean()<span class="sc">:.0f}</span><span class="ss">% of seeds; pooled &lt;-19.35 in </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>(res[:,<span class="dv">2</span>]<span class="op">&lt;-</span><span class="fl">0.1935</span>)<span class="sc">.</span>mean()<span class="sc">:.0f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;first eight seeds at spend sigma 2.0:&quot;</span>)</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>,<span class="dv">9</span>):</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>    c,pp,pool<span class="op">=</span>simulate(seed<span class="op">=</span>seed)</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;seed </span><span class="sc">{</span>seed<span class="sc">}</span><span class="ss">: equal-child </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>c<span class="sc">:6.1f}</span><span class="ss">%  equal-parent </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>pp<span class="sc">:6.1f}</span><span class="ss">%  pooled-dollar </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>pool<span class="sc">:7.1f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------- 4</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>hdr(<span class="st">&quot;4. Power: independent events needed to detect recalibration slope b&quot;</span>)</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit(x): <span class="cf">return</span> np.log(x<span class="op">/</span>(<span class="dv">1</span><span class="op">-</span>x))</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_slope(p,y,iters<span class="op">=</span><span class="dv">25</span>):</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>    X<span class="op">=</span>np.column_stack([np.ones_like(p),logit(p)])<span class="op">;</span> beta<span class="op">=</span>np.zeros(<span class="dv">2</span>)</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(iters):</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>        eta<span class="op">=</span>X<span class="op">@</span>beta<span class="op">;</span> mu<span class="op">=</span><span class="dv">1</span><span class="op">/</span>(<span class="dv">1</span><span class="op">+</span>np.exp(<span class="op">-</span>eta))<span class="op">;</span> W<span class="op">=</span>mu<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>mu)</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>        g<span class="op">=</span>X.T<span class="op">@</span>(y<span class="op">-</span>mu)<span class="op">;</span> H<span class="op">=</span>(X<span class="op">*</span>W[:,<span class="va">None</span>]).T<span class="op">@</span>X</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>        beta<span class="op">+=</span>np.linalg.solve(H,g)</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>    cov<span class="op">=</span>np.linalg.inv(H)<span class="op">;</span> <span class="cf">return</span> beta[<span class="dv">1</span>], math.sqrt(cov[<span class="dv">1</span>,<span class="dv">1</span>])</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>r<span class="op">=</span>np.random.default_rng(<span class="dv">1402</span>)</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b_true <span class="kw">in</span> [<span class="fl">1.112</span>,<span class="fl">1.05</span>]:</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> [<span class="dv">500</span>,<span class="dv">2000</span>,<span class="dv">8000</span>,<span class="dv">32000</span>]:</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>        rej<span class="op">=</span><span class="dv">0</span><span class="op">;</span> ses<span class="op">=</span>[]</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> rep <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>):</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>            p<span class="op">=</span>np.clip(r.beta(<span class="fl">0.6</span>,<span class="fl">0.6</span>,n),<span class="fl">0.01</span>,<span class="fl">0.99</span>)</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>            truep<span class="op">=</span><span class="dv">1</span><span class="op">/</span>(<span class="dv">1</span><span class="op">+</span>np.exp(<span class="op">-</span>b_true<span class="op">*</span>logit(p)))</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>            y<span class="op">=</span>(r.uniform(size<span class="op">=</span>n)<span class="op">&lt;</span>truep).astype(<span class="bu">float</span>)</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>            b,se<span class="op">=</span>fit_slope(p,y)<span class="op">;</span> ses.append(se)</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">abs</span>(b<span class="op">-</span><span class="dv">1</span>)<span class="op">/</span>se<span class="op">&gt;</span><span class="fl">1.96</span>: rej<span class="op">+=</span><span class="dv">1</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>        n80<span class="op">=</span>n<span class="op">*</span>(np.mean(ses)<span class="op">*</span>(<span class="fl">1.96</span><span class="op">+</span><span class="fl">0.84</span>)<span class="op">/</span>(b_true<span class="op">-</span><span class="dv">1</span>))<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;true slope </span><span class="sc">{</span>b_true<span class="sc">}</span><span class="ss">: n=</span><span class="sc">{</span>n<span class="sc">:6,d}</span><span class="ss"> independent events -&gt; power </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>rej<span class="op">/</span><span class="dv">200</span><span class="sc">:5.1f}</span><span class="ss">%  (mean se </span><span class="sc">{</span>np<span class="sc">.</span>mean(ses)<span class="sc">:.3f}</span><span class="ss">; implied n for 80% power </span><span class="sc">{</span>n80<span class="sc">:,.0f}</span><span class="ss">)&quot;</span>)</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------------------------------------------- 5</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>hdr(<span class="st">&quot;5. The insider&#39;s arithmetic and the market maker&#39;s bound&quot;</span>)</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>shares<span class="op">=</span><span class="dv">436_000</span><span class="op">;</span> profit<span class="op">=</span><span class="dv">404_000</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>cost<span class="op">=</span>shares<span class="op">-</span>profit</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;CFTC v. Van Dyke: </span><span class="sc">{</span>shares<span class="sc">:,}</span><span class="ss"> shares, profit $</span><span class="sc">{</span>profit<span class="sc">:,}</span><span class="ss"> -&gt; if all from this contract: average cost </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>cost<span class="op">/</span>shares<span class="sc">:.1f}</span><span class="ss"> cents; stake $</span><span class="sc">{</span>cost<span class="sc">:,}</span><span class="ss">; payout x</span><span class="sc">{</span>shares<span class="op">/</span>cost<span class="sc">:.1f}</span><span class="ss">; profit x</span><span class="sc">{</span>profit<span class="op">/</span>cost<span class="sc">:.1f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LMSR, binary: shares to move p0-&gt;p1 = b[logit p1 - logit p0]; cost = b ln((1-p0)/(1-p1)); sponsor&#39;s worst case from 50/50 = b ln 2&quot;</span>)</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit_(x): <span class="cf">return</span> math.log(x<span class="op">/</span>(<span class="dv">1</span><span class="op">-</span>x))</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> outcomes <span class="kw">in</span> [<span class="dv">2</span>,<span class="dv">5</span>,<span class="dv">20</span>]:</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> B <span class="kw">in</span> [<span class="dv">1_000</span>,<span class="dv">100_000</span>]:</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>        b<span class="op">=</span>B<span class="op">/</span>math.log(outcomes)</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>        line<span class="op">=</span><span class="ss">f&quot;LMSR outcomes=</span><span class="sc">{</span>outcomes<span class="sc">:2d}</span><span class="ss">, subsidy $</span><span class="sc">{</span>B<span class="sc">:&gt;7,}</span><span class="ss">: b=</span><span class="sc">{</span>b<span class="sc">:&gt;9,.0f}</span><span class="ss">&quot;</span></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> outcomes<span class="op">==</span><span class="dv">2</span>:</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>            c1<span class="op">=</span>b<span class="op">*</span>math.log(<span class="fl">0.5</span><span class="op">/</span><span class="fl">0.4</span>)</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>            q<span class="op">=</span>b<span class="op">*</span>(logit_(<span class="fl">0.99</span>)<span class="op">-</span>logit_(<span class="fl">0.07</span>))<span class="op">;</span> c<span class="op">=</span>b<span class="op">*</span>math.log(<span class="fl">0.93</span><span class="op">/</span><span class="fl">0.01</span>)</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>            line<span class="op">+=</span><span class="ss">f&quot;; cost 50c-&gt;60c $</span><span class="sc">{</span>c1<span class="sc">:,.0f}</span><span class="ss">; 7c-&gt;99c: pays $</span><span class="sc">{</span>c<span class="sc">:,.0f}</span><span class="ss"> for </span><span class="sc">{</span>q<span class="sc">:,.0f}</span><span class="ss"> shares, profit if yes $</span><span class="sc">{</span>q<span class="op">-</span>c<span class="sc">:,.0f}</span><span class="ss">&quot;</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(line)</span></code></pre></div>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>

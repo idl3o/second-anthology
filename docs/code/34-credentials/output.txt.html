@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>34-credentials/output.txt · The Second Anthology</title>
+
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="../../index.html">The Second Anthology</a>
+<span class="navlinks"><a href="../../index.html#papers">Papers</a><a href="../../plan.html">Plan</a><a href="../../errata.html">Errata</a><a href="../../code/index.html">Code</a></span>
+</div></nav>
+<div class="wrap layout">
+
+<main class="paper wide">
+<p class="crumbs"><a href="index.html">code/34-credentials</a> / output.txt · <a href="output.txt">raw</a></p>
+
+<article>
+<pre><code>========================================================================
+1. Prop 1: anonymity set by disclosure
+========================================================================
+  US 2000 uniform model: cells 1.93e+09, mean per cell 0.146, P(unique) = e^-lam = 86% (Golle measured 63%; Sweeney 87%)
+    ZIP-size dispersion sigma=0.0: P(unique) = 86%
+    ZIP-size dispersion sigma=1.0: P(unique) = 72%
+    ZIP-size dispersion sigma=1.5: P(unique) = 57%
+    ZIP-size dispersion sigma=2.0: P(unique) = 40%
+  -&gt; uniform model overstates uniqueness; heterogeneity in ZIP size brings it toward Golle&#39;s 63%
+  Germany, ~62m adults aged 18-80, uniform model: expected people sharing the disclosed values
+    over 18 (1 bit)               : ~62,000,000.0   P(unique)=0.00
+    age in years                  : ~984,127.0   P(unique)=0.00
+    birth year + month            : ~82,010.6   P(unique)=0.00
+    full birth date               : ~2,696.2   P(unique)=0.00
+    full birth date + sex         : ~1,348.1   P(unique)=0.00
+    birth date + sex + postcode   : ~0.2   P(unique)=0.85
+
+========================================================================
+2. Prop 2: linkability under batch issuance
+========================================================================
+  If n presentations draw from a batch of B single-use credentials, reusing when exhausted:
+     10 presentations/month, batch  10: linkable pairs to colluding verifiers ~0; fresh batch needed every 30 days
+     10 presentations/month, batch  30: linkable pairs to colluding verifiers ~0; fresh batch needed every 90 days
+     10 presentations/month, batch  50: linkable pairs to colluding verifiers ~0; fresh batch needed every 150 days
+     10 presentations/month, batch 100: linkable pairs to colluding verifiers ~0; fresh batch needed every 300 days
+     30 presentations/month, batch  10: linkable pairs to colluding verifiers ~30; fresh batch needed every 10 days
+     30 presentations/month, batch  30: linkable pairs to colluding verifiers ~0; fresh batch needed every 30 days
+     30 presentations/month, batch  50: linkable pairs to colluding verifiers ~0; fresh batch needed every 50 days
+     30 presentations/month, batch 100: linkable pairs to colluding verifiers ~0; fresh batch needed every 100 days
+    100 presentations/month, batch  10: linkable pairs to colluding verifiers ~450; fresh batch needed every 3 days
+    100 presentations/month, batch  30: linkable pairs to colluding verifiers ~120; fresh batch needed every 9 days
+    100 presentations/month, batch  50: linkable pairs to colluding verifiers ~50; fresh batch needed every 15 days
+    100 presentations/month, batch 100: linkable pairs to colluding verifiers ~0; fresh batch needed every 30 days
+  Issuer + verifier collusion: issuer knows every credential in the batch -&gt; links all n presentations (batching does not help).
+  Secure-element key slots: if each single-use credential needs its own hardware key, B is bounded by slots.
+
+========================================================================
+3. Prop 3: lending an unlinkable age proof
+========================================================================
+    batch  10/month, borrower needs  2 proofs/month: one adult&#39;s batch covers up to 5 people in total, holder included
+    batch  10/month, borrower needs  5 proofs/month: one adult&#39;s batch covers up to 2 people in total, holder included
+    batch  10/month, borrower needs 10 proofs/month: one adult&#39;s batch covers up to 1 people in total, holder included
+    batch  30/month, borrower needs  2 proofs/month: one adult&#39;s batch covers up to 15 people in total, holder included
+    batch  30/month, borrower needs  5 proofs/month: one adult&#39;s batch covers up to 6 people in total, holder included
+    batch  30/month, borrower needs 10 proofs/month: one adult&#39;s batch covers up to 3 people in total, holder included
+    batch  50/month, borrower needs  2 proofs/month: one adult&#39;s batch covers up to 25 people in total, holder included
+    batch  50/month, borrower needs  5 proofs/month: one adult&#39;s batch covers up to 10 people in total, holder included
+    batch  50/month, borrower needs 10 proofs/month: one adult&#39;s batch covers up to 5 people in total, holder included
+  Binding all of a wallet&#39;s keys together stops pooling but links presentations: unlinkability and holder binding trade off.
+</code></pre>
+</article>
+
+</main>
+</div>
+<footer class="wrap foot">The Second Anthology · drafts, corrected in place; see the <a href="../../errata.html">errata</a>.</footer>
+<script>if(window.matchMedia("(max-width:900px)").matches){document.querySelectorAll(".toc details").forEach(function(d){d.open=false})}</script>
+</body>
+</html>
