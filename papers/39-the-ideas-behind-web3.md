@@ -234,7 +234,7 @@ Paper 1 (*What a Blockchain Is For*) treats what ledgers do. Paper 21 (*Ruling a
 
 ## Appendix A. Computation
 
-`code/39-ideas/ideas.py`, output in `output.txt`: fourteen ideas coded C/P/D (1/0.5/0) and classified by kind; mean by kind; all 3⁹ = 19,683 one-step recodings of the nine borderline ideas; gap distribution; adversarial recoding.
+`code/39-ideas/ideas.py`, output in `output.txt`: fourteen ideas coded C/P/D (1/0.5/0) and classified by kind; mean by kind; all 3¹¹ = 177,147 one-step recodings of the eleven borderline ideas; gap distribution; adversarial recoding.
 
 ## Claim status summary
 
@@ -328,3 +328,5 @@ Paper 1 (*What a Blockchain Is For*) treats what ledgers do. Paper 21 (*Ruling a
 [33] Council Directive (EU) 2023/2226 (DAC8) on administrative cooperation in taxation, crypto-asset reporting from 1 January 2026. https://eur-lex.europa.eu/eli/dir/2023/2226/oj
 
 *v0.2 (9 December 2026), after a fresh-reviewer cold read and reference audit: robustness restated (gap negative in some recodings, not only the adversarial one; now 11 borderline codes, 177,147 recodings, 97.8% positive); circularity of jurisdiction/taxation codes admitted and tested (gap 0.29); one definition of "kind" used, with the wider definition reported (gap 0.62); GENIUS freeze claim sourced to the statute; censorship sourced (63% OFAC-compliant blocks); crime and theft figures characterised correctly; privacy delistings and AMLR, DAC8 sourced; Storm prosecution noted; Wood "gave" Web 3.0 its blockchain meaning; time spans fixed; jurisdiction-evasion objection added; Golumbia's thesis described as ideology and discourse.*
+
+*Corrected in place, 18 December 2026: Appendix A's recoding count corrected to 3¹¹ = 177,147. See the errata.*

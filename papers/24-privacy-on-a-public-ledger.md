@@ -53,7 +53,7 @@ A *mixer* pools coins from many users and lets each withdraw to a new address, b
 
 ### 2.2 First principles
 
-The series asks seven questions of any system (paper 1). Three are central here. Who must be able to verify what (P2)? A ledger's validators must verify conservation and uniqueness of spending; they need not learn who paid whom, and zero-knowledge proofs show that verification and disclosure can be separated. Who bears the cost when things go wrong (P5)? With a transparent ledger, the cost of surveillance falls on users and the cost of crime detection falls on analysts; with private ledgers the costs shift. What does the system assume about outside information (P4)? Every privacy failure in this paper comes from outside the chain: an exchange record, a cookie, a timestamp read against a working day.
+Three questions are central here. Who must be able to verify what? A ledger's validators must verify conservation and uniqueness of spending; they need not learn who paid whom, and zero-knowledge proofs show that verification and disclosure can be separated. Who bears the cost when things go wrong? With a transparent ledger, the cost of surveillance falls on users and the cost of crime detection falls on analysts; with private ledgers the costs shift. What does the system assume about outside information? Every privacy failure in this paper comes from outside the chain: an exchange record, a cookie, a timestamp read against a working day.
 
 ## 3. State of the art
 
@@ -327,3 +327,5 @@ Paper 1 (What a Blockchain Is For) on verification; paper 10 (The Order of Thing
 ---
 
 *v0.2 changes (8 December 2026): after a cold read and reference audit, simulation figures in §4.3, §4.5 and §4.8 were brought into line with the final output; the false-merge result is now attributed to CoinJoin participation, not transitive contamination (no non-participant was affected); Proposition 3 restated as a threshold whose size the model does not establish, with the critical mass reported and the "defaults" claim softened; §7's lower-bound reply and §4.3's atypical-delay sentence corrected; Meiklejohn figures attributed to the ;login: version with the one-week condition; Möser–Narayanan false-positive rate corrected to 0.06 per cent and venue (FC 2022) added; Samourai described as a money-transmission case with a coordinator, and Storm's conviction and retrial added, with the tool-operator-gateway sequence offered as one reading; venue and date details added for [9], [10], [20].*
+
+*Corrected in place, 18 December 2026: a cross-reference to a list of seven questions in paper 1, which has no such list, removed with its labels. See the errata.*

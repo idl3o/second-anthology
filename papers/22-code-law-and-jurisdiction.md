@@ -6,7 +6,7 @@ part: "V. Governance, institutions and people"
 number: 22
 version: "v0.2 (draft)"
 date: 2026-12-08
-kind: "Original investigation (a coded liability map of nine cases across four jurisdictions, with a test of which rules fit), with a synthesis of the law in force in the US, EU, Netherlands and UK as of December 2026"
+kind: "Original investigation (a coded liability map of nine cases in three jurisdictions, read against EU law, with a test of which rules fit), with a synthesis of the law in force in the US, EU, Netherlands and UK as of December 2026"
 ---
 
 # Code, Law and Jurisdiction
@@ -340,3 +340,5 @@ Paper 1 (What a Blockchain Is For) for the replacement of trusted parties by rul
 ---
 
 *v0.2 draft, 8 December 2026. Changes from v0.1 after a cold read and reference audit: the governance factor narrowed to roles in protocol governance relied on by the case (company ownership not counted) and the coding of Samourai and Uniswap explained; Tulip recoded as abandoned (claim discontinued April 2024); a sensitivity test added (five contestable recodings), which showed the six-rule structure to be sensitive to single codes, so Proposition 2 now states the narrower pattern that survives every recoding (a service or profit together with control or knowledge); Lido moved out of the list of findings of liability; Pertsev's conviction described as resting on conscious acceptance, with the design-choice reasoning noted as Proposition 1's weak point; Storm's acquittal motion noted as still undecided in December 2026; § 1960's knowing-transmission limb, IEEPA's wording and the DOJ's August 2025 statement on decentralised software added; MiCA's 1 July 2026 date described as the end of the transitional period; the AMLR date given as 10 July 2027; the case count corrected to three legal systems; Risley's "defies logic" described as reiterated.*
+
+*Corrected in place, 18 December 2026: the front matter corrected to three jurisdictions, read against EU law. See the errata.*

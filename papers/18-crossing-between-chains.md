@@ -15,7 +15,7 @@ license: "CC BY 4.0"
 
 ## Abstract
 
-A blockchain can verify only its own history. To move value or messages between chains, something must tell the destination chain what happened on the source chain, and whatever does so is trusted. Bridges have been the largest single source of losses in the industry. This paper asks what each kind of bridge has to trust, where the losses actually came from, and what the newer designs change. It reaches four results. First, sorting twelve major bridge losses from 2021 to 2026, about $3.0 billion gross and $1.8 billion net of returns and recoveries, by trust model and by the layer that failed shows that bridges verified by an external committee account for about two-thirds of net losses. This agrees with an independent 2024 survey's 65.8 per cent. But within that group the failures split between compromised keys and bugs in the code that checks signatures. Across all designs, cases in which a single party could authorise a withdrawal — through keys, or through one verifier's view of the source chain — account for about 62 per cent of net losses, and code bugs for about 38 per cent. Second, nominal thresholds mislead. Ronin required five of nine signatures, but one firm controlled five, so its effective threshold was one. In April 2026 Kelp's rsETH bridge relied on a single verifier, LayerZero Labs' own, which was fed forged data by two poisoned servers and released about $292 million. A simple model shows why. Breach risk is a common-mode term plus a binomial tail over *independent* custodians, so once custody is correlated or infrastructure is shared, raising the nominal threshold buys almost nothing. Third, the design of a bridge decides what is at risk. A lock-and-mint bridge exposes its whole vault. An intent-based bridge exposes only the value in flight, which by Little's law is flow times settlement time: about $2 million for Across at a two-hour settlement, against $292 million drained from one adapter in one message. Fourth, a bridge's security is the minimum over every layer it composes — source chain, verification, destination chain, issuer and upgrade keys — never more. Light-client and zero-knowledge bridges raise the verification layer to the source chain's own security, but they add verification code, which has failed. Interoperability that does not add trust is possible for messages between rollups that share a base layer, and for value moved by intents with small exposure. For everything else, the question is not whether a bridge is trusted but whom, and how independently.
+A blockchain can verify only its own history. To move value or messages between chains, something must tell the destination chain what happened on the source chain, and whatever does so is trusted. Bridges have been the largest single source of losses in the industry. This paper asks what each kind of bridge has to trust, where the losses actually came from, and what the newer designs change. It reaches four results. First, sorting twelve major bridge losses from 2021 to 2026, about $3.0 billion gross and $1.7 billion net of returns and recoveries, by trust model and by the layer that failed shows that bridges verified by an external committee account for about two-thirds of net losses. This agrees with an independent 2024 survey's 65.8 per cent. But within that group the failures split between compromised keys and bugs in the code that checks signatures. Across all designs, cases in which a single party could authorise a withdrawal — through keys, or through one verifier's view of the source chain — account for about 67 per cent of net losses, and code bugs for about 33 per cent. Second, nominal thresholds mislead. Ronin required five of nine signatures, but one firm controlled five, so its effective threshold was one. In April 2026 Kelp's rsETH bridge relied on a single verifier, LayerZero Labs' own, which was fed forged data by two poisoned servers and released about $292 million. A simple model shows why. Breach risk is a common-mode term plus a binomial tail over *independent* custodians, so once custody is correlated or infrastructure is shared, raising the nominal threshold buys almost nothing. Third, the design of a bridge decides what is at risk. A lock-and-mint bridge exposes its whole vault. An intent-based bridge exposes only the value in flight, which by Little's law is flow times settlement time: about $2 million for Across at a two-hour settlement, against $292 million drained from one adapter in one message. Fourth, a bridge's security is the minimum over every layer it composes — source chain, verification, destination chain, issuer and upgrade keys — never more. Light-client and zero-knowledge bridges raise the verification layer to the source chain's own security, but they add verification code, which has failed. Interoperability that does not add trust is possible for messages between rollups that share a base layer, and for value moved by intents with small exposure. For everything else, the question is not whether a bridge is trusted but whom, and how independently.
 
 ## Plain-language summary
 
@@ -29,7 +29,7 @@ A blockchain is a machine for agreeing on its own history (paper 1). It cannot, 
 
 Buterin's 2016 report on chain interoperability classified the ways of crossing into three families: notary schemes, in which a trusted party or committee attests to events; relays, in which one chain verifies another's block headers and proofs; and hash-locking, in which two parties swap assets atomically with conditional payments [1]. A decade later the families are the same, with one addition: liquidity networks and intents, in which a third party fronts the funds on the destination and is reimbursed later.
 
-The question is what each design has to trust and what that has cost. In August 2022 Chainalysis estimated that about $2 billion had been stolen from bridges in that year alone, about 69 per cent of all funds stolen to that date in 2022 [7]. In April 2026 a single bridge drain took about $292 million [17]. The series asks seven questions of any system (paper 1); three are central here. *What must a participant trust (P2)?* For a bridge, the answer is everything between the two chains. *What fails, and how (P5)?* Bridges have failed loudly and often, which makes them the best-documented failure surface in the field. *What is the unit of composition (P6)?* A bridged asset is a composite of two chains and a mechanism between them, and its properties are those of the composite.
+The question is what each design has to trust and what that has cost. In August 2022 Chainalysis estimated that about $2 billion had been stolen from bridges in that year alone, about 69 per cent of all funds stolen to that date in 2022 [7]. In April 2026 a single bridge drain took about $292 million [17]. Three questions are central here. *What must a participant trust?* For a bridge, the answer is everything between the two chains. *What fails, and how?* Bridges have failed loudly and often, which makes them the best-documented failure surface in the field. *What is the unit of composition?* A bridged asset is a composite of two chains and a mechanism between them, and its properties are those of the composite.
 
 The first anthology studied composition directly. *Gluing the Gates* modelled nested mechanisms as layers that must agree, and found that, absent a property that glues them, "a holarchy's security is the minimum over its levels rather than the product" [31]. A bridge is the simplest holarchy: two chains and a gate between them. This paper does not rely on that result, but its §4.5 arrives at the same rule from the incident record.
 
@@ -67,7 +67,7 @@ Four surveys catalogue bridge attacks. Lee, Murashkin, Derka and Gorzny (2022) c
 The major incidents used in this paper, each from a primary report or a reputable secondary source, are these.
 
 - **Poly Network (August 2021, about $611 million).** A crafted cross-chain call replaced the keepers that authorised withdrawals. The attacker returned all the funds [10].
-- **Wormhole (February 2022, about $326 million).** A flaw in signature verification on Solana let the attacker mint about 120,000 wrapped ether without guardian approval [5]. The bridge's backer replenished the funds.
+- **Wormhole (February 2022, about $326 million).** A flaw in signature verification on Solana let the attacker mint about 120,000 wrapped ether without guardian approval [5]. The bridge's backer replenished the funds, and a year later recovered about $140 million from the attacker under an English court order [41].
 - **Ronin (March 2022, about $624 million).** Withdrawals needed five of nine validator signatures. Sky Mavis ran four validators and could still sign for the Axie DAO under an arrangement that had expired but whose permission was never revoked. Compromising one firm yielded five signatures. The theft went unnoticed for six days [8]. US authorities recovered about $30 million [9].
 - **Harmony Horizon (June 2022, about $100 million).** Two of five multisig keys compromised [6].
 - **Nomad (August 2022, about $190 million).** An upgrade made the zero root valid, so any message could be proven; hundreds of addresses copied the first exploit. About $22.4 million had been returned within days [13], and Nomad reported a recovered pool of about $38.8 million by November 2022 [11].
@@ -115,7 +115,7 @@ The proxy that serves this project blocks block explorers and incident databases
 |---|---|---|---|---|---|
 | Poly Network | Aug 2021 | 611 | 0 | External | Verification code |
 | Qubit | Jan 2022 | 80 | 80 | App logic | Deposit logic |
-| Wormhole | Feb 2022 | 326 | 326 | External | Verification code |
+| Wormhole | Feb 2022 | 326 | 186 | External | Verification code |
 | Ronin | Mar 2022 | 624 | 594 | External | Keys |
 | Harmony Horizon | Jun 2022 | 100 | 100 | External | Keys |
 | Nomad | Aug 2022 | 190 | 151 | Optimistic | Initialisation |
@@ -125,7 +125,7 @@ The proxy that serves this project blocks block explorers and incident databases
 | Hyperbridge | Apr 2026 | 2.5 | 2.5 | Light client | Verification code |
 | Kelp rsETH (LayerZero) | Apr 2026 | 292 | 221 | Configured verifier (1-of-1) | Source observation |
 | Verus | May 2026 | 11.6 | 3.1 | External (notaries) | Payout logic |
-| **Total** | | **3,005** | **1,812** | | |
+| **Total** | | **3,005** | **1,672** | | |
 
 **Table 2. Shares by trust model and by failure layer.**
 
@@ -137,7 +137,7 @@ The proxy that serves this project blocks block explorers and incident databases
 | Optimistic | 6% | 8% | | Initialisation | 6% | 8% |
 | Application logic | 3% | 4% | | Deposit or payout logic | 3% | 5% |
 
-**Observation 1.** External committees account for about two-thirds of net losses, in line with Augusto et al.'s 65.8 per cent from a different sample [3]. But "external committee" is not one failure. Of the committees' $1.2 billion net, about $900 million was lost through keys and about $330 million through code that checked signatures (Wormhole). Grouping instead by whether a single party could authorise a withdrawal — through keys it controlled, as at Ronin and Multichain, or through its sole view of the source chain, as at Kelp — gives about 62 per cent of net losses. Code bugs give about 38 per cent. If Wormhole's replenishment is counted as recovery, the single-party share rises to about 76 per cent.
+**Observation 1.** External committees account for about two-thirds of net losses, in line with Augusto et al.'s 65.8 per cent from a different sample [3]. But "external committee" is not one failure. Of the committees' $1.1 billion net, about $900 million was lost through keys and about $190 million through code that checked signatures (Wormhole, net of the $140 million recovered). Grouping instead by whether a single party could authorise a withdrawal — through keys it controlled, as at Ronin and Multichain, or through its sole view of the source chain, as at Kelp — gives about 67 per cent of net losses. Code bugs give about 33 per cent. If Wormhole's replenishment is counted as recovery, the single-party share rises to about 76 per cent.
 
 **Observation 2.** Gross and net differ most for light-client bridges. The BNB Token Hub loss was the third-largest gross, but about three-quarters of it never left the chain, because the chain's validators halted it [12]. The design that removes trusted parties from verification was saved by the ability of a small validator set to stop the chain. A light-client bridge to a chain whose validators cannot coordinate a halt would not have that backstop.
 
@@ -204,7 +204,7 @@ An optimistic bridge trades delay for trust. The cost of delay w to someone hold
 
 ### 4.7 Findings
 
-1. External committees account for about two-thirds of net bridge losses in the sample, consistent with a 2024 survey; single-party trust (keys or a sole verifier's view) accounts for about 62 per cent, and code bugs for about 38 per cent (Observation 1; coded from reports).
+1. External committees account for about two-thirds of net bridge losses in the sample, consistent with a 2024 survey; single-party trust (keys or a sole verifier's view) accounts for about 67 per cent, and code bugs for about 33 per cent (Observation 1; coded from reports).
 2. The largest gross light-client loss was mostly contained by halting the chain, a centralised backstop (Observation 2; reported).
 3. No major loss came from source-chain consensus failure or from independent members of an honest-majority committee being outvoted (Observation 3; coded).
 4. Breach risk is a common-mode term plus a tail over independent custodians; nominal thresholds above a few independent custodians buy little (Proposition 1; derived, parameters illustrative).
@@ -291,7 +291,7 @@ Paper 13 (*The Problem of Outside Truth*) treats oracles, of which bridge verifi
 |---|---|
 | Twelve losses total ~$3.0bn gross, ~$1.8bn net | derived from reported figures |
 | External committees ~two-thirds of net losses | coded from reports; agrees with [3] |
-| Single-party trust ~62% of net, code ~38% | coded from reports |
+| Single-party trust ~67% of net, code ~33% | coded from reports |
 | BNB Token Hub loss mostly contained by halting the chain | reported [12] |
 | No major loss from consensus failure in the sample | coded |
 | Effective-threshold model (Prop. 1) | derived; q and s illustrative |
@@ -386,6 +386,10 @@ Paper 13 (*The Problem of Outside Truth*) treats oracles, of which bridge verifi
 
 [40] The Block (2024). Ronin bridge pauses amid $11.8 million outflow to MEV bot white hats. 6 August 2024. https://theblock.co/news/regulation/2024-08-06-ronin-bridge-pauses-309707
 
+[41] Blockworks (2023). Jump Crypto recovers $140M from Wormhole hacker. February 2023. https://blockworks.co/news/jump-crypto-wormhole-hack-recovery
+
 ---
 
 *Crossing Between Chains, v0.2 draft, 9 December 2026. v0.2 applies the cold read and reference audit: intent flows recomputed over the dataset's 153 days (Across ~$2m in flight at two hours); Nomad's recovery updated to ~$38.8m and Verus's to the returned 4,052 ETH, with Verus recoded as notary-signed payout logic; shares recomputed (single-party trust ~62%, code ~38%); Kelp details corrected (LayerZero's own words, new default of five verifiers with a floor of three, the Security Council freeze); Shibarium, Ronin 2024 and Orbit's operator added to Observation 3 and the 2024–26 record; several references corrected and completed. Corrections will be made in place and logged in the series errata.*
+
+*Corrected in place, 18 December 2026: a cross-reference to a list of seven questions in paper 1, which has no such list, removed with its labels; Wormhole's ~$140 million clawback counted as recovered (net losses $1,672m; single-party trust ~67 per cent, code ~33 per cent); reference [41] added. See the errata.*

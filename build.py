@@ -63,7 +63,7 @@ def pandoc(src_text, extra_vars, toc=True):
         args += ["--toc", "--toc-depth=2"]
     for k, v in extra_vars.items():
         args += ["-V", f"{k}={v}"]
-    r = subprocess.run(args, input=src_text, capture_output=True, text=True)
+    r = subprocess.run(args, input=src_text, capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         sys.exit(f"pandoc failed: {r.stderr}")
     return r.stdout
@@ -227,7 +227,8 @@ def main():
                 f'<div class="meta">{esc(c.get("version", ""))}{" · " if c.get("version") else ""}{esc(c.get("date", ""))}'
                 + (f' · <a href="code/{c["codedir"]}/index.html">code</a>' if c["codedir"] else "")
                 + '</div></div></li>')
-        sections.append(f'<section><h2>{esc(g)}</h2><ol class="papers">{"".join(rows)}</ol></section>')
+        anchor = {"Companion papers": "companions", "Reviews and reports": "reviews"}[g]
+        sections.append(f'<section id="{anchor}"><h2>{esc(g)}</h2><ol class="papers">{"".join(rows)}</ol></section>')
 
     intro = (
         '<header class="hero"><p class="kicker">A series of self-contained investigations</p>'

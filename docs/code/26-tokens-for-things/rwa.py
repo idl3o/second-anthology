@@ -53,7 +53,7 @@ print(); print("=" * 72); print("2a. Clearing margin vs settlement cycle (NSCC c
 fall_obs = 0.23           # NSCC clearing fund fell ~23% (avg $3.0bn) after T+2 -> T+1 (DTCC)
 fall_pure = 1 - np.sqrt(1 / 2)
 share = fall_obs / fall_pure
-fund_before = 3.0 / 0.23
+fund_before = 12.8        # after-action report: about $12.8bn before, $9.8bn after (paper 26 §4.4)
 print(f"pure sqrt(tau) model predicts fall {fall_pure:.1%}; observed {fall_obs:.0%}")
 print(f"=> share of fund scaling with sqrt(tau) at T+2: {share:.2f}; fund before ~${fund_before:.1f}bn")
 scal_T1 = share * fund_before * np.sqrt(1 / 2); fixed = fund_before * (1 - share)

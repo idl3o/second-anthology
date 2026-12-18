@@ -25,7 +25,7 @@ People often say blockchains are "trustless": you don't have to trust a bank or 
 
 ## 1. The question
 
-The Bitcoin white paper's first line of argument was that commerce on the internet "relies almost exclusively on financial institutions serving as trusted third parties," and that what was needed was "an electronic payment system based on cryptographic proof instead of trust" [1]. A decade earlier Nick Szabo had written that "trusted third parties are security holes" [2]. From these came the word "trustless," now used for everything from blockchains to bridges to lending protocols.
+The Bitcoin white paper's first line of argument was that commerce on the internet "relies almost exclusively on financial institutions serving as trusted third parties," and that what was needed was "an electronic payment system based on cryptographic proof instead of trust" [1]. Seven years earlier Nick Szabo had written that "trusted third parties are security holes" [2]. From these came the word "trustless," now used for everything from blockchains to bridges to lending protocols.
 
 The word makes a strong claim, and it invites a question this series has not yet asked directly: what is trust? If trust is something a system can do without, we should be able to say what it is, where it was, and where it went. Paper 30 found that every lasting ledger before Bitcoin trusted an identifiable, accountable keeper. Papers 15, 17, 18 and 21 found keys, committees and councils at the heart of many "decentralised" systems. Is "trustless" accurate, a useful approximation, or a misdescription?
 
@@ -322,3 +322,5 @@ Paper 1 (*What a Blockchain Is For*) asks when shared agreement needs a blockcha
 ---
 
 *What Trust Is, v0.2, 9 December 2026. Changes from v0.1 after a fresh-reviewer cold read: Bitcoin pool shares updated to the month to 8 December 2026 (largest pool 24.2%, below the γ = ½ threshold), with end-2025 figures kept for comparison; γ paraphrase corrected (share of honest miners building on the pool's block, not share of races won); Proposition 2 compares present values with present values and now shows the franchise cannot be the main check; Ethereum coalition put on matched late-November dates (33.6%, marginal); Luhmann's trust/confidence distinction attributed to his 1988 essay; Baier quoted as a first approximation, p. 235; Ostrom's eighth principle added; trust–growth claim re-cited to Knack and Keefer; BTC supply 20.12m; Table 2 "partly L" coding for pools, staking entities and bridge signers.*
+
+*Corrected in place, 18 December 2026: Szabo's essay dated seven years, not a decade, before the white paper. See the errata.*

@@ -2,13 +2,13 @@
 
 **A series of self-contained investigations into the web3 space, written from first principles and from a holistic standpoint**
 
-Plan v1.2 · 18 December 2026 · scope agreed with Sam: a full series of 40 papers, open to more. **All 40 papers are written (v0.2 drafts, 8–9 December 2026), with four companion papers and three reviews (14–15 December 2026). The series is published at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/).** v1.2 brings the plan up to date with what was written: the companion papers (§4.1), the workflow as practised (§5.2), the folder layout and site (§5.3), status (§5.5) and the open questions (§6). v1.1 (8 December) added data access (§5.4) and the first status list, and adjusted four investigations that needed live chain data.
+Plan v1.2 · 18 December 2026 · scope agreed with S. Lavi: a full series of 40 papers, open to more. **All 40 papers are written (v0.2 drafts, 8–9 December 2026), with four companion papers and three reviews (14–15 December 2026). The series is published at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/).** v1.2 brings the plan up to date with what was written: the companion papers (§4.1), the workflow as practised (§5.2), the folder layout and site (§5.3), status (§5.5) and the open questions (§6). v1.1 (8 December) added data access (§5.4) and the first status list, and adjusted four investigations that needed live chain data.
 
 ---
 
 ## 0. What this plan is
 
-The first anthology took one rule, *derive the staked quantity, do not borrow it*, and attacked it from every angle while building internally. It is summarised in `anthology-2/synthesis/the-loop-and-the-key.md`. The second anthology does something different: a broad series of papers, each of which a stranger can pick up, read alone, and trust, because every claim in it is either cited to outside literature, derived in the paper, or measured with a method the paper states.
+The first anthology took one rule, *derive the staked quantity, do not borrow it*, and attacked it from every angle while building internally. It is published as [derivation-of-value](https://github.com/idl3o/derivation-of-value); its closing synthesis, *The Loop and the Key*, is not yet published. The second anthology does something different: a broad series of papers, each of which a stranger can pick up, read alone, and trust, because every claim in it is either cited to outside literature, derived in the paper, or measured with a method the paper states.
 
 This document sets out:
 
@@ -17,7 +17,7 @@ This document sets out:
 3. the standard every paper must meet to stand alone (§3),
 4. the papers, grouped in seven parts, with a scope for each, and the companion papers that followed (§4),
 5. the order of writing and the workflow per paper (§5),
-6. the questions for Sam (§6).
+6. the questions for S. Lavi (§6).
 
 ---
 
@@ -137,7 +137,7 @@ Length: 6,000 to 12,000 words. Each paper has a version number and a change log,
 
 ## 4. Proposed papers
 
-Forty papers in seven parts, and the list stays open: Sam asked for the scope to be as wide as possible, so new topics can be added as the series goes. Titles are working titles. Each line gives the question, the scope and the investigation the paper would carry out. Starred papers (★) are where a first-anthology finding gets tested against outside work; the paper must re-derive or re-cite it from scratch and must not lean on the first anthology.
+Forty papers in seven parts, and the list stays open: S. Lavi asked for the scope to be as wide as possible, so new topics can be added as the series goes. Titles are working titles. Each line gives the question, the scope and the investigation the paper would carry out. Starred papers (★) are where a first-anthology finding gets tested against outside work; the paper must re-derive or re-cite it from scratch and must not lean on the first anthology.
 
 ### Part I. Foundations: what a ledger is
 
@@ -202,7 +202,7 @@ Forty papers in seven parts, and the list stays open: Sam asked for the scope to
 
 ### 4.1 Companion papers and reviews
 
-After the forty were written, Sam picked three research lines to follow further (15 December 2026): whether a mechanism's guarantee can approach its goal as spending grows (Goodhart pressure), what identity checks verify against Sybil attacks, and how complex bots are, judged by what the measures measure. Each became a companion paper held to the same standard as the series, and a fourth reads them together. They are labelled rather than numbered, and sit beside Part III.
+After the forty were written, S. Lavi picked three research lines to follow further (15 December 2026): whether a mechanism's guarantee can approach its goal as spending grows (Goodhart pressure), what identity checks verify against Sybil attacks, and how complex bots are, judged by what the measures measure. Each became a companion paper held to the same standard as the series, and a fourth reads them together. They are labelled rather than numbered, and sit beside Part III.
 
 - **G1. Measures That Hold.** Goodhart's law, verification, and what a mechanism can still guarantee when its measure becomes a target; in what precise sense the guarantee can improve as the designer spends more. A candidate for paper 41. Supersedes the review *Goodhart-Asymptotic, Reviewed*.
 - **S1. What a Personhood Check Verifies.** Companion to paper 4. Separates binding, uniqueness and humanity, and finds where each can grow without bound, where it is capped, and where it becomes a contest of detection.
@@ -234,7 +234,7 @@ Papers can be written in any order. A suggested order that front-loads the paper
 5. **Checks** from §3.5: cold read, reference audit, number audit, opposing read.
 6. **Publish** in `second-anthology/papers/`, with any scripts in `second-anthology/code/<paper>/`, and an entry in `errata.md` for every change the checks forced.
 
-In practice (all 40 papers and the companions): each draft was released as v0.2 after a cold read and reference audit by a fresh reviewer who had not seen the paper written, and every one of those checks corrected something. A paper becomes v1.0 after Sam's review.
+In practice (all 40 papers and the companions): each draft was released as v0.2 after a cold read and reference audit by a fresh reviewer who had not seen the paper written, and every one of those checks corrected something. A paper becomes v1.0 after S. Lavi's review.
 
 ### 5.3 Folder layout
 
@@ -262,12 +262,12 @@ The environment these papers are written in cannot reach blockchain nodes or mar
 - **Series audit (paper 40):** 532 claim rows across the series, about half established from outside sources, a quarter derived in the papers and an eighth measured. All 39 earlier papers had errata.
 - **Companions (§4.1):** G1 and G2 at v0.2, S1 at v0.4, C1 at v0.2, each cold-read and reference-audited (14–15 Dec 2026). C1 depends on G2 v0.2, which has had no independent cold read yet, and on S1's Proposition 7, added after S1's cold read.
 - **Published** 17 Dec 2026 at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/).
-- **Next:** Sam's review of the series, then v1.0.
+- **Next:** S. Lavi's review of the series, then v1.0.
 - Lessons so far, applied to every paper: re-check the live status of any protocol cited; count incident losses net of returns and label each amount's measure; when two sources disagree, check whether they measure the same thing under the same conventions before reconciling; never mix dates in a ratio without saying so; renumber references only after all review edits.
 
 ---
 
-## 6. Questions for Sam
+## 6. Questions for S. Lavi
 
 1. ~~**Scope.** Thirty papers, or a tighter first volume of about twelve?~~ Decided 8 December 2026: the full series, since widened to 40 (§4).
 2. ~~**The first anthology's place.**~~ Decided 8 December 2026: name it wherever it is natural, never as load-bearing support (§3.1).

@@ -15,12 +15,12 @@ Central synthetic vs native ratio: 120x
 2a. Clearing margin vs settlement cycle (NSCC calibration)
 ========================================================================
 pure sqrt(tau) model predicts fall 29.3%; observed 23%
-=> share of fund scaling with sqrt(tau) at T+2: 0.79; fund before ~$13.0bn
-  T+1            fund ~$ 10.0bn  (vs T+1 $10.0bn)
-  T+0.5          fund ~$  7.9bn  (vs T+1 $10.0bn)
-  same day, 6h   fund ~$  6.4bn  (vs T+1 $10.0bn)
-  atomic         fund ~$  2.8bn  (vs T+1 $10.0bn)
-Alternative linear-in-tau model: scaling share 0.46; atomic fund ~$7.0bn
+=> share of fund scaling with sqrt(tau) at T+2: 0.79; fund before ~$12.8bn
+  T+1            fund ~$  9.9bn  (vs T+1 $ 9.9bn)
+  T+0.5          fund ~$  7.8bn  (vs T+1 $ 9.9bn)
+  same day, 6h   fund ~$  6.3bn  (vs T+1 $ 9.9bn)
+  atomic         fund ~$  2.7bn  (vs T+1 $ 9.9bn)
+Alternative linear-in-tau model: scaling share 0.46; atomic fund ~$6.9bn
 
 ========================================================================
 2b. Liquidity for atomic settlement vs deferred net settlement

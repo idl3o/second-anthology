@@ -18,7 +18,7 @@ print("=" * 72)
 D = [
     ("Poly Network",      "2021-08", 611.0, 611.0, "EXT", "VER",   "keeper set replaced via crafted call"),
     ("Qubit",             "2022-01",  80.0,   0.0, "APP", "LOGIC", "legacy deposit accepted zero address"),
-    ("Wormhole",          "2022-02", 326.0,   0.0, "EXT", "VER",   "signature check bypassed; backer replenished"),
+    ("Wormhole",          "2022-02", 326.0, 140.0, "EXT", "VER",   "signature check bypassed; backer replenished; ~$140m clawed back Feb 2023"),
     ("Ronin",             "2022-03", 624.0,  30.0, "EXT", "KEY",   "5 of 9 keys; 4 + 1 delegated at one firm"),
     ("Harmony Horizon",   "2022-06", 100.0,   0.0, "EXT", "KEY",   "2 of 5 multisig keys"),
     ("Nomad",             "2022-08", 190.0,  38.8, "OPT", "INIT",  "upgrade made zero root valid"),
@@ -43,9 +43,9 @@ def tab(idx, label):
         n = sum(1 for d in D if d[idx] == k)
         print(f"  {k:6s} {n:3d} {g:8.1f} {100*g/gross:5.1f}% {g-r:8.1f} {100*(g-r)/(gross-rec):5.1f}%")
 tab(4, "trust model"); tab(5, "failure layer")
-# Sensitivity: Wormhole's loss was made good by a backer; count it as recovered
+# Sensitivity: the rest of Wormhole's loss was made good by a backer; count it as recovered
 print("\nSensitivity: treat Wormhole as recovered (backer replenished):")
-net2 = gross - rec - 326.0
+net2 = gross - rec - (326.0 - 140.0)
 key_net = sum(d[2]-d[3] for d in D if d[5] == "KEY")
 print(f"  net ${net2:,.0f}m; KEY share of net {100*key_net/net2:.1f}%")
 # keys + config/observation (single point of trust)

@@ -2,10 +2,10 @@
 title: "One Person, One Key?, Reviewed"
 subtitle: "Paper 4 checked against Measures That Hold: what each personhood check verifies, what bounds its price, and where it fails"
 date: 2026-12-15
-status: "review v0.1 · §6 edits approved by Sam and applied to paper 4 v0.3 on 15 Dec 2026 (rental ceiling is paper 4 Proposition 5; EUDI recheck pending after 24 Dec)"
-code: second-anthology/code/sybil-review/review04.py (output.txt beside it)
+status: "review v0.1 · §6 edits approved by S. Lavi and applied to paper 4 v0.3 on 15 Dec 2026 (rental ceiling is paper 4 Proposition 5; EUDI recheck pending after 24 Dec)"
+code: code/sybil-review/review04.py (output.txt beside it)
 reviews: second-anthology/papers/04-one-person-one-key.md (v0.2, 8 Dec 2026)
-against: second-anthology/reviews/measures-that-hold.md (MTH, v0.2, 14 Dec 2026)
+against: companions/measures-that-hold.md (MTH, v0.2, 14 Dec 2026)
 ---
 
 # One Person, One Key?, Reviewed
@@ -20,7 +20,7 @@ Paper 4 holds up. Its four propositions are correct as stated, its numbers repro
 4. **"Missed duplicate" is not a random event when the duplicate is an attacker.** Paper 4 uses the honest false non-match rate as the rate at which duplicates slip through. An attacker controls the capture. Daugman's score normalisation, which correctly discounts comparisons over few bits, turns a deliberately occluded capture into a near-certain non-match: below about 290 compared bits, a median same-eye comparison fails at threshold 0.28 (R4). Deduplication security therefore rests on a minimum-quality gate that the paper does not mention, and that gate's failures fall on honest people too. This is MTH Proposition 5's point about adversarial tails, applied to biometrics.
 5. **Personhood is three checks, and the taxonomy covers two.** *Humanity* (is a person present), *uniqueness* (is this their only identity) and *binding* (is that person the one acting now) fail differently. Paper 4's taxonomy treats humanity and uniqueness. Binding is where rental and coercion live, and only some schemes check it again after enrolment. Passport-chip schemes also have a uniqueness gap the paper names only in part: their nullifier is unique per *document*, so a person with several valid passports holds several identities (§4.5).
 
-6. **Sam's framing places the asymptote (§4.7).** Veracity goes asymptotic against an attacker who tries to break the asymmetric advantage a new identity gets for free, such as forging a key. A Sybil attacker never breaks it. It claims the same free advantage again for each new identity. So binding can be asymptotic, uniqueness is capped by rental, and the hard remaining problem is humanity: telling bot signal from noise, against bots whose usefulness grows with the complexity that makes them hard to detect.
+6. **S. Lavi's framing places the asymptote (§4.7).** Veracity goes asymptotic against an attacker who tries to break the asymmetric advantage a new identity gets for free, such as forging a key. A Sybil attacker never breaks it. It claims the same free advantage again for each new identity. So binding can be asymptotic, uniqueness is capped by rental, and the hard remaining problem is humanity: telling bot signal from noise, against bots whose usefulness grows with the complexity that makes them hard to detect.
 
 Status checks on paper 4's current-fact claims (§5) found nothing wrong. Human Passport has newer figures. The EU wallet deadline falls on 24 December 2026, nine days from this review, and needs a recheck before the paper is finalised.
 
@@ -136,9 +136,9 @@ Paper 4 §2.2 reports *Key and Census* §II fairly: under Sybil pressure every f
 
 *Status:* derived from MTH Prop. 6.
 
-### 4.7 Sam's framing: where veracity goes asymptotic, and where it does not
+### 4.7 S. Lavi's framing: where veracity goes asymptotic, and where it does not
 
-Sam's framing for this research line (15 Dec 2026) has three parts. First, veracity goes asymptotic when the threat tries to brute-force or solve the asymmetric advantage that a new identity is given freely. Second, the interesting Sybil problem is telling bot signal from noise. Third, a bot's usefulness is often related to its complexity, in the fullest sense. Read against the results above:
+S. Lavi's framing for this research line (15 Dec 2026) has three parts. First, veracity goes asymptotic when the threat tries to brute-force or solve the asymmetric advantage that a new identity is given freely. Second, the interesting Sybil problem is telling bot signal from noise. Third, a bot's usefulness is often related to its complexity, in the fullest sense. Read against the results above:
 
 - **The first part is right, and it marks exactly where Sybil resistance is not asymptotic.** A new key comes with an asymmetric advantage at no cost: its holder signs in microseconds, and anyone else must do about 2^128 work to forge (MTH Prop. 1, the asymmetric-access case). An attacker who tries to *break* that advantage, by impersonating an existing identity, faces a cost that grows without bound in the security parameter. That is the one place in the identity picture where MTH's Goodhart-asymptotic definition is met at polynomial grade. A Sybil attacker never tries to break the advantage. It *claims* the same advantage for each new identity, because the advantage is given freely. So the asymptotic regime protects **binding** (no one can act as you) and does nothing for **uniqueness** (anyone can be many). Every personhood scheme is an attempt to stop handing out the advantage for free, by attaching it to something scarce at enrolment. Once that happens, the cost of a new identity is bounded by the rental ceiling (§4.1) rather than by any security parameter. *Status:* derived (MTH Props. 1 and 6).
 - **The second part moves the problem to humanity, and makes it a detection problem.** If each new identity is cheap, the remaining question is whether its *behaviour* is a person's or a program's. That is a classification question with base rates, error tails and an adaptive adversary. MTH Props. 3 and 5 apply directly: the classifier is a measure under selection pressure, and an attacker who controls its own noise turns a well-behaved detector into a heavy-tailed one. Section 4.4's quality attack is a small biometric instance of the same thing. *Status:* framing (judgement); the companion paper will treat detection formally.
@@ -172,7 +172,7 @@ None of these changes paper 4's conclusion. Items 1, 4 and 5 strengthen it: the 
 
 ## 7. What the companion paper takes from this
 
-The companion paper (next in this thread) will be organised by the three predicates of §4.5, read through Sam's framing (§4.7): binding is the asymptotic regime, uniqueness is capped by rental, and humanity is signal detection against bots whose usefulness grows with their complexity. It will treat four questions this review raises but does not answer: (a) a survey of reported credential rental and sale prices by scheme and country, the measured R; (b) whether randomised re-verification with a failure penalty can keep the gap open against rental, and how often it must happen; (c) humanity checks as signal detection against AI agents and camera injection, how detection error scales with bot capability, and the personhood-credential alternative of binding bots to people instead of excluding them (Adler et al.); (d) field evidence from airdrop Sybil filters (LayerZero, Linea) on what deployed filters catch and wrongly flag.
+The companion paper (next in this thread) will be organised by the three predicates of §4.5, read through S. Lavi's framing (§4.7): binding is the asymptotic regime, uniqueness is capped by rental, and humanity is signal detection against bots whose usefulness grows with their complexity. It will treat four questions this review raises but does not answer: (a) a survey of reported credential rental and sale prices by scheme and country, the measured R; (b) whether randomised re-verification with a failure penalty can keep the gap open against rental, and how often it must happen; (c) humanity checks as signal detection against AI agents and camera injection, how detection error scales with bot capability, and the personhood-credential alternative of binding bots to people instead of excluding them (Adler et al.); (d) field evidence from airdrop Sybil filters (LayerZero, Linea) on what deployed filters catch and wrongly flag.
 
 ## 8. References (all checked 15 Dec 2026)
 
@@ -188,4 +188,4 @@ The companion paper (next in this thread) will be organised by the three predica
 
 [6] World Economic Forum (2026). *Unmasking Cybercrime: Strengthening Digital Identity Verification against Deepfakes*. https://reports.weforum.org/docs/WEF_Unmasking_Cybercrime_Strengthening_Digital_Identity_Verification_against_Deepfakes_2026.pdf
 
-Internal: paper 4, `papers/04-one-person-one-key.md`; *Measures That Hold*, `reviews/measures-that-hold.md`; *Key and Census*, `dov-papers/key-and-census.md` §II.
+Internal: paper 4, `papers/04-one-person-one-key.md`; *Measures That Hold*, `companions/measures-that-hold.md`; *Key and Census*, `dov-papers/key-and-census.md` §II.

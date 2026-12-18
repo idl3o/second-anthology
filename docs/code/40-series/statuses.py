@@ -19,7 +19,7 @@ def classify(st):
 tot = collections.Counter(); mixed = 0; rows_all = 0; per = {}; others=[]
 for f in sorted(glob.glob(base+"papers/[0-3][0-9]-*.md")):
     n = int(os.path.basename(f)[:2])
-    txt = open(f).read()
+    txt = open(f, encoding="utf-8").read()
     m = re.search(r"## Claim status summary(.*?)\n## ", txt, re.S)
     if not m: per[n]=None; continue
     c = collections.Counter()
@@ -45,7 +45,7 @@ for p,r in parts.items():
     t = sum(c.values())
     print(f"  Part {p:3s} rows {t:3d}  " + "  ".join(f"{k[:4]} {100*c[k]/t:4.0f}%" for k in cats))
 # errata entries: two formats (dated bullets "Paper N v0.2", and "## Paper N" sections)
-er = open(base+"errata.md").read()
+er = open(base+"errata.md", encoding="utf-8").read()
 ent = {}
 for m in re.finditer(r"\*\*\d+ Dec 2026, Paper (\d+) v0\.2\.\*\*(.*?)(?=\n- \*\*|\n## |\Z)", er, re.S):
     ent[int(m.group(1))] = ent.get(int(m.group(1)),"") + m.group(2)

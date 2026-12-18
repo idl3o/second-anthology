@@ -5,7 +5,7 @@ series: "The Second Anthology · companion paper S1 (to paper 4)"
 version: "v0.4 (draft)"
 date: 2026-12-15
 kind: "Original investigation (six models computed on stated parameters, and an analysis of published flag rates from deployed Sybil filters), with a literature synthesis on personhood, credential markets and bot detection"
-code: second-anthology/code/sybil-identity/sybil.py (output.txt beside it)
+code: code/sybil-identity/sybil.py (output.txt beside it)
 ---
 
 # What a Personhood Check Verifies
@@ -461,6 +461,6 @@ The occlusion figures in §4.8 come from `code/sybil-review/review04.py` (R4).
 
 [25] High Court of Kenya, *Katiba Institute v Tools for Humanity*, [2025] KEHC 5629, judgment of 5 May 2025; reported in The Block, 6 May 2025. https://www.theblock.co/news/regulation/2025-05-06-kenya-court-rules-against-sam-altmans-world-orders-data-deletion-and-halts-biometrics-collection-353182
 
-[26] *What a Bot Is For* (2026). Companion paper G2 of this series, v0.2, 15 December 2026, Propositions 4 and 5 and experiments E3 and E5. `second-anthology/reviews/what-a-bot-is-for.md`; code in `second-anthology/code/bot-complexity/`. Cited for its stated results, each of which carries its own derivation or reproducible computation.
+[26] *What a Bot Is For* (2026). Companion paper G2 of this series, v0.2, 15 December 2026, Propositions 4 and 5 and experiments E3 and E5. `companions/what-a-bot-is-for.md`; code in `code/bot-complexity/`. Cited for its stated results, each of which carries its own derivation or reproducible computation.
 
-Internal (this series, not load-bearing): paper 1 (*What a Blockchain Is For*), paper 4 (*One Person, One Key?*), paper 23 (*Funding What Nobody Owns*), `reviews/sybil-identity-review.md` (*One Person, One Key?, Reviewed*), `reviews/measures-that-hold.md` (*Measures That Hold*).
+Internal (this series, not load-bearing): paper 1 (*What a Blockchain Is For*), paper 4 (*One Person, One Key?*), paper 23 (*Funding What Nobody Owns*), `companions/sybil-identity-review.md` (*One Person, One Key?, Reviewed*), `companions/measures-that-hold.md` (*Measures That Hold*).

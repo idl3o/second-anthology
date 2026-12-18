@@ -3,7 +3,7 @@ title: "Goodhart-Asymptotic, Reviewed"
 subtitle: "What the principle claims, what survives checking, and a sharper statement"
 date: 2026-12-14
 status: "review v0.1, corrected 14 Dec 2026 · superseded by measures-that-hold.md · no existing paper changed"
-code: second-anthology/code/goodhart-asymptotic/goodhart.py (output.txt beside it)
+code: code/goodhart-asymptotic/goodhart.py (output.txt beside it)
 ---
 
 # Goodhart-Asymptotic, Reviewed
@@ -21,7 +21,7 @@ The main findings:
 5. **Goodhart is a curve, not a property.** Whether pressure on a proxy merely stops helping (weak Goodhart) or actively hurts (strong Goodhart) depends on the tail of the proxy's error and on how hard the proxy is optimised (El-Mhamdi & Hoang 2024; Gao et al. 2023). E3 reproduces this. With light-tailed error, selecting harder keeps improving the true goal. With heavy-tailed error, selecting from 10,000 candidates buys essentially nothing (0.003 against an oracle 4.29).
 6. **Slack lives at the verification boundary.** *Key and Census* argues that every Goodhart-asymptotic sequence ends in a preimage check or a signature, "an integer." That is either trivial (all digital evidence is an integer up to encoding) or false (zero slack is reachable for *any* goal that is itself efficiently checkable from protocol state, such as validity of a computation, not just for preimages). The defensible version: proxy slack is zero exactly where the goal is verifiable, and Goodhart pressure concentrates on the part of the goal that lies across the oracle boundary.
 
-§5 proposes a replacement: a definition modelled on cryptographic advantage, and seven principles (GA1–GA7), each with a status. Nothing in the dov-papers has been edited. §6 lists the edits these findings would imply, for Sam to approve or not.
+§5 proposes a replacement: a definition modelled on cryptographic advantage, and seven principles (GA1–GA7), each with a status. Nothing in the dov-papers has been edited. §6 lists the edits these findings would imply, for S. Lavi to approve or not.
 
 ---
 

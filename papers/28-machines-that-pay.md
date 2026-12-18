@@ -175,8 +175,8 @@ The floor falls by more than two orders of magnitude, from dollars to one or two
 | Cumulative settlements to 9 Dec 2026 | ~212.9 million payments, ~$44.3 million | tracker [14] |
 | Cumulative to Sept 2026 | ~198.9 million, $52.7 million | TRM Labs [16] |
 | After removing self-payments, concentrated flows and thin sellers | $25.6 million | TRM Labs [16] |
-| Plausibly agentic, permissive | 7.5% of screened, ~$1.92 million | TRM Labs [16] |
-| Plausibly agentic, strict | 0.6% of screened, ~$154,000 | TRM Labs [16] |
+| Plausibly agentic, permissive | 7.5% of screened, ~$1.92 million | share: TRM Labs [16]; dollar value computed here |
+| Plausibly agentic, strict | 0.6% of screened, ~$154,000 | share: TRM Labs [16]; dollar value computed here |
 | 2026 agentic run rate | $5,000–11,000 a month | TRM Labs [16] |
 | Average total daily volume, ~half artificial | ~$28,000 a day (Mar 2026) | CoinDesk [30] |
 
@@ -371,3 +371,5 @@ Paper 4 (*One Person, One Key?*) treats identity and Sybil resistance, relevant 
 ---
 
 *Machines That Pay, v0.2, 9 December 2026. v0.2 changes after a fresh-reviewer cold read and reference audit: the loss bound restated as an inequality for a rolling, externally enforced cap, with approvals and cap changes excluded; the claim that excess balance adds loss corrected; AutoDojo rates treated as per-case ranges, with both biases of compounding stated and information-flow designs near zero; "every documented loss" softened (Lobstar was an agent error; AIXBT a credential compromise), Bankr's March 2025 and May 2026 losses added; CoinDesk's $28k/day correctly described as total volume; TRM primary source cited and its screen described accurately; x402 Foundation history, facilitator fee, Ethereum fee and UETA quote corrected; added OpenAI's checkout retreat, Google UCP, Visa Agentic Ready, the FCA's agentic-AI statement, United's ban and the California inquiry.*
+
+*Corrected in place, 18 December 2026: Table 4's dollar values for agentic volume marked as computed here from TRM's shares. See the errata.*

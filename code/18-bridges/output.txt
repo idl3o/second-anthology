@@ -1,11 +1,11 @@
 ========================================================================
 1. Bridge losses by trust model and failure layer
 ========================================================================
-12 incidents: gross $3,005m, recovered $1,192m, net $1,812m
+12 incidents: gross $3,005m, recovered $1,332m, net $1,672m
 name               date       gross     net trust layer  note
 Poly Network       2021-08    611.0     0.0 EXT   VER    keeper set replaced via crafted call
 Qubit              2022-01     80.0    80.0 APP   LOGIC  legacy deposit accepted zero address
-Wormhole           2022-02    326.0   326.0 EXT   VER    signature check bypassed; backer replenished
+Wormhole           2022-02    326.0   186.0 EXT   VER    signature check bypassed; backer replenished; ~$140m clawed back Feb 2023
 Ronin              2022-03    624.0   594.0 EXT   KEY    5 of 9 keys; 4 + 1 delegated at one firm
 Harmony Horizon    2022-06    100.0   100.0 EXT   KEY    2 of 5 multisig keys
 Nomad              2022-08    190.0   151.2 OPT   INIT   upgrade made zero root valid
@@ -18,24 +18,24 @@ Verus              2026-05     11.6     3.1 EXT   LOGIC  payout amount unchecked
 
 By trust model:
            n    gross  share      net  share
-  APP      1     80.0   2.7%     80.0   4.4%
-  CFG      1    292.0   9.7%    221.0  12.2%
-  EXT      7   1880.1  62.6%   1230.6  67.9%
-  LC       2    562.5  18.7%    129.5   7.1%
-  OPT      1    190.0   6.3%    151.2   8.3%
+  APP      1     80.0   2.7%     80.0   4.8%
+  CFG      1    292.0   9.7%    221.0  13.2%
+  EXT      7   1880.1  62.6%   1090.6  65.2%
+  LC       2    562.5  18.7%    129.5   7.7%
+  OPT      1    190.0   6.3%    151.2   9.0%
 
 By failure layer:
            n    gross  share      net  share
-  INIT     1    190.0   6.3%    151.2   8.3%
-  KEY      4    931.5  31.0%    901.5  49.7%
-  LOGIC    2     91.6   3.0%     83.1   4.6%
-  OBS      1    292.0   9.7%    221.0  12.2%
-  VER      4   1499.5  49.9%    455.5  25.1%
+  INIT     1    190.0   6.3%    151.2   9.0%
+  KEY      4    931.5  31.0%    901.5  53.9%
+  LOGIC    2     91.6   3.0%     83.1   5.0%
+  OBS      1    292.0   9.7%    221.0  13.2%
+  VER      4   1499.5  49.9%    315.5  18.9%
 
 Sensitivity: treat Wormhole as recovered (backer replenished):
   net $1,486m; KEY share of net 60.7%
-  single-party trust (KEY + OBS) share of net: 61.9% (base), 75.5% (sensitivity)
-  code (VER + INIT + LOGIC) share of net: 38.1% (base)
+  single-party trust (KEY + OBS) share of net: 67.1% (base), 75.5% (sensitivity)
+  code (VER + INIT + LOGIC) share of net: 32.9% (base)
 
 ========================================================================
 2. Effective threshold under correlated custody and common-mode failure

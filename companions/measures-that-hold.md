@@ -7,7 +7,7 @@ number: "G1 (unnumbered companion; candidate for paper 41)"
 version: "v0.2 (draft)"
 date: 2026-12-14
 kind: "Original investigation (a definition, seven propositions, three simulations and three exact calculations), with a literature synthesis"
-code: "second-anthology/code/goodhart-asymptotic/goodhart.py (output.txt beside it)"
+code: "code/goodhart-asymptotic/goodhart.py (output.txt beside it)"
 ---
 
 # Measures That Hold
@@ -363,7 +363,7 @@ Named for what they found, not as support: *Combination Proofs* (the multiplicat
 
 ## Appendix A. Reproducing the numbers
 
-All figures in §4 come from `second-anthology/code/goodhart-asymptotic/goodhart.py`, which is seeded, uses only numpy and runs in under a second. Its output is saved beside it as `output.txt`. E1, E3 and E6 are simulations. E2 and E4 are exact calculations (powers and binomial sums), and E5 evaluates Proposition 4's formula, so it illustrates rather than tests it. E1–E3 use one random stream, and E6 and E3b (the oracle and prediction values for E3) use a second, so the two halves can be changed independently. Analytic predictions from Propositions 2, 5 and 7 are printed beside the simulated values.
+All figures in §4 come from `code/goodhart-asymptotic/goodhart.py`, which is seeded, uses only numpy and runs in under a second. Its output is saved beside it as `output.txt`. E1, E3 and E6 are simulations. E2 and E4 are exact calculations (powers and binomial sums), and E5 evaluates Proposition 4's formula, so it illustrates rather than tests it. E1–E3 use one random stream, and E6 and E3b (the oracle and prediction values for E3) use a second, so the two halves can be changed independently. Analytic predictions from Propositions 2, 5 and 7 are printed beside the simulated values.
 
 ## Claim status summary
 
@@ -434,4 +434,4 @@ All figures in §4 come from `second-anthology/code/goodhart-asymptotic/goodhart
 
 ---
 
-*Change log. v0.1 (14 Dec 2026): first draft, written from the review "Goodhart-Asymptotic, Reviewed" (same folder) at Sam's request. v0.2 (14 Dec 2026): after a cold read, number audit and reference audit by a fresh reviewer: a graded (shortfall) version of the definition added and each proposition mapped to it; Proposition 3 limited to interchangeable checks, with random drawing after commitment as the remedy; Proposition 6 restated (zero slack available where the goal is decidable, slack positive otherwise; "exactly" and the lower bound withdrawn; world state added to the slack definition); proof of work and proof of replication described as low-slack up to luck and stated assumptions, not zero; Proposition 7 limited to one copier strategy and Bittensor's median noted; E3's oracle column corrected to exact E[M_n]; experiments relabelled (three simulations, three exact calculations; E5 an illustration); Proposition 2(c) proved by Slepian's inequality; E1 wording corrected; Raz, El-Mhamdi–Hoang, Karwowski et al., Bittensor and Taostats statements corrected; a second strongest-case-against (learning attackers) added and conceded.*
+*Change log. v0.1 (14 Dec 2026): first draft, written from the review "Goodhart-Asymptotic, Reviewed" (same folder) at S. Lavi's request. v0.2 (14 Dec 2026): after a cold read, number audit and reference audit by a fresh reviewer: a graded (shortfall) version of the definition added and each proposition mapped to it; Proposition 3 limited to interchangeable checks, with random drawing after commitment as the remedy; Proposition 6 restated (zero slack available where the goal is decidable, slack positive otherwise; "exactly" and the lower bound withdrawn; world state added to the slack definition); proof of work and proof of replication described as low-slack up to luck and stated assumptions, not zero; Proposition 7 limited to one copier strategy and Bittensor's median noted; E3's oracle column corrected to exact E[M_n]; experiments relabelled (three simulations, three exact calculations; E5 an illustration); Proposition 2(c) proved by Slepian's inequality; E1 wording corrected; Raz, El-Mhamdi–Hoang, Karwowski et al., Bittensor and Taostats statements corrected; a second strongest-case-against (learning attackers) added and conceded.*

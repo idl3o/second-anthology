@@ -80,7 +80,7 @@ Three research lines that grew out of the series, and a synthesis that reads the
 - **G2** [What a Bot Is For](https://idl3o.github.io/second-anthology/companions/what-a-bot-is-for.html)
 - **C1** [The Gain That Shows](https://idl3o.github.io/second-anthology/companions/the-gain-that-shows.html)
 
-Reviews of earlier drafts are listed on the [site](https://idl3o.github.io/second-anthology/#papers).
+Reviews of earlier drafts are listed on the [site](https://idl3o.github.io/second-anthology/#reviews).
 
 ## Status
 

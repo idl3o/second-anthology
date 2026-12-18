@@ -7,7 +7,7 @@ number: "C1 (unnumbered companion synthesis; reads G1, S1 and G2 together)"
 version: "v0.2 (draft)"
 date: 2026-12-15
 kind: "Synthesis with original investigation (six propositions: two restated, one reached jointly with G2, three new; six computations), drawing on three companion papers and the wider literature"
-code: "second-anthology/code/three-lines/synth.py (output.txt beside it)"
+code: "code/three-lines/synth.py (output.txt beside it)"
 depends_on: "G1 Measures That Hold v0.2 (cold-read); S1 What a Personhood Check Verifies v0.4 (cold-read at v0.2); G2 What a Bot Is For v0.2 (draft)"
 ---
 
@@ -80,7 +80,7 @@ The three lines are summarised here so that §4 can be followed without them. Ea
 
 **G2 (bots).** (a) Five families of complexity measure (description length, behavioural randomness, sensing, capability, distinguishability) rank bots of known construction differently (Observation 1, measured). (b) Usefulness tracks sensing. Across 300 random synthetic bots, the rank correlation of capability with two sensing measures was 0.81 and 0.83, against 0.47 for description length, and description is unrelated or slightly negative within any one construction (measured). The gain over blind play is bounded by the information the bot gathers about its task (Prop. 2, derived). A copier's usefulness is borrowed from the agents whose actions it reads. (c) A detector measures difference from people, and matching a person's response to the world requires sensing that world (Prop. 3, derived). (d) **Usefulness leaks.** If a bot's edge Δ shows in the record, a test that knows only the honest mean has error at most exp(−nΔ²/2) after n opportunities, TV ≥ Δ, and the best detector's error is at most ½(1 − Δ²)^{n/2} (Prop. 4, derived). (e) Identity cost limits the rate of excess, not its existence (Prop. 5, derived; reached jointly with this paper, §4.4). (f) A farm of person-like accounts shows itself in what the accounts share. In a simulation in which 1 per cent of each account's actions come from one scheduler, a pairwise detector reached AUC 0.89 after a week (measured; G2 calls its small-share cells noisy).
 
-G2 is at v0.2 and has not yet had its independent cold read. Results here that depend on it are marked **[G2]** in the claim table.
+G2 is at v0.2, released after a cold read, number audit and reference audit by a fresh reviewer, and has had no review beyond that. Results here that depend on it are marked **[G2]** in the claim table.
 
 ### 2.3 First principles
 
@@ -128,7 +128,7 @@ Each of these literatures treats one face of the problem. Cryptography gives asy
 
 ## 4. Investigation
 
-The computations are in `second-anthology/code/three-lines/synth.py`, which uses only numpy and the standard library, is seeded, and runs in a few seconds. Its output is saved beside it as `output.txt`, and sections C1 to C6 below refer to that output.
+The computations are in `code/three-lines/synth.py`, which uses only numpy and the standard library, is seeded, and runs in a few seconds. Its output is saved beside it as `output.txt`, and sections C1 to C6 below refer to that output.
 
 ### 4.1 A map of regimes
 
@@ -187,7 +187,7 @@ At α = 1 per cent and power 90 per cent, C ≈ (2.326 + 1.282)² × 0.177 × 0.
 
 n*·Δ² falls toward 1.9 as Δ shrinks, because the bot's variance approaches the honest one. **C4** computes part (b) with the same test (exact below 20,000 opportunities, normal above). The worst-case excess per identity is 15.6 opportunity-values at a lifetime of 100 opportunities, 44 at 1,000, 138 at 10,000, 430 at 100,000 and 1,300 at a million. Each is within 6 per cent of √(C·T) with C read off at the worst edge, which is close to an identity by construction.
 
-The consequence for design is that the dangerous bot is not the most capable one. A bot with a large edge is caught almost at once and extracts little. The bot that extracts most is the one whose edge is just large enough to matter and small enough to take a long time to see. G2 reached the same direction for the best full-record test (its Prop. 5); Proposition 2 shows it holds for the test a defender can actually run, with a constant about five times smaller than the one in G2's Hoeffding-based test (C = 2 ln(1/ε) ≈ 9.2 at ε = 1 per cent) and, for the bot above, about ten times larger than the full-record optimum. In this model, with all honest people alike, an identity's worst-case excess grows without bound as √T, so lifetime itself is an exposure. §4.5 shows that once honest people differ, a second and larger term appears that grows linearly in T. *(Status: derived; computed.)*
+The consequence for design is that the dangerous bot is not the most capable one. A bot with a large edge is caught almost at once and extracts little. The bot that extracts most is the one whose edge is just large enough to matter and small enough to take a long time to see. G2 reached the same direction for the best full-record test (its Prop. 5); Proposition 2 shows it holds for the test a defender can actually run, with a constant about three times smaller than the one in G2's Hoeffding-based test at the same error targets (C ≈ 3.2 with both errors at 1 per cent, against 2 ln(1/ε) ≈ 9.2) and, for the bot above, about ten times larger than the full-record optimum. In this model, with all honest people alike, an identity's worst-case excess grows without bound as √T, so lifetime itself is an exposure. §4.5 shows that once honest people differ, a second and larger term appears that grows linearly in T. *(Status: derived; computed.)*
 
 ### 4.4 Identity price buys a rate, not a wall (reached jointly with G2)
 
@@ -418,7 +418,7 @@ None is load-bearing. *Combination Proofs* proposed that stacking checks multipl
 
 ## Appendix A. Reproducing the numbers
 
-All figures in §4 come from `second-anthology/code/three-lines/synth.py` (numpy and the standard library only; a few seconds). Run `python3 -I synth.py > output.txt`. C1 integrates the per-opportunity model numerically on a log grid of 200,001 points. C2 and C4 use exact binomial tails below 20,000 opportunities and a normal approximation above. C3 simulates 20,000 honest identities per cell (seed 7) for the threshold and computes bot power by a normal approximation with continuity correction. C5 runs 64 repetitions of 300 epochs (seed 11). C6 simulates 2,000 identities per edge on a grid of 45 edges, and 20,000 honest identities for the false-flag rate (seed 13).
+All figures in §4 come from `code/three-lines/synth.py` (numpy and the standard library only; a few seconds). Run `python3 -I synth.py > output.txt`. C1 integrates the per-opportunity model numerically on a log grid of 200,001 points. C2 and C4 use exact binomial tails below 20,000 opportunities and a normal approximation above. C3 simulates 20,000 honest identities per cell (seed 7) for the threshold and computes bot power by a normal approximation with continuity correction. C5 runs 64 repetitions of 300 epochs (seed 11). C6 simulates 2,000 identities per edge on a grid of 45 edges, and 20,000 honest identities for the false-flag rate (seed 13).
 
 ## Claim status summary
 
@@ -489,4 +489,4 @@ All figures in §4 come from `second-anthology/code/three-lines/synth.py` (numpy
 
 ---
 
-*Change log. v0.1 (15 Dec 2026): first draft, written at the project author's request for a synthesis of the three research lines, after G1 v0.2, S1 v0.2 and G2 v0.1. v0.2 (15 Dec 2026): after a fresh reviewer's cold read, number audit, reference audit and opposing read (report: the-gain-that-shows-coldread.md). "Two asymptotes" withdrawn: observation converges to the honest frontier, not to zero (X1, Table 1, §8). The combined bound corrected from max(floor, C/(4c)) to floor plus rotation increment, with caps removing the increment and not the floor. New Proposition 5 (product rule: per-identity defences bound how much, identity price and coordination detection bound how many), answering the reviewer's farm-of-floor-bots objection; X6, D4, D6 and the worked example rewritten around it. The independence-costs-up-to-R argument replaced by S1 v0.3's Proposition 7. The mean-payoff test identified as most powerful on payoff (Karlin–Rubin), and the unsupported "twice as large" constant replaced by computed comparisons. Prop. 1's same-function condition added. Prop. 6 (was 5) credited to G1's listed remedy. Rate result and floor credited as joint with G2 v0.2. G2 figures updated to its v0.2. Terms, symbols (s_d, N_v, b) and table captions clarified; "exact" labels corrected; refs [18], [25], [26] corrected; [29]–[31] added.*
+*Change log. v0.1 (15 Dec 2026): first draft, written at the project author's request for a synthesis of the three research lines, after G1 v0.2, S1 v0.2 and G2 v0.1. v0.2 (15 Dec 2026): after a fresh reviewer's cold read, number audit, reference audit and opposing read (report: the-gain-that-shows-coldread.md). "Two asymptotes" withdrawn: observation converges to the honest frontier, not to zero (X1, Table 1, §8). The combined bound corrected from max(floor, C/(4c)) to floor plus rotation increment, with caps removing the increment and not the floor. New Proposition 5 (product rule: per-identity defences bound how much, identity price and coordination detection bound how many), answering the reviewer's farm-of-floor-bots objection; X6, D4, D6 and the worked example rewritten around it. The independence-costs-up-to-R argument replaced by S1 v0.3's Proposition 7. The mean-payoff test identified as most powerful on payoff (Karlin–Rubin), and the unsupported "twice as large" constant replaced by computed comparisons. Prop. 1's same-function condition added. Prop. 6 (was 5) credited to G1's listed remedy. Rate result and floor credited as joint with G2 v0.2. G2 figures updated to its v0.2. Terms, symbols (s_d, N_v, b) and table captions clarified; "exact" labels corrected; refs [18], [25], [26] corrected; [29]–[31] added. Corrected in place, 18 Dec 2026: G2's review status; the comparison with G2's constant made at the same error targets (about three times smaller, not five); cross-references point to `companions/`. See the errata.*
