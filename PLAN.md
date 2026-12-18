@@ -2,7 +2,7 @@
 
 **A series of self-contained investigations into the web3 space, written from first principles and from a holistic standpoint**
 
-Plan v1.1 · 8 December 2026 · scope agreed with Sam: a full series, now 40 papers and open to more. v1.1 adds §5.4 (data access) and §5.5 (status), and adjusts four investigations that needed live chain data.
+Plan v1.2 · 18 December 2026 · scope agreed with Sam: a full series of 40 papers, open to more. **All 40 papers are written (v0.2 drafts, 8–9 December 2026), with four companion papers and three reviews (14–15 December 2026). The series is published at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/).** v1.2 brings the plan up to date with what was written: the companion papers (§4.1), the workflow as practised (§5.2), the folder layout and site (§5.3), status (§5.5) and the open questions (§6). v1.1 (8 December) added data access (§5.4) and the first status list, and adjusted four investigations that needed live chain data.
 
 ---
 
@@ -15,7 +15,7 @@ This document sets out:
 1. what the first anthology teaches, including what its internal building cost (§1),
 2. the first principles the new series grounds in (§2),
 3. the standard every paper must meet to stand alone (§3),
-4. the proposed papers, grouped in six parts, with a scope for each (§4),
+4. the papers, grouped in seven parts, with a scope for each, and the companion papers that followed (§4),
 5. the order of writing and the workflow per paper (§5),
 6. the questions for Sam (§6).
 
@@ -200,6 +200,17 @@ Forty papers in seven parts, and the list stays open: Sam asked for the scope to
 
 40. **The Series Read Together.** Written last. The only paper allowed to cite the series, and still written so that every claim it makes is restated with its evidence. It names what the series found across papers, and where papers disagree.
 
+### 4.1 Companion papers and reviews
+
+After the forty were written, Sam picked three research lines to follow further (15 December 2026): whether a mechanism's guarantee can approach its goal as spending grows (Goodhart pressure), what identity checks verify against Sybil attacks, and how complex bots are, judged by what the measures measure. Each became a companion paper held to the same standard as the series, and a fourth reads them together. They are labelled rather than numbered, and sit beside Part III.
+
+- **G1. Measures That Hold.** Goodhart's law, verification, and what a mechanism can still guarantee when its measure becomes a target; in what precise sense the guarantee can improve as the designer spends more. A candidate for paper 41. Supersedes the review *Goodhart-Asymptotic, Reviewed*.
+- **S1. What a Personhood Check Verifies.** Companion to paper 4. Separates binding, uniqueness and humanity, and finds where each can grow without bound, where it is capped, and where it becomes a contest of detection.
+- **G2. What a Bot Is For.** Groups bot-complexity measures into five families (description, behaviour, sensing, capability, distinguishability from people), scores synthetic bots of known construction with all five, and finds that a bot's usefulness tracks what it measures.
+- **C1. The Gain That Shows.** Synthesis of G1, S1 and G2: the properties that appear only in combination and the design rules they give. Only a secret gives a true asymptote; observation drives a bot's excess to the honest top quantile, not to zero; per-identity defences bound how much, identity price and coordination detection bound how many.
+
+Three reviews sit with them: *Goodhart-Asymptotic, Reviewed* (the principle checked, superseded by G1), *One Person, One Key?, Reviewed* (paper 4 checked against G1), and the cold-read report on C1.
+
 ---
 
 ## 5. Order and workflow
@@ -221,7 +232,9 @@ Papers can be written in any order. A suggested order that front-loads the paper
 3. **Investigation**: the model, proof, data or case study, with scripts kept beside the paper.
 4. **Draft** to the shape in §3.4.
 5. **Checks** from §3.5: cold read, reference audit, number audit, opposing read.
-6. **Publish** as v1.0 in `second-anthology/papers/`, with any scripts in `second-anthology/code/<paper>/`.
+6. **Publish** in `second-anthology/papers/`, with any scripts in `second-anthology/code/<paper>/`, and an entry in `errata.md` for every change the checks forced.
+
+In practice (all 40 papers and the companions): each draft was released as v0.2 after a cold read and reference audit by a fresh reviewer who had not seen the paper written, and every one of those checks corrected something. A paper becomes v1.0 after Sam's review.
 
 ### 5.3 Folder layout
 
@@ -229,9 +242,12 @@ Papers can be written in any order. A suggested order that front-loads the paper
 second-anthology/
   PLAN.md            this document
   papers/            one file per paper
+  reviews/           companion papers G1, S1, G2, C1, and the reviews
   code/              one folder per paper that computes anything
   errata.md          corrections across the series, dated
 ```
+
+The published copy is the repository [idl3o/second-anthology](https://github.com/idl3o/second-anthology), served as a website at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/). There the companions sit in `companions/`, and the scripts that only edited paper text are left out of `code/`. The site is rebuilt from the Markdown with `build.py`.
 
 ### 5.4 Data access
 
@@ -243,16 +259,21 @@ The environment these papers are written in cannot reach blockchain nodes or mar
 - **Wave 3 (complete):** 6, 10, 11, 12, 15, 17 done.
 - **Wave 4 (complete):** 21, 22, 23, 24, 29 done.
 - **Wave 5 (complete):** 4, 8, 9, 14, 16, 18, 20, 26, 28, 30–39 and 40 done (9 Dec 2026). All 40 papers at v0.2.
+- **Series audit (paper 40):** 532 claim rows across the series, about half established from outside sources, a quarter derived in the papers and an eighth measured. All 39 earlier papers had errata.
+- **Companions (§4.1):** G1 and G2 at v0.2, S1 at v0.4, C1 at v0.2, each cold-read and reference-audited (14–15 Dec 2026). C1 depends on G2 v0.2, which has had no independent cold read yet, and on S1's Proposition 7, added after S1's cold read.
+- **Published** 17 Dec 2026 at [idl3o.github.io/second-anthology](https://idl3o.github.io/second-anthology/).
+- **Next:** Sam's review of the series, then v1.0.
 - Lessons so far, applied to every paper: re-check the live status of any protocol cited; count incident losses net of returns and label each amount's measure; when two sources disagree, check whether they measure the same thing under the same conventions before reconciling; never mix dates in a ratio without saying so; renumber references only after all review edits.
 
 ---
 
 ## 6. Questions for Sam
 
-1. ~~**Scope.** Thirty papers, or a tighter first volume of about twelve?~~ Decided 8 December 2026: the full series of 30.
+1. ~~**Scope.** Thirty papers, or a tighter first volume of about twelve?~~ Decided 8 December 2026: the full series, since widened to 40 (§4).
 2. ~~**The first anthology's place.**~~ Decided 8 December 2026: name it wherever it is natural, never as load-bearing support (§3.1).
 3. ~~**Investigation depth.**~~ Decided 8 December 2026: widen the scope as far as possible. Papers may be original investigations or syntheses of the literature (§3.4), and Part VI widens the topics.
-4. **Topics.** Anything to add or drop: for example the older misc-paper subjects (streaming payments, the time capsule, games) could each become a paper if they meet the standard.
+4. **Topics.** Anything to add or drop. Several older misc-paper subjects became papers (streaming payments as 36, the time capsule as 38, games as 35). G1 is a candidate for paper 41; the list stays open.
+5. **Review.** Which papers to review first for v1.0, and whether the companions join the numbered series.
 
 ---
 

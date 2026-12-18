@@ -76,7 +76,8 @@ def parse_plan_parts(plan):
     for block in re.split(r"\n### ", sec)[1:]:
         heading = block.split("\n", 1)[0].strip()
         nums = [int(n) for n in re.findall(r"^(\d+)\. \*\*", block, re.M)]
-        parts.append((heading, nums))
+        if nums:
+            parts.append((heading, nums))
     return parts
 
 
